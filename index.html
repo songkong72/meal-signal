@@ -90,6 +90,9 @@
     }
     /* The app always fills the whole window (phone, tablet, PC, installed app): no side margins or frame */
 
+    /* The phone's big-font setting (e.g. Galaxy 글자 크기) enlarged text without growing the boxes, so
+       text overflowed and screens stopped fitting. Our sizes are already large; keep them as designed. */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .screen-scroll {
       flex: 1;
       overflow-y: auto;
@@ -128,8 +131,9 @@
     #screen-report .rep-doc-btn { order: 11; }
     #screen-report .rep-disclaimer { order: 12; }
     #screen-report .rep-sum-head { display: none; }
-    #repTabs { position: sticky; top: 0; z-index: 21; background: #F7FAF9; margin: 0 -20px 8px; padding: 8px 20px; }
-    .rep-chart-box { height: clamp(170px, calc(100vh / var(--ui-zoom) - 420px), 300px); height: clamp(170px, calc(100dvh / var(--ui-zoom) - 420px), 300px); }
+    #repTabs { position: sticky; top: 0; z-index: 21; background: #F7FAF9; margin: 0 -20px 4px; padding: 6px 20px; }
+    #screen-report .rep-tab { min-height: 66px; }
+    .rep-chart-box { height: clamp(170px, calc(100vh / var(--ui-zoom) - 575px), 300px); height: clamp(170px, calc(100dvh / var(--ui-zoom) - 575px), 300px); }
     .phone-frame.no-nav .bottom-nav { display: none; }
     .bp-save-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: #F7FAF9; border-top: 1px solid #D1D5DB;
       padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); }
@@ -385,10 +389,10 @@
         </div>
 
         <!-- Blood pressure: latest reading + one tap to record -->
-        <section class="soft-card px-4 py-3.5 mb-1 flex items-center gap-3">
+        <section class="soft-card px-4 py-3.5 mb-1 flex flex-wrap items-center gap-3">
           <svg class="w-7 h-7 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-x-2">
               <span id="homeBpLabel" class="text-[17px] font-semibold text-gray-600 whitespace-nowrap">오늘 혈압</span>
               <span id="homeBpPill" class="hidden"></span>
             </div>
@@ -720,12 +724,12 @@
 
         <!-- One-line health summary -->
         <h2 class="rep-sum-head text-[20px] font-extrabold text-gray-900 mb-2">한 줄 건강 요약</h2>
-        <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 p-4 mb-4 flex gap-3">
-          <svg class="w-11 h-11 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 px-3.5 py-3 mb-2 flex gap-2.5">
+          <svg class="w-9 h-9 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
           <div class="min-w-0 flex-1">
-            <p id="repSummaryLine1" class="text-[21px] leading-snug font-extrabold"></p>
-            <p id="repSummaryLine2" class="text-[19px] leading-snug font-bold mt-0.5"></p>
-            <div id="repSummaryChips" class="flex flex-wrap gap-2 mt-3"></div>
+            <p id="repSummaryLine1" class="text-[20px] leading-snug font-extrabold"></p>
+            <p id="repSummaryLine2" class="text-[17px] leading-snug font-bold mt-0.5"></p>
+            <div id="repSummaryChips" class="flex flex-wrap gap-2 mt-2"></div>
           </div>
         </section>
 
@@ -746,8 +750,8 @@
           <button type="button" data-rep-tab="weight" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0L7 7zm10 0-3 7a3 3 0 0 0 6 0l-3-7z"/></svg>체중</button>
         </div>
 
-        <h2 id="repPanelHeading" class="text-[20px] font-extrabold text-gray-900 mb-2"></h2>
-        <section class="soft-card p-4 mb-4">
+        <h2 id="repPanelHeading" class="hidden"></h2>
+        <section class="soft-card px-4 py-3 mb-4">
           <div class="flex items-baseline justify-between gap-2">
             <h3 id="repPanelTitle" class="text-[20px] font-extrabold text-gray-900"></h3>
             <span id="repPanelUnit" class="text-[16px] text-gray-500 whitespace-nowrap"></span>
@@ -2890,11 +2894,28 @@
           config.options.scales.x.ticks.maxTicksLimit = 6;
         }
 
+        fitRepChart();
         if (typeof Chart === 'undefined') return;
         config.plugins = [valueLabelPlugin, bandPlugin];
         destroyChart('report');
         chartInstances.report = new Chart(document.getElementById('chartReport'), config);
       }
+
+      // Size the report chart so the whole chart card (title to the average line) fits on the
+      // first screen, above the bottom menu. Clamped to 200-300px (smaller gets unreadable); small phones scroll a little.
+      function fitRepChart() {
+        const sc = document.getElementById('screen-report');
+        const box = document.querySelector('.rep-chart-box');
+        const nav = document.querySelector('.bottom-nav');
+        if (!sc || !box || sc.classList.contains('hidden') || !nav) return;
+        box.style.height = '';
+        const scTop = sc.getBoundingClientRect().top;
+        const footBottom = document.getElementById('repPanelFoot').getBoundingClientRect().bottom - scTop + sc.scrollTop;
+        const room = nav.getBoundingClientRect().top - scTop - 10;
+        const h = box.getBoundingClientRect().height + (room - footBottom);
+        box.style.height = Math.round(Math.max(200, Math.min(300, h))) + 'px';
+      }
+      window.addEventListener('resize', () => { if (!document.getElementById('screen-report').classList.contains('hidden')) renderReport(); });
 
       /* ==================== GOALS MODAL SYNC ==================== */
       function openGoalsModal() {
