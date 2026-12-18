@@ -380,6 +380,9 @@
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
+          <div id="sampleNotice" class="hidden mb-2.5 rounded-2xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-semibold text-amber-800">지금 보이는 기록과 혈압·체중은 예시예요. 첫 식단이나 혈압을 저장하면 예시는 자동으로 사라져요.</span>
+          </div>
           <div id="homeRecentList" class="space-y-2.5"></div>
         </section>
       </main>
@@ -743,15 +746,15 @@
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11.5px] font-bold text-gray-600 mb-1">수축기 혈압</label>
-            <input id="inputBpSys" type="number" min="70" max="240" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputBpSys" placeholder="예: 125" type="number" min="70" max="240" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[11.5px] font-bold text-gray-600 mb-1">이완기 혈압</label>
-            <input id="inputBpDia" type="number" min="40" max="150" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputBpDia" placeholder="예: 80" type="number" min="40" max="150" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[11.5px] font-bold text-gray-600 mb-1">현재 체중 (kg)</label>
-            <input id="inputWeight" type="number" min="30" max="200" step="0.1" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputWeight" placeholder="예: 70.5" type="number" min="30" max="200" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
         </div>
         <p class="text-[11px] text-gray-400">저장한 값은 브라우저(localStorage)에 보관되며 홈 화면과 리포트 차트에 즉시 반영됩니다.</p>
@@ -1163,7 +1166,7 @@
       }
 
       /* Default Initial State */
-      function buildDefaultState() {
+      function buildSampleState() {
         return {
           userName: '세준',
           goals: {
@@ -1250,6 +1253,35 @@
             }
           ]
         };
+      }
+
+      /* New users see example records until they save their own */
+      function buildDefaultState() {
+        return buildSampleState();
+      }
+
+      /* Example records shown before the first own record */
+      const SAMPLE_MEAL_IDS = ['m-1', 'm-2', 'm-3', 'm-4', 'm-5', 'm-6'];
+      const SAMPLE_VITAL_KEYS = buildSampleState().vitalsHistory.map(v => `${v.sys}/${v.dia}/${v.weight}`);
+      function isSampleVital(v) {
+        return SAMPLE_VITAL_KEYS.includes(`${v.sys}/${v.dia}/${v.weight}`);
+      }
+      function hasSampleData() {
+        return state.meals.some(m => SAMPLE_MEAL_IDS.includes(m.id)) || state.vitalsHistory.some(isSampleVital);
+      }
+      function isSampleMeal(m) {
+        return SAMPLE_MEAL_IDS.includes(m.id);
+      }
+      function sampleTag(m) {
+        return isSampleMeal(m) ? '<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold align-middle">예시</span>' : '';
+      }
+      function clearSampleData() {
+        state.meals = state.meals.filter(m => !SAMPLE_MEAL_IDS.includes(m.id));
+        state.vitalsHistory = state.vitalsHistory.filter(v => !isSampleVital(v));
+        const last = state.vitalsHistory[state.vitalsHistory.length - 1];
+        state.latestBp = last ? { sys: last.sys, dia: last.dia } : null;
+        state.latestWeight = last ? last.weight : null;
+        saveState();
       }
 
       function loadState() {
@@ -1368,8 +1400,13 @@
 
       /* ==================== RENDER HOME ==================== */
       function renderHome() {
-        const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
-        document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
+        if (state.latestBp) {
+          const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
+          document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
+        } else {
+          document.getElementById('homeBpBadge').textContent = '혈압 기록하기';
+        }
+        document.getElementById('sampleNotice').classList.toggle('hidden', !hasSampleData());
 
         const todayMeals = state.meals.filter(m => m.date === TODAY_ISO);
         const totals = todayMeals.reduce((acc, m) => {
@@ -1414,7 +1451,7 @@
             <button type="button" data-open-meal="${esc(m.id)}" class="w-full soft-card p-3 flex items-center gap-3 text-left hover:border-emerald-300 transition active:scale-[0.99]">
               <div class="meal-thumb">${renderThumb(m)}</div>
               <div class="flex-1 min-w-0">
-                <div class="text-[13.5px] font-bold text-gray-900 truncate">${esc(m.title)}</div>
+                <div class="text-[13.5px] font-bold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
                 <div class="text-[11px] text-gray-500 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · ${t.calories.toLocaleString()}kcal · 나트륨 ${t.sodium.toLocaleString()}mg</div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
@@ -1443,7 +1480,7 @@
           presetKey: preset.key,
           photoDataUrl: photoDataUrl,
           sourceLabel: sourceLabel,
-          bpReading: `${state.latestBp.sys}/${state.latestBp.dia}`,
+          bpReading: state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '',
           items: JSON.parse(JSON.stringify(preset.items))
         };
         switchScreen('result');
@@ -1468,7 +1505,7 @@
           presetKey: 'plain',
           photoDataUrl: photoDataUrl,
           sourceLabel: sourceLabel,
-          bpReading: `${state.latestBp.sys}/${state.latestBp.dia}`,
+          bpReading: state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '',
           items: []
         };
         switchScreen('result');
@@ -1813,7 +1850,7 @@
         const avgCal = dayKeys.length ? Math.round(dayKeys.reduce((a, d) => a + dayTotals[d], 0) / dayKeys.length) : 0;
         const goalDays = dayKeys.filter(d => dayTotals[d] <= cGoal).length;
         const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
-        const wDiff = (state.latestWeight - wStart).toFixed(1);
+        const wDiff = state.latestWeight == null ? '0.0' : (state.latestWeight - wStart).toFixed(1);
 
         document.getElementById('histCountGood').textContent = good;
         document.getElementById('histCountCaution').textContent = caution;
@@ -1883,7 +1920,7 @@
                   <div class="meal-thumb">${renderThumb(m)}</div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-start justify-between gap-2">
-                      <div class="text-[13.5px] font-bold text-gray-900 truncate">${esc(m.title)}</div>
+                      <div class="text-[13.5px] font-bold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
                       <span class="text-[12px] font-extrabold text-rose-500 shrink-0">${t.calories.toLocaleString()}kcal</span>
                     </div>
                     <div class="text-[10.5px] text-gray-500 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · 나트륨 ${t.sodium.toLocaleString()}mg · 혈압 ${esc(m.bpReading || '128/82')}</div>
@@ -1943,21 +1980,21 @@
 
         const activeSodiumDays = sodiumData.filter(v => v > 0);
         const avgSodium = activeSodiumDays.length ? Math.round(activeSodiumDays.reduce((a, b) => a + b, 0) / activeSodiumDays.length) : 0;
-        const bpSt = rateBpReading(state.latestBp.sys, state.latestBp.dia);
+        const bpSt = state.latestBp ? rateBpReading(state.latestBp.sys, state.latestBp.dia) : { text: '기록 없음', color: 'text-gray-400' };
         const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
-        const wDiff = (state.latestWeight - wStart).toFixed(1);
+        const wDiff = state.latestWeight == null ? '0.0' : (state.latestWeight - wStart).toFixed(1);
 
         document.getElementById('repAvgSodium').textContent = `${avgSodium.toLocaleString()}mg`;
         const sStatus = document.getElementById('repSodiumStatus');
         sStatus.textContent = avgSodium > sGoal ? '초과' : avgSodium > sGoal * 0.75 ? '주의' : '양호';
         sStatus.className = `text-[10px] font-bold mt-0.5 ${avgSodium > sGoal ? 'text-rose-600' : avgSodium > sGoal * 0.75 ? 'text-amber-600' : 'text-emerald-600'}`;
 
-        document.getElementById('repLatestBp').textContent = `${state.latestBp.sys}/${state.latestBp.dia}`;
+        document.getElementById('repLatestBp').textContent = state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '-';
         const repBpSt = document.getElementById('repBpStatus');
         repBpSt.textContent = bpSt.text;
         repBpSt.className = `text-[10px] font-bold mt-0.5 ${bpSt.color}`;
 
-        document.getElementById('repLatestWeight').textContent = `${Number(state.latestWeight).toFixed(1)}kg`;
+        document.getElementById('repLatestWeight').textContent = state.latestWeight == null ? '-' : `${Number(state.latestWeight).toFixed(1)}kg`;
         document.getElementById('repWeightDiff').textContent = `${Number(wDiff) > 0 ? '+' : ''}${wDiff}kg`;
 
         document.getElementById('repSodiumTargetSub').textContent = `일일 권장 목표 ${sGoal.toLocaleString()}mg 기준`;
@@ -2113,9 +2150,9 @@
       function openGoalsModal() {
         document.getElementById('inputGoalSodium').value = state.goals.sodium;
         document.getElementById('inputGoalCalorie').value = state.goals.calories;
-        document.getElementById('inputBpSys').value = state.latestBp.sys;
-        document.getElementById('inputBpDia').value = state.latestBp.dia;
-        document.getElementById('inputWeight').value = state.latestWeight;
+        document.getElementById('inputBpSys').value = state.latestBp ? state.latestBp.sys : '';
+        document.getElementById('inputBpDia').value = state.latestBp ? state.latestBp.dia : '';
+        document.getElementById('inputWeight').value = state.latestWeight ?? '';
         openModal('modalGoals');
       }
 
@@ -2233,11 +2270,12 @@
             saveState();
             showToast('식단 기록을 수정했어요');
           } else {
+            if (hasSampleData()) clearSampleData();
             const newMeal = JSON.parse(JSON.stringify(draftMeal));
             newMeal.id = 'm-' + Date.now();
             newMeal.date = TODAY_ISO;
             newMeal.time = getCurrentHHMM();
-            newMeal.bpReading = `${state.latestBp.sys}/${state.latestBp.dia}`;
+            newMeal.bpReading = state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '';
             state.meals.unshift(newMeal);
             saveState();
             showToast('오늘의 식단에 저장되었어요!');
@@ -2302,22 +2340,28 @@
           e.preventDefault();
           const sGoal = Number(document.getElementById('inputGoalSodium').value) || 2000;
           const cGoal = Number(document.getElementById('inputGoalCalorie').value) || 1600;
-          const sys = Number(document.getElementById('inputBpSys').value) || 128;
-          const dia = Number(document.getElementById('inputBpDia').value) || 82;
-          const weight = Number(document.getElementById('inputWeight').value) || 71.4;
+          const sys = Number(document.getElementById('inputBpSys').value) || null;
+          const dia = Number(document.getElementById('inputBpDia').value) || null;
+          const weightIn = Number(document.getElementById('inputWeight').value) || null;
 
           state.goals.sodium = sGoal;
           state.goals.calories = cGoal;
-          state.latestBp = { sys, dia };
-          state.latestWeight = weight;
+          const hasBp = sys && dia;
+          if ((hasBp || weightIn) && hasSampleData()) clearSampleData();
+          if (hasBp) state.latestBp = { sys, dia };
+          if (weightIn) state.latestWeight = weightIn;
 
-          const todayVital = state.vitalsHistory.find(v => v.date === TODAY_ISO);
-          if (todayVital) {
-            todayVital.sys = sys;
-            todayVital.dia = dia;
-            todayVital.weight = weight;
-          } else {
-            state.vitalsHistory.push({ date: TODAY_ISO, label: shortLabel(TODAY_ISO), sys, dia, weight });
+          if (hasBp || weightIn) {
+            const bp = state.latestBp || { sys: null, dia: null };
+            const weight = state.latestWeight;
+            const todayVital = state.vitalsHistory.find(v => v.date === TODAY_ISO);
+            if (todayVital) {
+              todayVital.sys = bp.sys;
+              todayVital.dia = bp.dia;
+              todayVital.weight = weight;
+            } else {
+              state.vitalsHistory.push({ date: TODAY_ISO, label: shortLabel(TODAY_ISO), sys: bp.sys, dia: bp.dia, weight });
+            }
           }
 
           saveState();
