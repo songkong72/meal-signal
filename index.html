@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>고혈압 · 다이어트 식단 앱 (식단 신호등)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+            },
+            brand: {
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(145deg, #EEF7F3 0%, #E7F3EE 45%, #F2F7F5 100%);
+      color: #111827;
+      min-height: 100vh;
+    }
+
+    /* Desktop phone shell vs mobile full-bleed */
+    .app-stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .desktop-brand-bar {
+      display: none;
+    }
+    .phone-frame {
+      width: 100%;
+      min-height: 100vh;
+      background: #F7FAF9;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+    @media (min-width: 640px) {
+      .app-stage {
+        padding: 20px 16px 32px;
+      }
+      .desktop-brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 430px;
+        margin-bottom: 14px;
+        padding: 0 4px;
+      }
+      .phone-frame {
+        max-width: 430px;
+        min-height: 820px;
+        height: min(860px, calc(100vh - 96px));
+        border-radius: 38px;
+        border: 8px solid #FFFFFF;
+        box-shadow: 0 28px 64px -20px rgba(6, 78, 59, 0.22), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+    }
+
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 92px;
+    }
+    .screen-scroll::-webkit-scrollbar { width: 4px; }
+    .screen-scroll::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.22); border-radius: 99px; }
+
+    /* Camera CTA Halo */
+    .cta-halo {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 224px;
+      height: 224px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.07) 58%, rgba(16, 185, 129, 0) 72%);
+    }
+    .cta-ring {
+      width: 184px;
+      height: 184px;
+      border-radius: 9999px;
+      background: linear-gradient(155deg, #2AD69F 0%, #10B981 48%, #059669 100%);
+      box-shadow: 0 18px 38px -10px rgba(16, 185, 129, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cta-ring:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 22px 44px -10px rgba(16, 185, 129, 0.65), inset 0 2px 8px rgba(255, 255, 255, 0.5);
+    }
+    .cta-ring:active {
+      transform: scale(0.97);
+    }
+
+    /* Soft Card */
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(16, 185, 129, 0.08);
+      box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.09);
+      border-radius: 20px;
+    }
+
+    /* Status Badges */
+    .badge-good { background: #E6F9F0; color: #047857; }
+    .badge-caution { background: #FEF3E2; color: #C26A09; }
+    .badge-danger { background: #FDECEC; color: #C82333; }
+    .badge-neutral { background: #F1F5F9; color: #475569; }
+    .badge-info { background: #E0F7FA; color: #0E7490; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    @media (max-width: 639px) {
+      .bottom-nav {
+        position: fixed;
+      }
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      padding: 20px 20px 28px;
+      transform: translateY(24px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.16);
+    }
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 24px;
+      }
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast-container.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Food art container */
+    .meal-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #ECFDF5;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .meal-thumb img, .meal-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Subtle pulse for analyzing note */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-in {
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-stage">
+    <!-- Desktop Header Context -->
+    <div class="desktop-brand-bar">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.5 12.572l-7.5 7.428l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572"/>
+            <path d="M9 12h1.5l1-2 1.5 4 1-2H15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold text-gray-900 leading-tight">고혈압 · 다이어트 식단 앱</div>
+          <div class="text-[11px] text-emerald-700 font-medium">식단 신호등 · 로컬 데모 웹앱</div>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-white/90 border border-emerald-200 text-[11px] font-semibold text-emerald-700 shadow-sm">
+        모바일 최적화
+      </span>
+    </div>
+
+    <!-- Main Mobile Frame -->
+    <div class="phone-frame" id="appRoot">
+      <!-- Subtle top status strip -->
+      <div class="flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold text-gray-500 bg-transparent shrink-0">
+        <span id="statusClock">09:41</span>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span class="text-[10px] font-semibold text-emerald-700">식단 신호등</span>
+        </div>
+      </div>
+
+      <!-- Hidden File Inputs for Camera / Gallery -->
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+      <input type="file" id="galleryInput" accept="image/*" class="hidden" />
+
+      <!-- ==================== SCREEN 1: HOME ==================== -->
+      <main id="screen-home" class="screen-scroll px-5 pt-2">
+        <!-- Header -->
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <p id="homeDateLabel" class="text-[12px] font-bold text-emerald-600 mb-0.5">12월 18일 금요일</p>
+            <h1 class="text-[22px] font-extrabold text-gray-900 tracking-tight">안녕하세요, 세준님 <span class="inline-block">👋</span></h1>
+          </div>
+          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative w-10 h-10 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-700 hover:bg-emerald-50 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="notifDot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+        </div>
+
+        <!-- Daily Summary Card -->
+        <section class="soft-card p-4 mb-5">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <h2 class="text-[14px] font-bold text-gray-900">오늘의 섭취 · 목표 대비</h2>
+            <button type="button" id="btnEditGoals" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-mint-50 border border-emerald-200/70 text-[11px] font-bold text-emerald-700 hover:bg-mint-100 transition">
+              <span id="homeBpIcon">🩺</span>
+              <span id="homeBpBadge">혈압 128/82 정상</span>
+              <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+
+          <!-- Sodium Progress -->
+          <div class="mb-3">
+            <div class="flex items-baseline justify-between text-[12px] mb-1.5">
+              <span class="font-semibold text-gray-700">나트륨</span>
+              <span>
+                <strong id="homeSodiumVal" class="text-[13px] font-extrabold text-gray-900">0</strong>
+                <span id="homeSodiumGoal" class="text-gray-400 font-medium"> / 2,000mg</span>
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-gray-100 overflow-hidden">
+              <div id="homeSodiumBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Calorie Progress -->
+          <div class="mb-3">
+            <div class="flex items-baseline justify-between text-[12px] mb-1.5">
+              <span class="font-semibold text-gray-700">칼로리</span>
+              <span>
+                <strong id="homeCalorieVal" class="text-[13px] font-extrabold text-gray-900">0</strong>
+                <span id="homeCalorieGoal" class="text-gray-400 font-medium"> / 1,600kcal</span>
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-gray-100 overflow-hidden">
+              <div id="homeCalorieBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 border-t border-gray-100">
+            <p id="homeRemainingText" class="text-[11px] font-medium text-gray-500">남은 오늘 · 나트륨 2,000mg · 칼로리 1,600kcal</p>
+            <button type="button" id="btnEditGoalsText" class="text-[11px] font-semibold text-emerald-600 hover:underline shrink-0">목표 수정</button>
+          </div>
+        </section>
+
+        <!-- Center Camera CTA -->
+        <section class="flex flex-col items-center justify-center my-3">
+          <div class="cta-halo">
+            <button type="button" id="btnTakePhoto" class="cta-ring flex flex-col items-center justify-center text-white px-4 text-center cursor-pointer">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-2.5 border border-white/25">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <span class="text-[19px] font-extrabold tracking-tight leading-snug">식단 사진 찍기</span>
+              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">찍으면 바로 혈압·칼로리 판정</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 mt-2">
+            <button type="button" id="btnPickGallery" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-gray-200/80 shadow-sm text-[12px] font-semibold text-gray-700 hover:border-emerald-300 hover:bg-mint-50 transition">
+              <span>🖼️</span>
+              <span>앨범에서 불러오기</span>
+            </button>
+            <button type="button" id="btnQuickSample" class="flex items-center gap-1 px-3.5 py-2 rounded-full bg-mint-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 hover:bg-mint-100 transition">
+              <span>🍱</span>
+              <span>샘플 식단 체험</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Recent Records -->
+        <section class="mt-6">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-[15px] font-extrabold text-gray-900">최근 기록</h2>
+            <button type="button" id="btnViewAllHistory" class="text-[12px] font-semibold text-emerald-600 flex items-center gap-0.5 hover:underline">
+              <span>전체보기</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div id="homeRecentList" class="space-y-2.5"></div>
+        </section>
+      </main>
+
+      <!-- ==================== SCREEN 2: ANALYSIS RESULT ==================== -->
+      <main id="screen-result" class="screen-scroll hidden px-4 pt-1">
+        <!-- Top Header -->
+        <div class="flex items-center justify-between py-2.5 mb-1">
+          <button type="button" id="btnResultBack" class="w-9 h-9 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-700 hover:bg-gray-50 transition" aria-label="뒤로 가기">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h1 class="text-[16px] font-extrabold text-gray-900">식단 판정 결과</h1>
+          <button type="button" id="btnResultMenu" class="w-9 h-9 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-700 hover:bg-gray-50 transition" aria-label="메뉴 편집">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+        </div>
+
+        <!-- Hero Meal Visual -->
+        <div class="relative rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100 h-44 mb-3">
+          <div id="resultHeroMedia" class="w-full h-full"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25 pointer-events-none"></div>
+          <!-- Overlay badges -->
+          <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[10.5px] font-semibold" id="resultSourceTag">
+            방금 촬영 · 점심
+          </div>
+          <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-emerald-600/95 text-white text-[10.5px] font-bold flex items-center gap-1 shadow">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+            분석 완료 (시뮬레이션 데모)
+          </div>
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+            <span id="resultRecognizedBadge" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-semibold">
+              4가지 메뉴 인식
+            </span>
+            <select id="resultMealTypeSelect" aria-label="끼니 선택" class="px-2.5 py-1 rounded-full bg-white/95 text-gray-800 text-[11px] font-bold border-0 shadow focus:outline-none">
+              <option value="아침">아침</option>
+              <option value="점심" selected>점심</option>
+              <option value="저녁">저녁</option>
+              <option value="간식">간식</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Simulation Notice + Preset Switcher -->
+        <div class="bg-mint-50 border border-emerald-200/70 rounded-xl px-3 py-2 mb-3 flex items-start gap-2">
+          <span class="text-emerald-600 text-sm leading-none mt-0.5">ℹ️</span>
+          <p class="text-[11px] text-emerald-900 leading-relaxed">
+            <strong>로컬 시뮬레이션 데모:</strong> 외부 AI 서버 없이 브라우저에서 샘플 데이터와 입력값으로 판정을 계산합니다. 아래 프리셋을 고르거나 메뉴를 직접 수정해 보세요.
+          </p>
+        </div>
+
+        <!-- Preset Chips -->
+        <div class="mb-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-gray-500">한국인 식단 프리셋 선택</span>
+            <button type="button" id="btnAddItemOpen" class="text-[11px] font-bold text-emerald-600 hover:underline">+ 메뉴 직접 추가</button>
+          </div>
+          <div id="presetChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Meal Title Editable -->
+        <div class="mb-3">
+          <input id="resultMealTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-[14px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" placeholder="식단 제목 입력 (예: 된장찌개 외 3찬)" />
+        </div>
+
+        <!-- 2x2 Per-Food Hypertension Grid -->
+        <section class="mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-[13px] font-extrabold text-gray-900">음식별 고혈압 판정 · <span id="resultItemCount">4가지 메뉴</span></h2>
+            <span class="text-[10.5px] font-medium text-gray-400">나트륨 · 칼륨 기준</span>
+          </div>
+          <div id="resultFoodGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- Dynamic Sodium Alert Banner -->
+        <div id="resultAlertBanner" class="rounded-2xl p-3.5 mb-3.5 flex items-center justify-between gap-2.5 border"></div>
+
+        <!-- Side-by-side Hypertension & Diet Cards -->
+        <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+          <!-- Hypertension Card -->
+          <div class="soft-card p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[12px] font-bold text-gray-800 flex items-center gap-1">
+                <span class="text-rose-500">🩸</span> 고혈압
+              </span>
+              <span id="resBpBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-caution">주의</span>
+            </div>
+            <div class="mb-1.5">
+              <span id="resSodiumVal" class="text-[20px] font-extrabold text-gray-900 tracking-tight">1,420</span>
+              <span class="text-[11px] font-medium text-gray-500 ml-0.5">mg 나트륨</span>
+            </div>
+            <div class="flex items-center justify-between text-[10.5px] text-gray-500 mb-1">
+              <span id="resSodiumGoalLabel">하루 2,000mg의</span>
+              <strong id="resSodiumPct" class="text-gray-800">71%</strong>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden mb-2.5">
+              <div id="resSodiumBar" class="h-full rounded-full bg-amber-500" style="width: 71%"></div>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-gray-100 text-[10.5px]">
+              <span class="text-gray-600 font-medium">칼륨 <strong id="resPotassiumVal">580mg</strong></span>
+              <span id="resPotassiumPill" class="px-1.5 py-0.5 rounded bg-mint-50 text-emerald-700 font-bold text-[10px]">보충 필요</span>
+            </div>
+          </div>
+
+          <!-- Diet Card -->
+          <div class="soft-card p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[12px] font-bold text-gray-800 flex items-center gap-1">
+                <span>⚖️</span> 다이어트
+              </span>
+              <span id="resDietBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-good">양호</span>
+            </div>
+            <div class="mb-1.5">
+              <span id="resCalorieVal" class="text-[20px] font-extrabold text-gray-900 tracking-tight">620</span>
+              <span class="text-[11px] font-medium text-gray-500 ml-0.5">kcal</span>
+            </div>
+            <!-- Macro bar -->
+            <div class="w-full h-2 rounded-full overflow-hidden flex mb-1.5 bg-gray-100">
+              <div id="resMacroCarbBar" class="h-full bg-emerald-500" style="width: 58%"></div>
+              <div id="resMacroProBar" class="h-full bg-sky-500" style="width: 22%"></div>
+              <div id="resMacroFatBar" class="h-full bg-amber-400" style="width: 20%"></div>
+            </div>
+            <p id="resMacroText" class="text-[10px] font-medium text-gray-500 mb-2">탄 58 · 단 22 · 지 20</p>
+            <div class="flex items-center justify-between text-[10.5px] text-gray-500">
+              <span id="resCalorieGoalLabel">하루 1,600kcal의</span>
+              <strong id="resCaloriePct" class="text-gray-800">39%</strong>
+            </div>
+            <div class="flex items-center justify-between mt-1 pt-1.5 border-t border-gray-100 text-[10.5px]">
+              <span class="text-gray-500">체중관리 점수</span>
+              <strong id="resDietScore" class="text-emerald-700">78점 · B+</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personalized Meal Advice Box -->
+        <section class="rounded-2xl bg-gradient-to-br from-mint-50 to-emerald-50/60 border border-emerald-200/70 p-3.5 mb-4">
+          <h3 class="text-[12.5px] font-extrabold text-emerald-800 flex items-center gap-1.5 mb-1.5">
+            <span>💡</span>
+            <span>세준님을 위한 한 끼 조언</span>
+          </h3>
+          <div id="resAdviceBody" class="text-[11.5px] text-gray-700 leading-relaxed space-y-1.5"></div>
+        </section>
+
+        <!-- Save & Retake Actions -->
+        <div class="space-y-2 pb-4">
+          <p class="text-center text-[10.5px] text-gray-400">저장하면 오늘의 섭취량과 식단 이력에 자동으로 반영돼요</p>
+          <button type="button" id="btnSaveMeal" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[15px] font-extrabold shadow-lg shadow-emerald-500/25 hover:from-emerald-600 hover:to-emerald-700 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span id="btnSaveMealLabel">이 식단 저장하기</span>
+          </button>
+          <div class="flex items-center justify-center gap-4 pt-1">
+            <button type="button" id="btnRetakePhoto" class="text-[12.5px] font-semibold text-gray-500 hover:text-emerald-700 py-1">다시 찍기</button>
+            <button type="button" id="btnDeleteViewingMeal" class="hidden text-[12.5px] font-semibold text-rose-500 hover:text-rose-700 py-1">이 기록 삭제</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== SCREEN 3: HISTORY ==================== -->
+      <main id="screen-history" class="screen-scroll hidden px-5 pt-2">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-[22px] font-extrabold text-gray-900 tracking-tight">식단 이력</h1>
+          <select id="historyMonthSelect" aria-label="월 선택" class="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-[12px] font-bold text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+            <option value="2026-12" selected>2026년 12월</option>
+            <option value="2026-11">2026년 11월</option>
+          </select>
+        </div>
+
+        <!-- Weekly Summary Card -->
+        <section class="soft-card p-4 mb-4">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-[14px] font-extrabold text-gray-900">이번 주 요약</h2>
+            <span id="histWeekRange" class="text-[11px] font-semibold text-gray-400">12.14 – 12.20</span>
+          </div>
+          <p class="text-[11px] text-gray-400 font-medium mb-2.5">혈압 식단 판정</p>
+
+          <div class="grid grid-cols-3 gap-2 mb-3.5">
+            <div class="rounded-xl bg-mint-50 py-2 px-2.5 flex items-center justify-center gap-1.5">
+              <strong id="histCountGood" class="text-[16px] font-extrabold text-emerald-700">0</strong>
+              <span class="text-[11px] font-bold text-emerald-700">양호</span>
+            </div>
+            <div class="rounded-xl bg-amber-50 py-2 px-2.5 flex items-center justify-center gap-1.5">
+              <strong id="histCountCaution" class="text-[16px] font-extrabold text-amber-700">0</strong>
+              <span class="text-[11px] font-bold text-amber-700">주의</span>
+            </div>
+            <div class="rounded-xl bg-rose-50 py-2 px-2.5 flex items-center justify-center gap-1.5">
+              <strong id="histCountDanger" class="text-[16px] font-extrabold text-rose-700">0</strong>
+              <span class="text-[11px] font-bold text-rose-700">위험</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-gray-100">
+            <div>
+              <div id="histAvgCal" class="text-[14px] font-extrabold text-gray-900">0<span class="text-[10.5px] font-medium text-gray-500">kcal</span></div>
+              <div class="text-[10px] text-gray-400 font-medium">하루 평균</div>
+            </div>
+            <div>
+              <div id="histGoalDays" class="text-[14px] font-extrabold text-gray-900">0<span class="text-[10.5px] font-medium text-gray-500">/7일</span></div>
+              <div class="text-[10px] text-gray-400 font-medium">칼로리 목표 달성</div>
+            </div>
+            <div>
+              <div id="histWeightDelta" class="text-[14px] font-extrabold text-emerald-600">-0.6<span class="text-[10.5px] font-medium text-emerald-600">kg</span></div>
+              <div class="text-[10px] text-gray-400 font-medium">체중 변화</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weekly Date Strip -->
+        <div id="histWeekStrip" class="grid grid-cols-7 gap-1 mb-3.5 text-center"></div>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div id="histFilterChips" class="flex items-center gap-1.5">
+            <button type="button" data-filter="all" class="filter-chip px-3.5 py-1.5 rounded-full text-[12px] font-bold transition bg-gray-900 text-white">전체</button>
+            <button type="button" data-filter="good" class="filter-chip px-3.5 py-1.5 rounded-full text-[12px] font-bold transition bg-white text-gray-600 border border-gray-200">양호</button>
+            <button type="button" data-filter="caution" class="filter-chip px-3.5 py-1.5 rounded-full text-[12px] font-bold transition bg-white text-gray-600 border border-gray-200">주의</button>
+            <button type="button" data-filter="danger" class="filter-chip px-3.5 py-1.5 rounded-full text-[12px] font-bold transition bg-white text-gray-600 border border-gray-200">위험</button>
+          </div>
+          <button type="button" id="btnHistShowAllDays" class="text-[11px] font-semibold text-emerald-600 hover:underline shrink-0">전체 날짜</button>
+        </div>
+
+        <!-- Meal List -->
+        <div id="histMealList" class="space-y-2.5"></div>
+
+        <!-- Toggle all summary button -->
+        <button type="button" id="btnHistExpandWeek" class="w-full mt-3 py-2.5 rounded-xl bg-white border border-gray-200 text-[12px] font-semibold text-gray-600 hover:bg-mint-50 hover:text-emerald-700 hover:border-emerald-200 transition">
+          이번 주 전체 기록 보기 &gt;
+        </button>
+      </main>
+
+      <!-- ==================== SCREEN 4: REPORT ==================== -->
+      <main id="screen-report" class="screen-scroll hidden px-5 pt-2">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[11.5px] font-bold text-emerald-600">건강 추이 분석</p>
+            <h1 class="text-[22px] font-extrabold text-gray-900 tracking-tight">리포트</h1>
+          </div>
+          <button type="button" id="btnLogVitals" class="px-3 py-1.5 rounded-full bg-emerald-500 text-white text-[12px] font-bold shadow-sm hover:bg-emerald-600 transition">
+            + 혈압·체중 기록
+          </button>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <div class="soft-card p-3 text-center">
+            <div class="text-[10px] font-semibold text-gray-400 mb-0.5">평균 나트륨</div>
+            <div id="repAvgSodium" class="text-[14px] font-extrabold text-gray-900">0mg</div>
+            <div id="repSodiumStatus" class="text-[10px] font-bold text-emerald-600 mt-0.5">양호</div>
+          </div>
+          <div class="soft-card p-3 text-center">
+            <div class="text-[10px] font-semibold text-gray-400 mb-0.5">최근 혈압</div>
+            <div id="repLatestBp" class="text-[14px] font-extrabold text-gray-900">128/82</div>
+            <div id="repBpStatus" class="text-[10px] font-bold text-emerald-600 mt-0.5">정상</div>
+          </div>
+          <div class="soft-card p-3 text-center">
+            <div class="text-[10px] font-semibold text-gray-400 mb-0.5">현재 체중</div>
+            <div id="repLatestWeight" class="text-[14px] font-extrabold text-gray-900">71.4kg</div>
+            <div id="repWeightDiff" class="text-[10px] font-bold text-emerald-600 mt-0.5">-0.6kg</div>
+          </div>
+        </div>
+
+        <!-- Sodium Chart -->
+        <section class="soft-card p-4 mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-[14px] font-extrabold text-gray-900">주간 나트륨 섭취</h2>
+              <p class="text-[11px] text-gray-400" id="repSodiumTargetSub">일일 권장 목표 2,000mg 기준</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-mint-50 text-emerald-700 text-[10px] font-bold">mg</span>
+          </div>
+          <div class="relative h-48">
+            <canvas id="chartSodium"></canvas>
+          </div>
+        </section>
+
+        <!-- Calories Chart -->
+        <section class="soft-card p-4 mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-[14px] font-extrabold text-gray-900">일별 칼로리 섭취</h2>
+              <p class="text-[11px] text-gray-400" id="repCalTargetSub">일일 목표 1,600kcal 기준</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">kcal</span>
+          </div>
+          <div class="relative h-48">
+            <canvas id="chartCalories"></canvas>
+          </div>
+        </section>
+
+        <!-- Blood Pressure Chart -->
+        <section class="soft-card p-4 mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-[14px] font-extrabold text-gray-900">혈압 추이</h2>
+              <p class="text-[11px] text-gray-400">수축기 · 이완기 (mmHg)</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-bold">mmHg</span>
+          </div>
+          <div class="relative h-48">
+            <canvas id="chartBP"></canvas>
+          </div>
+        </section>
+
+        <!-- Weight Chart -->
+        <section class="soft-card p-4 mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-[14px] font-extrabold text-gray-900">체중 변화</h2>
+              <p class="text-[11px] text-gray-400">최근 7일 기록</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">kg</span>
+          </div>
+          <div class="relative h-44">
+            <canvas id="chartWeight"></canvas>
+          </div>
+        </section>
+
+        <!-- Medical Disclaimer -->
+        <div class="rounded-2xl bg-white/80 border border-gray-200/80 p-3.5 mb-2">
+          <p class="text-[11px] text-gray-500 leading-relaxed">
+            <strong>안내:</strong> 본 앱의 식단 판정 및 영양 수치는 일반적인 식단 기록·시뮬레이션 데모 목적이며 의학적 진단이나 처방을 대체하지 않습니다. 고혈압 등 건강 관리는 담당 전문의와 상담하세요.
+          </p>
+        </div>
+      </main>
+
+      <!-- Bottom Tab Navigation -->
+      <nav class="bottom-nav" aria-label="하단 메뉴">
+        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-600 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="text-[10.5px] font-bold">홈</span>
+        </button>
+        <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="text-[10.5px] font-semibold">식단 이력</span>
+        </button>
+        <button type="button" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="text-[10.5px] font-semibold">리포트</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Goals & Vitals Edit Modal -->
+  <div id="modalGoals" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalGoalsTitle">
+    <div class="modal-sheet">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalGoalsTitle" class="text-[17px] font-extrabold text-gray-900">일일 목표 · 혈압 · 체중 설정</h3>
+        <button type="button" data-close="modalGoals" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <form id="formGoals" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">일일 나트륨 목표 (mg)</label>
+            <input id="inputGoalSodium" type="number" min="500" max="5000" step="50" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">일일 칼로리 목표 (kcal)</label>
+            <input id="inputGoalCalorie" type="number" min="800" max="4000" step="50" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">수축기 혈압</label>
+            <input id="inputBpSys" type="number" min="70" max="240" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">이완기 혈압</label>
+            <input id="inputBpDia" type="number" min="40" max="150" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">현재 체중 (kg)</label>
+            <input id="inputWeight" type="number" min="30" max="200" step="0.1" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-400">저장한 값은 브라우저(localStorage)에 보관되며 홈 화면과 리포트 차트에 즉시 반영됩니다.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" data-close="modalGoals" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 text-[13px] font-bold">취소</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[13px] font-extrabold hover:bg-emerald-600 transition">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Menu Item Modal -->
+  <div id="modalAddItem" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddItemTitle">
+    <div class="modal-sheet">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalAddItemTitle" class="text-[17px] font-extrabold text-gray-900">메뉴 추가</h3>
+        <button type="button" data-close="modalAddItem" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <form id="formAddItem" class="space-y-3">
+        <div>
+          <label class="block text-[11.5px] font-bold text-gray-600 mb-1">메뉴명</label>
+          <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[13.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-[11.5px] font-bold text-gray-600 mb-1">판정 메모</label>
+          <input id="itemNoteInput" type="text" placeholder="예: 칼륨 풍부 · 나트륨 배출" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">나트륨 (mg)</label>
+            <input id="itemSodiumInput" type="number" min="0" max="4000" value="250" required class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">칼로리 (kcal)</label>
+            <input id="itemCalorieInput" type="number" min="0" max="2000" value="120" required class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">칼륨 (mg)</label>
+            <input id="itemPotassiumInput" type="number" min="0" max="2000" value="180" required class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">탄수화물 (g)</label>
+            <input id="itemCarbInput" type="number" min="0" max="300" value="18" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">단백질 (g)</label>
+            <input id="itemProInput" type="number" min="0" max="200" value="8" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">지방 (g)</label>
+            <input id="itemFatInput" type="number" min="0" max="150" value="3" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-bold" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" data-close="modalAddItem" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 text-[13px] font-bold">취소</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[13px] font-extrabold hover:bg-emerald-600 transition">메뉴 추가하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Action Sheet -->
+  <div id="modalPhotoSheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalPhotoSheetTitle">
+    <div class="modal-sheet">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modalPhotoSheetTitle" class="text-[16px] font-extrabold text-gray-900">식단 분석 시작하기</h3>
+        <button type="button" data-close="modalPhotoSheet" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <button type="button" id="sheetCameraBtn" class="w-full p-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-emerald-600 transition">
+          <span>📷</span> 카메라로 사진 찍기
+        </button>
+        <button type="button" id="sheetGalleryBtn" class="w-full p-3.5 rounded-2xl bg-white border border-gray-200 text-gray-800 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
+          <span>🖼️</span> 앨범에서 사진 불러오기
+        </button>
+        <div class="pt-2">
+          <p class="text-[11px] font-bold text-gray-400 mb-2">또는 샘플 식단으로 바로 시뮬레이션 체험</p>
+          <div id="sheetPresetList" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="modalNotif" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalNotifTitle">
+    <div class="modal-sheet">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modalNotifTitle" class="text-[16px] font-extrabold text-gray-900">알림</h3>
+        <button type="button" data-close="modalNotif" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <div class="p-3 rounded-2xl bg-mint-50 border border-emerald-200/60">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[12px] font-bold text-emerald-800">🥗 점심 식단 체크 시간</span>
+            <span class="text-[10px] text-emerald-600">오늘 11:30</span>
+          </div>
+          <p class="text-[11.5px] text-gray-700">국물 요리를 드실 때는 건더기 위주로 섭취하면 나트륨을 약 30~40% 줄일 수 있어요.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/60">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[12px] font-bold text-amber-800">🩸 혈압 기록 리마인드</span>
+            <span class="text-[10px] text-amber-600">어제</span>
+          </div>
+          <p class="text-[11.5px] text-gray-700">최근 혈압 128/82mmHg로 양호합니다. 저녁 휴식 후 한 번 더 측정해 기록해 보세요.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/60">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[12px] font-bold text-gray-800">🎯 주간 칼로리 목표 순항 중</span>
+            <span class="text-[10px] text-gray-400">2일 전</span>
+          </div>
+          <p class="text-[11.5px] text-gray-600">이번 주 하루 평균 칼로리가 목표치 1,600kcal 안쪽으로 잘 유지되고 있어요!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="modalDelete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDeleteTitle">
+    <div class="modal-sheet">
+      <h3 id="modalDeleteTitle" class="text-[16px] font-extrabold text-gray-900 mb-1.5">식단 기록 삭제</h3>
+      <p id="deleteConfirmText" class="text-[13px] text-gray-600 mb-4">이 식단 기록을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.</p>
+      <div class="flex gap-2">
+        <button type="button" data-close="modalDelete" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 text-[13px] font-bold">취소</button>
+        <button type="button" id="btnConfirmDelete" class="flex-1 py-3 rounded-xl bg-rose-500 text-white text-[13px] font-extrabold hover:bg-rose-600 transition">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast-container">
+    <div class="px-4 py-2.5 rounded-full bg-gray-900 text-white text-[12.5px] font-bold shadow-xl flex items-center gap-2">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">저장되었어요</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'diet_traffic_light_v1';
+      const TODAY_ISO = '2026-12-18';
+      const WEEK_DATES = [
+        { date: '2026-12-14', day: '월', num: 14 },
+        { date: '2026-12-15', day: '화', num: 15 },
+        { date: '2026-12-16', day: '수', num: 16 },
+        { date: '2026-12-17', day: '목', num: 17 },
+        { date: '2026-12-18', day: '금', num: 18 },
+        { date: '2026-12-19', day: '토', num: 19 },
+        { date: '2026-12-20', day: '일', num: 20 }
+      ];
+
+      /* High-craft inline SVG meal visuals (fallback when user hasn't uploaded a real photo) */
+      function getMealSvg(kind) {
+        const svgs = {
+          doenjang: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#D4B48C"/>
+            <rect x="0" y="0" width="320" height="220" fill="url(#wood1)" opacity="0.5"/>
+            <defs>
+              <linearGradient id="wood1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C39E72"/><stop offset="100%" stop-color="#E1C6A1"/></linearGradient>
+              <radialGradient id="soupD" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#C9893C"/><stop offset="100%" stop-color="#8A4B16"/></radialGradient>
+            </defs>
+            <circle cx="96" cy="84" r="60" fill="#2A2421"/>
+            <circle cx="96" cy="84" r="49" fill="url(#soupD)"/>
+            <rect x="70" y="65" width="18" height="16" rx="3" fill="#FFF7DC"/>
+            <rect x="98" y="88" width="16" height="14" rx="3" fill="#FFF7DC"/>
+            <circle cx="114" cy="68" r="10" fill="#4E9F4A"/>
+            <circle cx="77" cy="98" r="8" fill="#6BB35A"/>
+            <ellipse cx="222" cy="82" rx="64" ry="50" fill="#F8F5EE"/>
+            <ellipse cx="222" cy="82" rx="48" ry="34" fill="#B94028"/>
+            <circle cx="204" cy="76" r="14" fill="#D95333"/>
+            <circle cx="235" cy="85" r="13" fill="#C23E22"/>
+            <circle cx="225" cy="68" r="8" fill="#5CA349"/>
+            <circle cx="110" cy="176" r="42" fill="#FFFFFF"/>
+            <circle cx="110" cy="176" r="34" fill="#7D5E7E"/>
+            <circle cx="101" cy="169" r="3" fill="#A890AA"/>
+            <circle cx="118" cy="182" r="3" fill="#A890AA"/>
+            <circle cx="122" cy="168" r="2.5" fill="#EDE4EE"/>
+            <circle cx="212" cy="172" r="38" fill="#F4F6F4"/>
+            <ellipse cx="212" cy="172" rx="26" ry="20" fill="#4F8F45"/>
+            <ellipse cx="204" cy="166" rx="14" ry="9" fill="#6CB059"/>
+            <circle cx="215" cy="178" r="2" fill="#F5E5B8"/>
+          </svg>`,
+          salad: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#E8F4ED"/>
+            <circle cx="160" cy="112" r="90" fill="#FFFFFF" stroke="#DCEBE3" stroke-width="4"/>
+            <circle cx="160" cy="112" r="76" fill="#499B58"/>
+            <circle cx="130" cy="96" r="26" fill="#67B86A"/>
+            <circle cx="188" cy="92" r="28" fill="#3D8A4D"/>
+            <circle cx="165" cy="142" r="26" fill="#76C478"/>
+            <circle cx="126" cy="134" r="20" fill="#5AAE60"/>
+            <rect x="116" y="78" width="54" height="16" rx="8" fill="#F3E0C2" transform="rotate(-14 143 86)"/>
+            <rect x="122" y="98" width="58" height="16" rx="8" fill="#EED2AA" transform="rotate(-14 151 106)"/>
+            <rect x="128" y="118" width="52" height="15" rx="7" fill="#F5E3C8" transform="rotate(-14 154 125)"/>
+            <circle cx="204" cy="116" r="11" fill="#E44D3A"/>
+            <circle cx="188" cy="146" r="10" fill="#E95B46"/>
+            <circle cx="114" cy="140" r="10" fill="#E44D3A"/>
+            <circle cx="198" cy="78" r="16" fill="#FFFFFF"/>
+            <circle cx="198" cy="78" r="9" fill="#F6C445"/>
+            <circle cx="118" cy="82" r="8" fill="#A6DC88"/>
+            <circle cx="212" cy="98" r="7" fill="#A6DC88"/>
+          </svg>`,
+          kimchi: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#D9BFA0"/>
+            <defs>
+              <radialGradient id="soupK" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#E24B2C"/><stop offset="100%" stop-color="#9E2112"/></radialGradient>
+            </defs>
+            <circle cx="106" cy="108" r="68" fill="#23201E"/>
+            <circle cx="106" cy="108" r="56" fill="url(#soupK)"/>
+            <rect x="82" y="84" width="22" height="18" rx="3" fill="#FFF3D6"/>
+            <rect x="114" y="106" width="20" height="17" rx="3" fill="#FFF3D6"/>
+            <ellipse cx="92" cy="122" rx="18" ry="10" fill="#D6321E"/>
+            <circle cx="122" cy="82" r="7" fill="#5CA84C"/>
+            <rect x="190" y="64" width="92" height="58" rx="18" fill="#FFFFFF"/>
+            <rect x="200" y="76" width="22" height="34" rx="7" fill="#F7C948"/>
+            <rect x="225" y="76" width="22" height="34" rx="7" fill="#F5B82E"/>
+            <rect x="250" y="76" width="22" height="34" rx="7" fill="#F8D25C"/>
+            <circle cx="212" cy="90" r="2.2" fill="#4E9F4A"/>
+            <circle cx="238" cy="95" r="2.2" fill="#E04B3A"/>
+            <circle cx="261" cy="88" r="2.2" fill="#4E9F4A"/>
+            <circle cx="234" cy="166" r="38" fill="#FFFFFF"/>
+            <circle cx="234" cy="166" r="30" fill="#F9F7F1"/>
+          </svg>`,
+          mackerel: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#E6DAC8"/>
+            <rect x="34" y="54" width="174" height="84" rx="22" fill="#FFFFFF"/>
+            <ellipse cx="120" cy="96" rx="68" ry="26" fill="#C48F55"/>
+            <ellipse cx="120" cy="92" rx="60" ry="19" fill="#DDA96B"/>
+            <line x1="78" y1="84" x2="90" y2="102" stroke="#8C5928" stroke-width="3" stroke-linecap="round"/>
+            <line x1="106" y1="80" x2="118" y2="102" stroke="#8C5928" stroke-width="3" stroke-linecap="round"/>
+            <line x1="134" y1="80" x2="146" y2="102" stroke="#8C5928" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="176" cy="112" r="11" fill="#F8DA52"/>
+            <circle cx="256" cy="86" r="38" fill="#2F3735"/>
+            <circle cx="256" cy="86" r="31" fill="#E7D8BE"/>
+            <rect x="242" y="76" width="18" height="14" rx="2" fill="#FFFDF5"/>
+            <circle cx="96" cy="176" r="34" fill="#FFFFFF"/>
+            <circle cx="96" cy="176" r="27" fill="#7D6280"/>
+            <circle cx="176" cy="174" r="28" fill="#F5F7F5"/>
+            <circle cx="176" cy="174" r="18" fill="#5CA34E"/>
+            <circle cx="252" cy="174" r="28" fill="#F5F7F5"/>
+            <circle cx="252" cy="174" r="16" fill="#E25842"/>
+          </svg>`,
+          bibimbap: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="220" fill="#ECE6DA"/>
+            <circle cx="160" cy="112" r="88" fill="#FFFFFF" stroke="#E2D9C9" stroke-width="4"/>
+            <circle cx="160" cy="112" r="74" fill="#F9F6EE"/>
+            <path d="M160 38 A74 74 0 0 1 224 75 L160 112 Z" fill="#4E9F4A"/>
+            <path d="M224 75 A74 74 0 0 1 224 149 L160 112 Z" fill="#F08A38"/>
+            <path d="M224 149 A74 74 0 0 1 160 186 L160 112 Z" fill="#7B5B43"/>
+            <path d="M160 186 A74 74 0 0 1 96 149 L160 112 Z" fill="#F2E2B2"/>
+            <path d="M96 149 A74 74 0 0 1 96 75 L160 112 Z" fill="#7CB95E"/>
+            <path d="M96 75 A74 74 0 0 1 160 38 L160 112 Z" fill="#C93B2B"/>
+            <circle cx="160" cy="112" r="28" fill="#FFFFFF"/>
+            <circle cx="160" cy="112" r="15" fill="#F6BE3B"/>
+          </svg>`
+        };
+        return svgs[kind] || svgs.doenjang;
+      }
+
+      /* Korean Meal Presets */
+      const PRESETS = [
+        {
+          key: 'doenjang',
+          title: '된장찌개 외 3찬',
+          mealType: '점심',
+          items: [
+            { name: '된장찌개', note: '국물 나트륨 높음', sodium: 920, calories: 140, potassium: 210, carb: 10, pro: 10, fat: 6 },
+            { name: '제육볶음', note: '양념 짠편 · 적당량', sodium: 380, calories: 210, potassium: 120, carb: 12, pro: 14, fat: 11 },
+            { name: '잡곡밥', note: '혈당 완만 · 식이섬유', sodium: 10, calories: 230, potassium: 90, carb: 48, pro: 5, fat: 1 },
+            { name: '시금치나물', note: '칼륨 풍부 · 나트륨 배출', sodium: 110, calories: 40, potassium: 160, carb: 5, pro: 2, fat: 1 }
+          ]
+        },
+        {
+          key: 'salad',
+          title: '닭가슴살 샐러드',
+          mealType: '아침',
+          items: [
+            { name: '구운 닭가슴살', note: '고단백 · 저나트륨', sodium: 190, calories: 165, potassium: 260, carb: 0, pro: 31, fat: 3 },
+            { name: '로메인·채소믹스', note: '칼륨 풍부 · 포만감', sodium: 35, calories: 35, potassium: 310, carb: 6, pro: 2, fat: 0 },
+            { name: '삶은 계란 1개', note: '완전 단백질 · 균형', sodium: 70, calories: 75, potassium: 70, carb: 1, pro: 6, fat: 5 },
+            { name: '오리엔탈 드레싱', note: '소스 1스푼만 사용', sodium: 185, calories: 45, potassium: 25, carb: 5, pro: 0, fat: 3 }
+          ]
+        },
+        {
+          key: 'kimchi',
+          title: '김치찌개 · 계란말이',
+          mealType: '저녁',
+          items: [
+            { name: '김치찌개', note: '국물 나트륨 주의', sodium: 810, calories: 240, potassium: 220, carb: 12, pro: 16, fat: 13 },
+            { name: '계란말이', note: '단백질 보충 · 무난', sodium: 290, calories: 180, potassium: 95, carb: 2, pro: 14, fat: 12 },
+            { name: '백미밥 2/3공기', note: '적당량 섭취 권장', sodium: 5, calories: 210, potassium: 45, carb: 46, pro: 4, fat: 0 },
+            { name: '배추김치 소량', note: '추가 나트륨 주의', sodium: 75, calories: 50, potassium: 60, carb: 4, pro: 1, fat: 0 }
+          ]
+        },
+        {
+          key: 'mackerel',
+          title: '고등어구이 정식',
+          mealType: '점심',
+          items: [
+            { name: '자반 고등어구이', note: '염분 높음 · 레몬즙 추천', sodium: 780, calories: 320, potassium: 360, carb: 0, pro: 26, fat: 22 },
+            { name: '소고기 무국', note: '국물은 절반만 섭취', sodium: 610, calories: 110, potassium: 140, carb: 8, pro: 9, fat: 4 },
+            { name: '잡곡밥', note: '혈당 안정 · 포만감', sodium: 10, calories: 260, potassium: 95, carb: 54, pro: 6, fat: 1 },
+            { name: '브로콜리·김치', note: '채소 위주 곁들이기', sodium: 250, calories: 60, potassium: 180, carb: 8, pro: 3, fat: 1 }
+          ]
+        },
+        {
+          key: 'bibimbap',
+          title: '야채 비빔밥',
+          mealType: '점심',
+          items: [
+            { name: '모둠 나물', note: '칼륨·식이섬유 풍부', sodium: 210, calories: 95, potassium: 390, carb: 14, pro: 5, fat: 2 },
+            { name: '잡곡밥 1공기', note: '안정적인 복합 탄수화물', sodium: 10, calories: 270, potassium: 100, carb: 56, pro: 6, fat: 1 },
+            { name: '반숙 계란', note: '부드러운 단백질원', sodium: 70, calories: 85, potassium: 68, carb: 1, pro: 7, fat: 6 },
+            { name: '고추장 1큰술', note: '양 조절해 비비기', sodium: 390, calories: 45, potassium: 55, carb: 10, pro: 1, fat: 0 }
+          ]
+        }
+      ];
+
+      /* Rating Helpers */
+      function rateItem(sodium) {
+        if (sodium >= 800) return { label: '위험', cls: 'badge-danger', border: '#F87171', bg: '#FEF2F2' };
+        if (sodium >= 500) return { label: '주의', cls: 'badge-caution', border: '#F59E0B', bg: '#FFFBEB' };
+        if (sodium >= 250) return { label: '보통', cls: 'badge-caution', border: '#FBBF24', bg: '#FEFCE8' };
+        if (sodium >= 100) return { label: '추천', cls: 'badge-info', border: '#14B8A6', bg: '#F0FDFA' };
+        return { label: '좋음', cls: 'badge-good', border: '#10B981', bg: '#ECFDF5' };
+      }
+
+      function rateMealBp(sodium, goalSodium) {
+        const ratio = goalSodium > 0 ? sodium / goalSodium : 0;
+        if (sodium >= 1500 || ratio >= 0.78) return { key: 'danger', label: '위험', pill: '혈압 위험', cls: 'badge-danger' };
+        if (sodium >= 900 || ratio >= 0.45) return { key: 'caution', label: '주의', pill: '혈압 주의', cls: 'badge-caution' };
+        return { key: 'good', label: '양호', pill: '혈압 양호', cls: 'badge-good' };
+      }
+
+      function rateMealDiet(calories, goalCalories) {
+        const ratio = goalCalories > 0 ? calories / goalCalories : 0;
+        if (calories >= 850 || ratio >= 0.55) return { key: 'danger', label: '주의', pill: '다이어트 주의', cls: 'badge-caution' };
+        if (calories >= 660 || ratio >= 0.42) return { key: 'caution', label: '주의', pill: '다이어트 주의', cls: 'badge-caution' };
+        return { key: 'good', label: '양호', pill: '다이어트 양호', cls: 'badge-good' };
+      }
+
+      function rateBpReading(sys, dia) {
+        if (sys >= 140 || dia >= 90) return { text: '높음', color: 'text-rose-600' };
+        if (sys >= 130 || dia >= 85) return { text: '주의', color: 'text-amber-600' };
+        return { text: '정상', color: 'text-emerald-600' };
+      }
+
+      function calcMealTotals(items) {
+        return items.reduce((acc, it) => {
+          acc.sodium += Number(it.sodium) || 0;
+          acc.calories += Number(it.calories) || 0;
+          acc.potassium += Number(it.potassium) || 0;
+          acc.carb += Number(it.carb) || 0;
+          acc.pro += Number(it.pro) || 0;
+          acc.fat += Number(it.fat) || 0;
+          return acc;
+        }, { sodium: 0, calories: 0, potassium: 0, carb: 0, pro: 0, fat: 0 });
+      }
+
+      function calcDietScore(totals, goalCalories) {
+        const calRatio = goalCalories > 0 ? totals.calories / goalCalories : 0.4;
+        let score = 88;
+        if (calRatio > 0.52) score -= 22;
+        else if (calRatio > 0.40) score -= 10;
+        else if (calRatio < 0.18) score -= 6;
+        if (totals.sodium > 1500) score -= 16;
+        else if (totals.sodium > 950) score -= 7;
+        const macroTotal = totals.carb + totals.pro + totals.fat || 1;
+        const proPct = totals.pro / macroTotal;
+        if (proPct >= 0.22) score += 6;
+        if (totals.potassium >= 550) score += 4;
+        score = Math.max(40, Math.min(98, Math.round(score)));
+        const grade = score >= 90 ? 'A+' : score >= 82 ? 'A' : score >= 74 ? 'B+' : score >= 65 ? 'B' : 'C+';
+        return { score, grade };
+      }
+
+      /* Default Initial State */
+      function buildDefaultState() {
+        return {
+          userName: '세준',
+          goals: {
+            sodium: 2000,
+            calories: 1600
+          },
+          latestBp: { sys: 128, dia: 82 },
+          latestWeight: 71.4,
+          vitalsHistory: [
+            { date: '2026-12-12', label: '12/12', sys: 136, dia: 87, weight: 72.0 },
+            { date: '2026-12-13', label: '12/13', sys: 134, dia: 85, weight: 71.9 },
+            { date: '2026-12-14', label: '12/14', sys: 131, dia: 84, weight: 71.8 },
+            { date: '2026-12-15', label: '12/15', sys: 130, dia: 83, weight: 71.7 },
+            { date: '2026-12-16', label: '12/16', sys: 129, dia: 82, weight: 71.6 },
+            { date: '2026-12-17', label: '12/17', sys: 128, dia: 82, weight: 71.5 },
+            { date: '2026-12-18', label: '12/18', sys: 128, dia: 82, weight: 71.4 }
+          ],
+          meals: [
+            {
+              id: 'm-1',
+              date: '2026-12-18',
+              time: '08:10',
+              mealType: '아침',
+              title: '닭가슴살 샐러드',
+              presetKey: 'salad',
+              photoDataUrl: null,
+              bpReading: '128/82',
+              items: JSON.parse(JSON.stringify(PRESETS[1].items))
+            },
+            {
+              id: 'm-2',
+              date: '2026-12-17',
+              time: '19:20',
+              mealType: '저녁',
+              title: '김치찌개 · 계란말이',
+              presetKey: 'kimchi',
+              photoDataUrl: null,
+              bpReading: '134/86',
+              items: JSON.parse(JSON.stringify(PRESETS[2].items))
+            },
+            {
+              id: 'm-3',
+              date: '2026-12-17',
+              time: '12:40',
+              mealType: '점심',
+              title: '된장찌개 외 3찬',
+              presetKey: 'doenjang',
+              photoDataUrl: null,
+              bpReading: '131/84',
+              items: JSON.parse(JSON.stringify(PRESETS[0].items))
+            },
+            {
+              id: 'm-4',
+              date: '2026-12-16',
+              time: '12:30',
+              mealType: '점심',
+              title: '고등어구이 정식',
+              presetKey: 'mackerel',
+              photoDataUrl: null,
+              bpReading: '142/91',
+              items: JSON.parse(JSON.stringify(PRESETS[3].items))
+            },
+            {
+              id: 'm-5',
+              date: '2026-12-15',
+              time: '12:20',
+              mealType: '점심',
+              title: '야채 비빔밥',
+              presetKey: 'bibimbap',
+              photoDataUrl: null,
+              bpReading: '129/81',
+              items: JSON.parse(JSON.stringify(PRESETS[4].items))
+            },
+            {
+              id: 'm-6',
+              date: '2026-12-14',
+              time: '08:30',
+              mealType: '아침',
+              title: '닭가슴살 샐러드',
+              presetKey: 'salad',
+              photoDataUrl: null,
+              bpReading: '127/80',
+              items: JSON.parse(JSON.stringify(PRESETS[1].items))
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.meals) || !parsed.goals) return buildDefaultState();
+          return parsed;
+        } catch (e) {
+          return buildDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          /* ignore storage quota errors */
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'home';
+      let histSelectedDate = null; // null means show all days in week
+      let histFilter = 'all';
+      let draftMeal = null; // active meal shown on Screen 2
+      let viewingSavedId = null; // if inspecting an existing meal from history/home
+      let pendingDeleteId = null;
+      let chartInstances = {};
+
+      /* Toast Helper */
+      let toastTimer = null;
+      function showToast(msg, icon = '✅') {
+        const el = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        document.getElementById('toastIcon').textContent = icon;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      /* Modal Helpers */
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      /* Escape HTML */
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      /* Format friendly date label */
+      function friendlyDate(isoDate) {
+        if (isoDate === TODAY_ISO) return '오늘';
+        if (isoDate === '2026-12-17') return '어제';
+        const parts = isoDate.split('-');
+        return `${Number(parts[1])}/${Number(parts[2])}`;
+      }
+
+      /* Render meal thumbnail */
+      function renderThumb(meal) {
+        if (meal.photoDataUrl) {
+          return `<img src="${meal.photoDataUrl}" alt="${esc(meal.title)}" />`;
+        }
+        return getMealSvg(meal.presetKey || 'doenjang');
+      }
+
+      /* Navigation */
+      function switchScreen(name) {
+        activeTab = name;
+        const screens = ['home', 'result', 'history', 'report'];
+        screens.forEach(s => {
+          const el = document.getElementById('screen-' + s);
+          el.classList.toggle('hidden', s !== name);
+          if (s === name) {
+            el.scrollTop = 0;
+            el.classList.remove('anim-in');
+            void el.offsetWidth;
+            el.classList.add('anim-in');
+          }
+        });
+
+        const navBtns = document.querySelectorAll('.nav-btn');
+        navBtns.forEach(btn => {
+          const tab = btn.dataset.tab;
+          const isActive = (name === tab) || (name === 'result' && tab === 'home');
+          btn.classList.toggle('text-emerald-600', isActive);
+          btn.classList.toggle('text-gray-400', !isActive);
+          const span = btn.querySelector('span');
+          if (span) span.className = `text-[10.5px] ${isActive ? 'font-bold' : 'font-semibold'}`;
+        });
+
+        if (name === 'home') renderHome();
+        if (name === 'result') renderResult();
+        if (name === 'history') renderHistory();
+        if (name === 'report') renderReport();
+      }
+
+      /* ==================== RENDER HOME ==================== */
+      function renderHome() {
+        const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
+        document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
+
+        const todayMeals = state.meals.filter(m => m.date === TODAY_ISO);
+        const totals = todayMeals.reduce((acc, m) => {
+          const t = calcMealTotals(m.items);
+          acc.sodium += t.sodium;
+          acc.calories += t.calories;
+          return acc;
+        }, { sodium: 0, calories: 0 });
+
+        const sGoal = state.goals.sodium;
+        const cGoal = state.goals.calories;
+        const sPct = Math.min(100, Math.round((totals.sodium / sGoal) * 100));
+        const cPct = Math.min(100, Math.round((totals.calories / cGoal) * 100));
+
+        document.getElementById('homeSodiumVal').textContent = totals.sodium.toLocaleString();
+        document.getElementById('homeSodiumGoal').textContent = ` / ${sGoal.toLocaleString()}mg`;
+        const sBar = document.getElementById('homeSodiumBar');
+        sBar.style.width = `${sPct}%`;
+        sBar.className = `h-full rounded-full transition-all duration-300 ${sPct >= 100 ? 'bg-rose-500' : sPct >= 75 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+        document.getElementById('homeCalorieVal').textContent = totals.calories.toLocaleString();
+        document.getElementById('homeCalorieGoal').textContent = ` / ${cGoal.toLocaleString()}kcal`;
+        const cBar = document.getElementById('homeCalorieBar');
+        cBar.style.width = `${cPct}%`;
+        cBar.className = `h-full rounded-full transition-all duration-300 ${cPct >= 100 ? 'bg-rose-500' : cPct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+        const remS = Math.max(0, sGoal - totals.sodium);
+        const remC = Math.max(0, cGoal - totals.calories);
+        document.getElementById('homeRemainingText').textContent = `남은 오늘 · 나트륨 ${remS.toLocaleString()}mg · 칼로리 ${remC.toLocaleString()}kcal`;
+
+        const listEl = document.getElementById('homeRecentList');
+        const recent = state.meals.slice(0, 4);
+        if (recent.length === 0) {
+          listEl.innerHTML = `<div class="soft-card p-5 text-center text-[12.5px] text-gray-400">저장된 식단이 없습니다. 위 버튼으로 첫 식단을 기록해 보세요!</div>`;
+          return;
+        }
+        listEl.innerHTML = recent.map(m => {
+          const t = calcMealTotals(m.items);
+          const bpR = rateMealBp(t.sodium, sGoal);
+          const dietR = rateMealDiet(t.calories, cGoal);
+          return `
+            <button type="button" data-open-meal="${esc(m.id)}" class="w-full soft-card p-3 flex items-center gap-3 text-left hover:border-emerald-300 transition active:scale-[0.99]">
+              <div class="meal-thumb">${renderThumb(m)}</div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13.5px] font-bold text-gray-900 truncate">${esc(m.title)}</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · ${t.calories.toLocaleString()}kcal · 나트륨 ${t.sodium.toLocaleString()}mg</div>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bpR.cls}">${bpR.pill}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${dietR.cls}">${dietR.pill}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-open-meal]').forEach(btn => {
+          btn.addEventListener('click', () => openSavedMeal(btn.dataset.openMeal));
+        });
+      }
+
+      /* ==================== OPEN / CREATE DRAFT RESULT ==================== */
+      function startNewAnalysis(presetKey = 'doenjang', photoDataUrl = null, sourceLabel = '샘플 선택') {
+        const preset = PRESETS.find(p => p.key === presetKey) || PRESETS[0];
+        viewingSavedId = null;
+        draftMeal = {
+          id: 'draft-' + Date.now(),
+          date: TODAY_ISO,
+          time: getCurrentHHMM(),
+          mealType: preset.mealType,
+          title: preset.title,
+          presetKey: preset.key,
+          photoDataUrl: photoDataUrl,
+          sourceLabel: sourceLabel,
+          bpReading: `${state.latestBp.sys}/${state.latestBp.dia}`,
+          items: JSON.parse(JSON.stringify(preset.items))
+        };
+        switchScreen('result');
+      }
+
+      function openSavedMeal(mealId) {
+        const found = state.meals.find(m => m.id === mealId);
+        if (!found) return;
+        viewingSavedId = found.id;
+        draftMeal = JSON.parse(JSON.stringify(found));
+        draftMeal.sourceLabel = `${friendlyDate(found.date)} ${found.time} 기록`;
+        switchScreen('result');
+      }
+
+      function getCurrentHHMM() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      /* ==================== RENDER RESULT ==================== */
+      function renderResult() {
+        if (!draftMeal) {
+          startNewAnalysis('doenjang', null, '방금 촬영');
+          return;
+        }
+        const sGoal = state.goals.sodium;
+        const cGoal = state.goals.calories;
+        const totals = calcMealTotals(draftMeal.items);
+        const bpR = rateMealBp(totals.sodium, sGoal);
+        const dietR = rateMealDiet(totals.calories, cGoal);
+        const scoreInfo = calcDietScore(totals, cGoal);
+
+        // Hero media
+        document.getElementById('resultHeroMedia').innerHTML = draftMeal.photoDataUrl
+          ? `<img src="${draftMeal.photoDataUrl}" alt="${esc(draftMeal.title)}" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full">${getMealSvg(draftMeal.presetKey || 'doenjang').replace('viewBox="0 0 320 220"', 'viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"')}</div>`;
+
+        document.getElementById('resultSourceTag').textContent = `${draftMeal.sourceLabel || '방금 촬영'} · ${draftMeal.mealType}`;
+        document.getElementById('resultRecognizedBadge').textContent = `${draftMeal.items.length}가지 메뉴 인식`;
+        document.getElementById('resultMealTypeSelect').value = draftMeal.mealType;
+        document.getElementById('resultMealTitleInput').value = draftMeal.title;
+        document.getElementById('resultItemCount').textContent = `${draftMeal.items.length}가지 메뉴`;
+
+        // Preset chips
+        const presetWrap = document.getElementById('presetChips');
+        presetWrap.innerHTML = PRESETS.map(p => {
+          const active = draftMeal.presetKey === p.key && !draftMeal.photoDataUrl;
+          return `<button type="button" data-preset="${p.key}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300'}">${esc(p.title)}</button>`;
+        }).join('');
+        presetWrap.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS.find(x => x.key === btn.dataset.preset);
+            if (!p) return;
+            draftMeal.presetKey = p.key;
+            draftMeal.title = p.title;
+            draftMeal.mealType = p.mealType;
+            draftMeal.photoDataUrl = null;
+            draftMeal.items = JSON.parse(JSON.stringify(p.items));
+            renderResult();
+            showToast(`${p.title} 프리셋으로 변경했어요`, '🍱');
+          });
+        });
+
+        // 2x2 food grid
+        const grid = document.getElementById('resultFoodGrid');
+        grid.innerHTML = draftMeal.items.map((it, idx) => {
+          const r = rateItem(it.sodium);
+          return `
+            <div class="rounded-2xl p-2.5 border relative group" style="background:${r.bg}; border-color:${r.border}33; border-left: 3.5px solid ${r.border}">
+              <div class="flex items-start justify-between gap-1 mb-1">
+                <div class="text-[12.5px] font-extrabold text-gray-900 truncate">${esc(it.name)}</div>
+                <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${r.cls}">${r.label}</span>
+              </div>
+              <div class="text-[10.5px] text-gray-600 truncate">${esc(it.note || '일반 반찬')}</div>
+              <div class="flex items-center justify-between mt-1.5 text-[10px] text-gray-500 font-semibold">
+                <span>${Number(it.sodium).toLocaleString()}mg · ${Number(it.calories)}kcal</span>
+                ${draftMeal.items.length > 1 ? `<button type="button" data-remove-item="${idx}" class="text-gray-400 hover:text-rose-500 font-bold px-1" title="메뉴 제외">×</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        grid.querySelectorAll('[data-remove-item]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.removeItem);
+            draftMeal.items.splice(i, 1);
+            renderResult();
+          });
+        });
+
+        // Alert banner
+        const banner = document.getElementById('resultAlertBanner');
+        const saltGrams = (totals.sodium / 400).toFixed(1);
+        if (bpR.key === 'danger') {
+          banner.className = 'rounded-2xl p-3.5 mb-3.5 flex items-center justify-between gap-2.5 border bg-rose-50 border-rose-200';
+          banner.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">🚨</span>
+              <div>
+                <div class="text-[12.5px] font-extrabold text-rose-800">위험 · 나트륨 매우 높음</div>
+                <div class="text-[11px] text-rose-700 mt-0.5">소금 약 ${saltGrams}g 상당 · 국물과 양념을 남기고 물을 충분히 드세요</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            </div>`;
+        } else if (bpR.key === 'caution') {
+          banner.className = 'rounded-2xl p-3.5 mb-3.5 flex items-center justify-between gap-2.5 border bg-amber-50 border-amber-200';
+          banner.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">⚠️</span>
+              <div>
+                <div class="text-[12.5px] font-extrabold text-amber-900">주의 필요 · 나트륨 높음</div>
+                <div class="text-[11px] text-amber-800 mt-0.5">한 끼에 소금 약 ${saltGrams}g · 건더기 위주로 드세요</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+            </div>`;
+        } else {
+          banner.className = 'rounded-2xl p-3.5 mb-3.5 flex items-center justify-between gap-2.5 border bg-mint-50 border-emerald-200';
+          banner.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">✅</span>
+              <div>
+                <div class="text-[12.5px] font-extrabold text-emerald-800">양호 · 균형 잡힌 저염 한 끼</div>
+                <div class="text-[11px] text-emerald-700 mt-0.5">소금 약 ${saltGrams}g 수준 · 혈압 관리에 좋은 식단이에요</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+            </div>`;
+        }
+
+        // Hypertension card
+        const sPct = Math.round((totals.sodium / sGoal) * 100);
+        const resBpBadge = document.getElementById('resBpBadge');
+        resBpBadge.textContent = bpR.label;
+        resBpBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${bpR.cls}`;
+        document.getElementById('resSodiumVal').textContent = totals.sodium.toLocaleString();
+        document.getElementById('resSodiumGoalLabel').textContent = `하루 ${sGoal.toLocaleString()}mg의`;
+        document.getElementById('resSodiumPct').textContent = `${sPct}%`;
+        const resSBar = document.getElementById('resSodiumBar');
+        resSBar.style.width = `${Math.min(100, sPct)}%`;
+        resSBar.className = `h-full rounded-full ${bpR.key === 'danger' ? 'bg-rose-500' : bpR.key === 'caution' ? 'bg-amber-500' : 'bg-emerald-500'}`;
+        document.getElementById('resPotassiumVal').textContent = `${totals.potassium.toLocaleString()}mg`;
+        const potPill = document.getElementById('resPotassiumPill');
+        if (totals.potassium >= 650) {
+          potPill.textContent = '충분';
+          potPill.className = 'px-1.5 py-0.5 rounded bg-mint-50 text-emerald-700 font-bold text-[10px]';
+        } else {
+          potPill.textContent = '보충 필요';
+          potPill.className = 'px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-[10px]';
+        }
+
+        // Diet card
+        const cPct = Math.round((totals.calories / cGoal) * 100);
+        const macroTotal = totals.carb + totals.pro + totals.fat || 1;
+        const carbPct = Math.round((totals.carb / macroTotal) * 100);
+        const proPct = Math.round((totals.pro / macroTotal) * 100);
+        const fatPct = Math.max(0, 100 - carbPct - proPct);
+
+        const resDietBadge = document.getElementById('resDietBadge');
+        resDietBadge.textContent = dietR.label;
+        resDietBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${dietR.cls}`;
+        document.getElementById('resCalorieVal').textContent = totals.calories.toLocaleString();
+        document.getElementById('resMacroCarbBar').style.width = `${carbPct}%`;
+        document.getElementById('resMacroProBar').style.width = `${proPct}%`;
+        document.getElementById('resMacroFatBar').style.width = `${fatPct}%`;
+        document.getElementById('resMacroText').textContent = `탄 ${carbPct} · 단 ${proPct} · 지 ${fatPct}`;
+        document.getElementById('resCalorieGoalLabel').textContent = `하루 ${cGoal.toLocaleString()}kcal의`;
+        document.getElementById('resCaloriePct').textContent = `${cPct}%`;
+        document.getElementById('resDietScore').textContent = `${scoreInfo.score}점 · ${scoreInfo.grade}`;
+
+        // Advice body
+        const bpAdvice = bpR.key === 'good'
+          ? `혈압은 양호 — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
+          : `혈압은 ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 건더기 위주로 드시고 시금치·바나나로 칼륨을 보충하면 좋아요.`;
+        const remCal = Math.max(200, cGoal - totals.calories);
+        const dietAdvice = dietR.key === 'good'
+          ? `다이어트는 양호 — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
+          : `다이어트는 주의 — 하루 목표의 ${cPct}%를 차지해요. 남은 끼니는 약 ${remCal.toLocaleString()}kcal 이내로 채소·단백질 위주로 조절해 보세요.`;
+
+        document.getElementById('resAdviceBody').innerHTML = `
+          <p>${bpAdvice}</p>
+          <p>${dietAdvice}</p>
+        `;
+
+        // Button state (save vs update)
+        document.getElementById('btnSaveMealLabel').textContent = viewingSavedId ? '수정 내용 저장하기' : '이 식단 저장하기';
+        document.getElementById('btnDeleteViewingMeal').classList.toggle('hidden', !viewingSavedId);
+      }
+
+      /* ==================== RENDER HISTORY ==================== */
+      function renderHistory() {
+        const sGoal = state.goals.sodium;
+        const cGoal = state.goals.calories;
+
+        // Week summary counts across all saved meals in current week
+        let good = 0, caution = 0, danger = 0;
+        const dayTotals = {};
+        state.meals.forEach(m => {
+          const t = calcMealTotals(m.items);
+          const r = rateMealBp(t.sodium, sGoal);
+          if (r.key === 'good') good++;
+          else if (r.key === 'caution') caution++;
+          else danger++;
+          dayTotals[m.date] = (dayTotals[m.date] || 0) + t.calories;
+        });
+
+        const dayKeys = Object.keys(dayTotals);
+        const avgCal = dayKeys.length ? Math.round(dayKeys.reduce((a, d) => a + dayTotals[d], 0) / dayKeys.length) : 0;
+        const goalDays = dayKeys.filter(d => dayTotals[d] <= cGoal).length;
+        const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
+        const wDiff = (state.latestWeight - wStart).toFixed(1);
+
+        document.getElementById('histCountGood').textContent = good;
+        document.getElementById('histCountCaution').textContent = caution;
+        document.getElementById('histCountDanger').textContent = danger;
+        document.getElementById('histAvgCal').innerHTML = `${avgCal.toLocaleString()}<span class="text-[10.5px] font-medium text-gray-500">kcal</span>`;
+        document.getElementById('histGoalDays').innerHTML = `${goalDays}<span class="text-[10.5px] font-medium text-gray-500">/${Math.max(dayKeys.length, 7)}일</span>`;
+        document.getElementById('histWeightDelta').innerHTML = `${Number(wDiff) > 0 ? '+' : ''}${wDiff}<span class="text-[10.5px] font-medium">kg</span>`;
+
+        // Week date strip
+        const strip = document.getElementById('histWeekStrip');
+        strip.innerHTML = WEEK_DATES.map(w => {
+          const active = histSelectedDate === w.date;
+          const dayMeals = state.meals.filter(m => m.date === w.date);
+          let dotColor = 'bg-transparent';
+          if (dayMeals.length) {
+            const worst = dayMeals.reduce((acc, m) => {
+              const r = rateMealBp(calcMealTotals(m.items).sodium, sGoal).key;
+              if (r === 'danger') return 'danger';
+              if (r === 'caution' && acc !== 'danger') return 'caution';
+              return acc;
+            }, 'good');
+            dotColor = worst === 'danger' ? 'bg-rose-500' : worst === 'caution' ? 'bg-amber-500' : 'bg-emerald-500';
+          }
+          return `
+            <button type="button" data-week-date="${w.date}" class="flex flex-col items-center gap-1 py-1.5 rounded-2xl transition ${active ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25' : 'text-gray-700 hover:bg-mint-50'}">
+              <span class="text-[10.5px] font-semibold ${active ? 'text-emerald-50' : 'text-gray-400'}">${w.day}</span>
+              <span class="text-[13.5px] font-extrabold">${w.num}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-white' : dotColor}"></span>
+            </button>
+          `;
+        }).join('');
+        strip.querySelectorAll('[data-week-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const d = btn.dataset.weekDate;
+            histSelectedDate = histSelectedDate === d ? null : d;
+            renderHistory();
+          });
+        });
+
+        // Filter chip styling
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          const active = btn.dataset.filter === histFilter;
+          btn.className = `filter-chip px-3.5 py-1.5 rounded-full text-[12px] font-bold transition ${active ? 'bg-gray-900 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200 hover:border-emerald-300'}`;
+        });
+
+        // Filtered meal list
+        const filtered = state.meals.filter(m => {
+          if (histSelectedDate && m.date !== histSelectedDate) return false;
+          if (histFilter !== 'all') {
+            const r = rateMealBp(calcMealTotals(m.items).sodium, sGoal).key;
+            if (r !== histFilter) return false;
+          }
+          return true;
+        });
+
+        const listEl = document.getElementById('histMealList');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="soft-card p-6 text-center text-[12.5px] text-gray-400">조건에 맞는 식단 기록이 없습니다.</div>`;
+        } else {
+          listEl.innerHTML = filtered.map(m => {
+            const t = calcMealTotals(m.items);
+            const bpR = rateMealBp(t.sodium, sGoal);
+            const dietR = rateMealDiet(t.calories, cGoal);
+            return `
+              <div class="soft-card p-3 flex items-start gap-3">
+                <button type="button" data-view-meal="${esc(m.id)}" class="flex-1 flex items-start gap-3 text-left min-w-0">
+                  <div class="meal-thumb">${renderThumb(m)}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="text-[13.5px] font-bold text-gray-900 truncate">${esc(m.title)}</div>
+                      <span class="text-[12px] font-extrabold text-rose-500 shrink-0">${t.calories.toLocaleString()}kcal</span>
+                    </div>
+                    <div class="text-[10.5px] text-gray-500 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · 나트륨 ${t.sodium.toLocaleString()}mg · 혈압 ${esc(m.bpReading || '128/82')}</div>
+                    <div class="flex items-center gap-1.5 mt-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bpR.cls}">${bpR.pill}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${dietR.cls}">${dietR.pill}</span>
+                    </div>
+                  </div>
+                </button>
+                <button type="button" data-del-meal="${esc(m.id)}" class="p-1.5 rounded-lg text-gray-300 hover:text-rose-500 hover:bg-rose-50 transition shrink-0" aria-label="기록 삭제" title="삭제">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('[data-view-meal]').forEach(btn => {
+            btn.addEventListener('click', () => openSavedMeal(btn.dataset.viewMeal));
+          });
+          listEl.querySelectorAll('[data-del-meal]').forEach(btn => {
+            btn.addEventListener('click', () => promptDeleteMeal(btn.dataset.delMeal));
+          });
+        }
+
+        const expandBtn = document.getElementById('btnHistExpandWeek');
+        expandBtn.textContent = histSelectedDate ? '선택 날짜 해제 · 전체 기록 보기 >' : `이번 주 총 ${state.meals.length}건 기록 확인 중`;
+      }
+
+      function promptDeleteMeal(mealId) {
+        const target = state.meals.find(m => m.id === mealId);
+        if (!target) return;
+        pendingDeleteId = mealId;
+        document.getElementById('deleteConfirmText').textContent = `"${target.title}" 기록을 삭제할까요? 삭제하면 오늘의 섭취량과 리포트가 즉시 갱신됩니다.`;
+        openModal('modalDelete');
+      }
+
+      /* ==================== RENDER REPORT CHARTS ==================== */
+      function destroyChart(id) {
+        if (chartInstances[id]) {
+          chartInstances[id].destroy();
+          delete chartInstances[id];
+        }
+      }
+
+      function renderReport() {
+        const sGoal = state.goals.sodium;
+        const cGoal = state.goals.calories;
+
+        // Aggregate daily sodium & calories across WEEK_DATES
+        const labels = WEEK_DATES.map(w => `${w.day}(${w.num})`);
+        const sodiumData = WEEK_DATES.map(w => {
+          return state.meals.filter(m => m.date === w.date).reduce((acc, m) => acc + calcMealTotals(m.items).sodium, 0);
+        });
+        const calData = WEEK_DATES.map(w => {
+          return state.meals.filter(m => m.date === w.date).reduce((acc, m) => acc + calcMealTotals(m.items).calories, 0);
+        });
+
+        const activeSodiumDays = sodiumData.filter(v => v > 0);
+        const avgSodium = activeSodiumDays.length ? Math.round(activeSodiumDays.reduce((a, b) => a + b, 0) / activeSodiumDays.length) : 0;
+        const bpSt = rateBpReading(state.latestBp.sys, state.latestBp.dia);
+        const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
+        const wDiff = (state.latestWeight - wStart).toFixed(1);
+
+        document.getElementById('repAvgSodium').textContent = `${avgSodium.toLocaleString()}mg`;
+        const sStatus = document.getElementById('repSodiumStatus');
+        sStatus.textContent = avgSodium > sGoal ? '초과' : avgSodium > sGoal * 0.75 ? '주의' : '양호';
+        sStatus.className = `text-[10px] font-bold mt-0.5 ${avgSodium > sGoal ? 'text-rose-600' : avgSodium > sGoal * 0.75 ? 'text-amber-600' : 'text-emerald-600'}`;
+
+        document.getElementById('repLatestBp').textContent = `${state.latestBp.sys}/${state.latestBp.dia}`;
+        const repBpSt = document.getElementById('repBpStatus');
+        repBpSt.textContent = bpSt.text;
+        repBpSt.className = `text-[10px] font-bold mt-0.5 ${bpSt.color}`;
+
+        document.getElementById('repLatestWeight').textContent = `${Number(state.latestWeight).toFixed(1)}kg`;
+        document.getElementById('repWeightDiff').textContent = `${Number(wDiff) > 0 ? '+' : ''}${wDiff}kg`;
+
+        document.getElementById('repSodiumTargetSub').textContent = `일일 권장 목표 ${sGoal.toLocaleString()}mg 기준`;
+        document.getElementById('repCalTargetSub').textContent = `일일 목표 ${cGoal.toLocaleString()}kcal 기준`;
+
+        if (typeof Chart === 'undefined') return;
+
+        // 1. Sodium Bar Chart + Target Line
+        destroyChart('sodium');
+        chartInstances.sodium = new Chart(document.getElementById('chartSodium'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '섭취 나트륨(mg)',
+                data: sodiumData,
+                backgroundColor: sodiumData.map(v => v > sGoal ? '#F43F5E' : v > sGoal * 0.75 ? '#F59E0B' : '#10B981'),
+                borderRadius: 6,
+                barPercentage: 0.58
+              },
+              {
+                label: '목표선',
+                data: labels.map(() => sGoal),
+                type: 'line',
+                borderColor: '#047857',
+                borderDash: [5, 4],
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+
+        // 2. Calories Bar Chart + Target Line
+        destroyChart('calories');
+        chartInstances.calories = new Chart(document.getElementById('chartCalories'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '섭취 칼로리(kcal)',
+                data: calData,
+                backgroundColor: calData.map(v => v > cGoal ? '#F43F5E' : '#F59E0B'),
+                borderRadius: 6,
+                barPercentage: 0.58
+              },
+              {
+                label: '목표선',
+                data: labels.map(() => cGoal),
+                type: 'line',
+                borderColor: '#D97706',
+                borderDash: [5, 4],
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+
+        // 3. BP Line Chart
+        destroyChart('bp');
+        const bpLabels = state.vitalsHistory.map(v => v.label);
+        chartInstances.bp = new Chart(document.getElementById('chartBP'), {
+          type: 'line',
+          data: {
+            labels: bpLabels,
+            datasets: [
+              {
+                label: '수축기(mmHg)',
+                data: state.vitalsHistory.map(v => v.sys),
+                borderColor: '#E11D48',
+                backgroundColor: 'rgba(225, 29, 72, 0.08)',
+                tension: 0.35,
+                pointRadius: 3.5,
+                borderWidth: 2.2,
+                fill: false
+              },
+              {
+                label: '이완기(mmHg)',
+                data: state.vitalsHistory.map(v => v.dia),
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                tension: 0.35,
+                pointRadius: 3.5,
+                borderWidth: 2.2,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+            scales: {
+              y: { min: 65, max: 160, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+
+        // 4. Weight Line Chart
+        destroyChart('weight');
+        chartInstances.weight = new Chart(document.getElementById('chartWeight'), {
+          type: 'line',
+          data: {
+            labels: bpLabels,
+            datasets: [{
+              label: '체중(kg)',
+              data: state.vitalsHistory.map(v => v.weight),
+              borderColor: '#0284C7',
+              backgroundColor: 'rgba(2, 132, 199, 0.12)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              borderWidth: 2.2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      /* ==================== GOALS MODAL SYNC ==================== */
+      function openGoalsModal() {
+        document.getElementById('inputGoalSodium').value = state.goals.sodium;
+        document.getElementById('inputGoalCalorie').value = state.goals.calories;
+        document.getElementById('inputBpSys').value = state.latestBp.sys;
+        document.getElementById('inputBpDia').value = state.latestBp.dia;
+        document.getElementById('inputWeight').value = state.latestWeight;
+        openModal('modalGoals');
+      }
+
+      /* Populate Photo Sheet Presets */
+      function initPhotoSheet() {
+        const wrap = document.getElementById('sheetPresetList');
+        wrap.innerHTML = PRESETS.map(p => `
+          <button type="button" data-sheet-preset="${p.key}" class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-left hover:bg-mint-50 hover:border-emerald-300 transition">
+            <div class="text-[12px] font-bold text-gray-800 truncate">${esc(p.title)}</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">${p.mealType} · ${p.items.reduce((a, b) => a + b.calories, 0)}kcal</div>
+          </button>
+        `).join('');
+        wrap.querySelectorAll('[data-sheet-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeModal('modalPhotoSheet');
+            startNewAnalysis(btn.dataset.sheetPreset, null, '샘플 선택');
+          });
+        });
+      }
+
+      /* Handle Image File Upload */
+      function handlePhotoSelected(file, sourceLabel) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const dataUrl = ev.target.result;
+          // Pick a realistic preset randomly for simulation demo
+          const pick = PRESETS[Math.floor(Math.random() * 4)];
+          startNewAnalysis(pick.key, dataUrl, sourceLabel);
+          showToast('사진을 불러와 시뮬레이션 분석을 완료했어요', '📸');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ==================== BIND EVENTS ==================== */
+      function bindEvents() {
+        // Bottom tabs
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchScreen(btn.dataset.tab));
+        });
+
+        // Home controls
+        document.getElementById('btnNotifications').addEventListener('click', () => {
+          document.getElementById('notifDot').classList.add('hidden');
+          openModal('modalNotif');
+        });
+        document.getElementById('btnEditGoals').addEventListener('click', openGoalsModal);
+        document.getElementById('btnEditGoalsText').addEventListener('click', openGoalsModal);
+        document.getElementById('btnLogVitals').addEventListener('click', openGoalsModal);
+        document.getElementById('btnViewAllHistory').addEventListener('click', () => {
+          histSelectedDate = null;
+          histFilter = 'all';
+          switchScreen('history');
+        });
+
+        document.getElementById('btnTakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
+        document.getElementById('btnPickGallery').addEventListener('click', () => document.getElementById('galleryInput').click());
+        document.getElementById('btnQuickSample').addEventListener('click', () => startNewAnalysis('doenjang', null, '샘플 체험'));
+
+        document.getElementById('sheetCameraBtn').addEventListener('click', () => {
+          closeModal('modalPhotoSheet');
+          document.getElementById('cameraInput').click();
+        });
+        document.getElementById('sheetGalleryBtn').addEventListener('click', () => {
+          closeModal('modalPhotoSheet');
+          document.getElementById('galleryInput').click();
+        });
+
+        document.getElementById('cameraInput').addEventListener('change', (e) => {
+          handlePhotoSelected(e.target.files?.[0], '방금 촬영');
+          e.target.value = '';
+        });
+        document.getElementById('galleryInput').addEventListener('change', (e) => {
+          handlePhotoSelected(e.target.files?.[0], '앨범 불러오기');
+          e.target.value = '';
+        });
+
+        // Result screen controls
+        document.getElementById('btnResultBack').addEventListener('click', () => switchScreen(viewingSavedId ? 'history' : 'home'));
+        document.getElementById('btnResultMenu').addEventListener('click', () => openModal('modalAddItem'));
+        document.getElementById('btnAddItemOpen').addEventListener('click', () => openModal('modalAddItem'));
+        document.getElementById('btnRetakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
+
+        document.getElementById('resultMealTypeSelect').addEventListener('change', (e) => {
+          if (!draftMeal) return;
+          draftMeal.mealType = e.target.value;
+          document.getElementById('resultSourceTag').textContent = `${draftMeal.sourceLabel || '방금 촬영'} · ${draftMeal.mealType}`;
+        });
+        document.getElementById('resultMealTitleInput').addEventListener('input', (e) => {
+          if (draftMeal) draftMeal.title = e.target.value;
+        });
+
+        document.getElementById('btnSaveMeal').addEventListener('click', () => {
+          if (!draftMeal) return;
+          draftMeal.title = (draftMeal.title || '').trim() || '오늘의 식단';
+          if (viewingSavedId) {
+            const idx = state.meals.findIndex(m => m.id === viewingSavedId);
+            if (idx >= 0) state.meals[idx] = JSON.parse(JSON.stringify(draftMeal));
+            saveState();
+            showToast('식단 기록을 수정했어요');
+          } else {
+            const newMeal = JSON.parse(JSON.stringify(draftMeal));
+            newMeal.id = 'm-' + Date.now();
+            newMeal.date = TODAY_ISO;
+            newMeal.time = getCurrentHHMM();
+            newMeal.bpReading = `${state.latestBp.sys}/${state.latestBp.dia}`;
+            state.meals.unshift(newMeal);
+            saveState();
+            showToast('오늘의 식단에 저장되었어요!');
+          }
+          viewingSavedId = null;
+          switchScreen('home');
+        });
+
+        document.getElementById('btnDeleteViewingMeal').addEventListener('click', () => {
+          if (viewingSavedId) promptDeleteMeal(viewingSavedId);
+        });
+
+        // Add item form
+        document.getElementById('formAddItem').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!draftMeal) return;
+          draftMeal.items.push({
+            name: document.getElementById('itemNameInput').value.trim(),
+            note: document.getElementById('itemNoteInput').value.trim() || '직접 추가한 메뉴',
+            sodium: Number(document.getElementById('itemSodiumInput').value) || 0,
+            calories: Number(document.getElementById('itemCalorieInput').value) || 0,
+            potassium: Number(document.getElementById('itemPotassiumInput').value) || 0,
+            carb: Number(document.getElementById('itemCarbInput').value) || 0,
+            pro: Number(document.getElementById('itemProInput').value) || 0,
+            fat: Number(document.getElementById('itemFatInput').value) || 0
+          });
+          e.target.reset();
+          document.getElementById('itemSodiumInput').value = 250;
+          document.getElementById('itemCalorieInput').value = 120;
+          document.getElementById('itemPotassiumInput').value = 180;
+          closeModal('modalAddItem');
+          renderResult();
+          showToast('메뉴를 추가하고 다시 판정했어요', '➕');
+        });
+
+        // History filters
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            histFilter = btn.dataset.filter;
+            renderHistory();
+          });
+        });
+        document.getElementById('btnHistShowAllDays').addEventListener('click', () => {
+          histSelectedDate = null;
+          histFilter = 'all';
+          renderHistory();
+        });
+        document.getElementById('btnHistExpandWeek').addEventListener('click', () => {
+          histSelectedDate = null;
+          histFilter = 'all';
+          renderHistory();
+        });
+        document.getElementById('historyMonthSelect').addEventListener('change', (e) => {
+          showToast(`${e.target.value.replace('-', '년 ')}월 기록을 확인합니다`, '📅');
+        });
+
+        // Goals form
+        document.getElementById('formGoals').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sGoal = Number(document.getElementById('inputGoalSodium').value) || 2000;
+          const cGoal = Number(document.getElementById('inputGoalCalorie').value) || 1600;
+          const sys = Number(document.getElementById('inputBpSys').value) || 128;
+          const dia = Number(document.getElementById('inputBpDia').value) || 82;
+          const weight = Number(document.getElementById('inputWeight').value) || 71.4;
+
+          state.goals.sodium = sGoal;
+          state.goals.calories = cGoal;
+          state.latestBp = { sys, dia };
+          state.latestWeight = weight;
+
+          const todayVital = state.vitalsHistory.find(v => v.date === TODAY_ISO);
+          if (todayVital) {
+            todayVital.sys = sys;
+            todayVital.dia = dia;
+            todayVital.weight = weight;
+          } else {
+            state.vitalsHistory.push({ date: TODAY_ISO, label: '12/18', sys, dia, weight });
+          }
+
+          saveState();
+          closeModal('modalGoals');
+          if (activeTab === 'home') renderHome();
+          if (activeTab === 'result') renderResult();
+          if (activeTab === 'history') renderHistory();
+          if (activeTab === 'report') renderReport();
+          showToast('목표와 혈압·체중이 저장되었어요');
+        });
+
+        // Confirm delete
+        document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+          if (!pendingDeleteId) return;
+          state.meals = state.meals.filter(m => m.id !== pendingDeleteId);
+          const wasViewing = viewingSavedId === pendingDeleteId;
+          pendingDeleteId = null;
+          saveState();
+          closeModal('modalDelete');
+          showToast('식단 기록을 삭제했어요', '🗑️');
+          if (wasViewing) {
+            viewingSavedId = null;
+            switchScreen('history');
+          } else if (activeTab === 'history') {
+            renderHistory();
+          } else if (activeTab === 'home') {
+            renderHome();
+          } else if (activeTab === 'report') {
+            renderReport();
+          }
+        });
+
+        // Close modal triggers
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+      }
+
+      /* Update status clock */
+      function tickClock() {
+        const el = document.getElementById('statusClock');
+        if (el) el.textContent = getCurrentHHMM();
+      }
+
+      /* Init */
+      initPhotoSheet();
+      bindEvents();
+      tickClock();
+      setInterval(tickClock, 30000);
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
