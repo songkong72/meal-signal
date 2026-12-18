@@ -1,0 +1,15 @@
+{
+  "name": "식단 신호등",
+  "short_name": "식단신호등",
+  "description": "고혈압 · 다이어트 식단 관리. 먹은 음식의 나트륨·칼로리를 신호등으로 판정합니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ECFDF5",
+  "theme_color": "#10B981",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

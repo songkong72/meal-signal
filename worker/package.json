@@ -1,0 +1,18 @@
+{
+  "name": "meal-signal-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "^5.6.0",
+    "wrangler": "latest"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.1"
+  }
+}
