@@ -289,7 +289,7 @@
     }
 
     /* Food art container */
-    .hist-day { width: calc((100% - 24px) / 4); }
+    .hist-day { width: calc((100% - 32px) / 5); }
     #histWeekStrip::-webkit-scrollbar { display: none; }
     .hist-thumb { width: 72px !important; height: 72px !important; border-radius: 16px !important; }
     .hist-fab { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 30; }
@@ -687,7 +687,7 @@
         </section>
 
         <!-- Weekly Date Strip -->
-        <div id="histWeekStrip" class="overflow-x-auto flex gap-2 mb-5 text-center snap-x snap-mandatory -mx-1 px-1 pb-1" style="scrollbar-width:none"></div>
+        <div id="histWeekStrip" class="overflow-x-auto flex gap-2 mb-5 text-center snap-x snap-mandatory pb-1" style="scrollbar-width:none;scroll-behavior:smooth"></div>
 
         <!-- Filter Chips -->
         <div class="mb-4">
@@ -2446,7 +2446,13 @@
 
         // Week date strip
         const strip = document.getElementById('histWeekStrip');
-        strip.innerHTML = WEEK_DATES.map(w => {
+        // two weeks back to two days ahead, so the picked day can always sit in the middle
+        const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+        const stripDates = Array.from({ length: 16 }, (_, i) => {
+          const date = isoOffset(i - 13);
+          return { date, day: DAY_NAMES[new Date(date + 'T12:00:00').getDay()], num: Number(date.split('-')[2]), future: i > 13 };
+        });
+        strip.innerHTML = stripDates.map(w => {
           const active = histSelectedDate === w.date;
           const dayMeals = state.meals.filter(m => m.date === w.date);
           let dotColor = 'bg-transparent';
@@ -2460,16 +2466,21 @@
             dotColor = worst === 'danger' ? 'bg-rose-500' : worst === 'caution' ? 'bg-amber-500' : 'bg-emerald-500';
           }
           return `
-            <button type="button" data-week-date="${w.date}" class="hist-day snap-start shrink-0 flex flex-col items-center gap-1.5 py-3 rounded-[20px] border transition ${active ? 'bg-emerald-800 border-emerald-800 text-white' : w.date === TODAY_ISO ? 'bg-white border-emerald-400 text-gray-900' : 'bg-white border-gray-200 text-gray-900'}">
+            <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} class="hist-day snap-center shrink-0 flex flex-col items-center gap-1.5 py-3 rounded-[20px] border transition ${w.future ? 'opacity-40 ' : ''}${active ? 'bg-emerald-800 border-emerald-800 text-white' : w.date === TODAY_ISO ? 'bg-white border-emerald-400 text-gray-900' : 'bg-white border-gray-200 text-gray-900'}">
               <span class="text-[18px] font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.date === TODAY_ISO ? '오늘' : w.day}</span>
               <span class="text-[30px] font-extrabold leading-none">${w.num}</span>
               <span class="w-3 h-3 rounded-full ${dotColor}"></span>
             </button>
           `;
         }).join('');
-        // show today (or the picked day) in view; only about 4 days fit at once
+        // keep today (or the picked day) in the middle of the 5 visible days
         const focus = strip.querySelector(`[data-week-date="${histSelectedDate || TODAY_ISO}"]`);
-        if (focus) strip.scrollLeft = Math.max(0, focus.offsetLeft - strip.clientWidth + focus.offsetWidth + 4);
+        if (focus) {
+          const prev = strip.style.scrollBehavior;
+          strip.style.scrollBehavior = 'auto';
+          strip.scrollLeft += focus.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - focus.offsetWidth) / 2;
+          strip.style.scrollBehavior = prev;
+        }
         strip.querySelectorAll('[data-week-date]').forEach(btn => {
           btn.addEventListener('click', () => {
             const d = btn.dataset.weekDate;
