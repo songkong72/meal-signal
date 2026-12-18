@@ -527,7 +527,8 @@
             <div class="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden mb-2.5">
               <div id="resSodiumBar" class="h-full rounded-full bg-amber-500" style="width: 71%"></div>
             </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-gray-100 text-[14px]">
+            <!-- Potassium moved to the advice box (shown only when low) -->
+            <div class="hidden">
               <span class="text-gray-600 font-medium">칼륨 <strong id="resPotassiumVal">580mg</strong></span>
               <span id="resPotassiumPill" class="px-1.5 py-0.5 rounded bg-mint-50 text-emerald-700 font-bold text-[14px]">보충 필요</span>
             </div>
@@ -565,11 +566,11 @@
 
         <!-- Personalized Meal Advice Box -->
         <section class="rounded-2xl bg-gradient-to-br from-mint-50 to-emerald-50/60 border border-emerald-200/70 p-3.5 mb-4">
-          <h3 class="text-[15px] font-extrabold text-emerald-800 flex items-center gap-1.5 mb-1.5">
+          <h3 class="text-[18px] font-extrabold text-emerald-800 flex items-center gap-1.5 mb-2">
             <span>💡</span>
             <span id="resAdviceTitle">나를 위한 한 끼 조언</span>
           </h3>
-          <div id="resAdviceBody" class="text-[14px] text-gray-700 leading-relaxed space-y-1.5"></div>
+          <div id="resAdviceBody" class="text-[16px] text-gray-700 leading-relaxed space-y-2"></div>
         </section>
 
         <!-- Save & Retake Actions -->
@@ -2266,7 +2267,7 @@
         // Advice body
         const bpAdvice = bpR.key === 'good'
           ? `혈압은 양호 — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
-          : `혈압은 ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 건더기 위주로 드시고 시금치·바나나로 칼륨을 보충하면 좋아요.`;
+          : `혈압은 ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 국물은 남기고 건더기 위주로 드세요.`;
         const remCal = Math.max(200, cGoal - totals.calories);
         const dietAdvice = dietR.key === 'good'
           ? `다이어트는 양호 — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
@@ -2274,6 +2275,7 @@
 
         document.getElementById('resAdviceBody').innerHTML = `
           <p>${bpAdvice}</p>
+          ${totals.potassium < 650 ? `<p class="font-bold text-emerald-800">칼륨이 적어요. 바나나·시금치·고구마를 곁들이면 몸속 나트륨을 내보내는 데 도움이 돼요.</p>` : ''}
           <p>${dietAdvice}</p>
         `;
 
