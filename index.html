@@ -542,8 +542,6 @@
         <div class="flex items-center justify-between mb-4">
           <h1 class="text-[22px] font-extrabold text-gray-900 tracking-tight">식단 이력</h1>
           <select id="historyMonthSelect" aria-label="월 선택" class="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-[12px] font-bold text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
-            <option value="2026-12" selected>2026년 12월</option>
-            <option value="2026-11">2026년 11월</option>
           </select>
         </div>
 
@@ -551,7 +549,7 @@
         <section class="soft-card p-4 mb-4">
           <div class="flex items-center justify-between mb-1">
             <h2 class="text-[14px] font-extrabold text-gray-900">이번 주 요약</h2>
-            <span id="histWeekRange" class="text-[11px] font-semibold text-gray-400">12.14 – 12.20</span>
+            <span id="histWeekRange" class="text-[11px] font-semibold text-gray-400"></span>
           </div>
           <p class="text-[11px] text-gray-400 font-medium mb-2.5">혈압 식단 판정</p>
 
@@ -897,16 +895,30 @@
       'use strict';
 
       const STORAGE_KEY = 'diet_traffic_light_v1';
-      const TODAY_ISO = '2026-12-18';
-      const WEEK_DATES = [
-        { date: '2026-12-14', day: '월', num: 14 },
-        { date: '2026-12-15', day: '화', num: 15 },
-        { date: '2026-12-16', day: '수', num: 16 },
-        { date: '2026-12-17', day: '목', num: 17 },
-        { date: '2026-12-18', day: '금', num: 18 },
-        { date: '2026-12-19', day: '토', num: 19 },
-        { date: '2026-12-20', day: '일', num: 20 }
-      ];
+      /* Dates are computed from the device's local clock */
+      function toIso(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function isoOffset(days) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + days);
+        return toIso(d);
+      }
+      function shortLabel(iso) {
+        const parts = iso.split('-');
+        return `${Number(parts[1])}/${Number(parts[2])}`;
+      }
+      const TODAY_ISO = isoOffset(0);
+      const YESTERDAY_ISO = isoOffset(-1);
+      const WEEK_DATES = (() => {
+        const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+        const mondayOffset = -((new Date().getDay() + 6) % 7);
+        return dayNames.map((day, i) => {
+          const date = isoOffset(mondayOffset + i);
+          return { date, day, num: Number(date.split('-')[2]) };
+        });
+      })();
 
       /* High-craft inline SVG meal visuals (fallback when user hasn't uploaded a real photo) */
       function getMealSvg(kind) {
@@ -1143,18 +1155,18 @@
           latestBp: { sys: 128, dia: 82 },
           latestWeight: 71.4,
           vitalsHistory: [
-            { date: '2026-12-12', label: '12/12', sys: 136, dia: 87, weight: 72.0 },
-            { date: '2026-12-13', label: '12/13', sys: 134, dia: 85, weight: 71.9 },
-            { date: '2026-12-14', label: '12/14', sys: 131, dia: 84, weight: 71.8 },
-            { date: '2026-12-15', label: '12/15', sys: 130, dia: 83, weight: 71.7 },
-            { date: '2026-12-16', label: '12/16', sys: 129, dia: 82, weight: 71.6 },
-            { date: '2026-12-17', label: '12/17', sys: 128, dia: 82, weight: 71.5 },
-            { date: '2026-12-18', label: '12/18', sys: 128, dia: 82, weight: 71.4 }
+            { date: isoOffset(-6), label: shortLabel(isoOffset(-6)), sys: 136, dia: 87, weight: 72.0 },
+            { date: isoOffset(-5), label: shortLabel(isoOffset(-5)), sys: 134, dia: 85, weight: 71.9 },
+            { date: isoOffset(-4), label: shortLabel(isoOffset(-4)), sys: 131, dia: 84, weight: 71.8 },
+            { date: isoOffset(-3), label: shortLabel(isoOffset(-3)), sys: 130, dia: 83, weight: 71.7 },
+            { date: isoOffset(-2), label: shortLabel(isoOffset(-2)), sys: 129, dia: 82, weight: 71.6 },
+            { date: isoOffset(-1), label: shortLabel(isoOffset(-1)), sys: 128, dia: 82, weight: 71.5 },
+            { date: isoOffset(0), label: shortLabel(isoOffset(0)), sys: 128, dia: 82, weight: 71.4 }
           ],
           meals: [
             {
               id: 'm-1',
-              date: '2026-12-18',
+              date: isoOffset(0),
               time: '08:10',
               mealType: '아침',
               title: '닭가슴살 샐러드',
@@ -1165,7 +1177,7 @@
             },
             {
               id: 'm-2',
-              date: '2026-12-17',
+              date: isoOffset(-1),
               time: '19:20',
               mealType: '저녁',
               title: '김치찌개 · 계란말이',
@@ -1176,7 +1188,7 @@
             },
             {
               id: 'm-3',
-              date: '2026-12-17',
+              date: isoOffset(-1),
               time: '12:40',
               mealType: '점심',
               title: '된장찌개 외 3찬',
@@ -1187,7 +1199,7 @@
             },
             {
               id: 'm-4',
-              date: '2026-12-16',
+              date: isoOffset(-2),
               time: '12:30',
               mealType: '점심',
               title: '고등어구이 정식',
@@ -1198,7 +1210,7 @@
             },
             {
               id: 'm-5',
-              date: '2026-12-15',
+              date: isoOffset(-3),
               time: '12:20',
               mealType: '점심',
               title: '야채 비빔밥',
@@ -1209,7 +1221,7 @@
             },
             {
               id: 'm-6',
-              date: '2026-12-14',
+              date: isoOffset(-4),
               time: '08:30',
               mealType: '아침',
               title: '닭가슴살 샐러드',
@@ -1241,6 +1253,18 @@
           /* ignore storage quota errors */
         }
       }
+
+      (function fillMonthSelect() {
+        const sel = document.getElementById('historyMonthSelect');
+        const now = new Date();
+        for (let i = 0; i < 3; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const opt = document.createElement('option');
+          opt.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          opt.textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월`;
+          sel.appendChild(opt);
+        }
+      })();
 
       let state = loadState();
       let activeTab = 'home';
@@ -1280,7 +1304,7 @@
       /* Format friendly date label */
       function friendlyDate(isoDate) {
         if (isoDate === TODAY_ISO) return '오늘';
-        if (isoDate === '2026-12-17') return '어제';
+        if (isoDate === YESTERDAY_ISO) return '어제';
         const parts = isoDate.split('-');
         return `${Number(parts[1])}/${Number(parts[2])}`;
       }
@@ -1610,7 +1634,11 @@
         // Week summary counts across all saved meals in current week
         let good = 0, caution = 0, danger = 0;
         const dayTotals = {};
-        state.meals.forEach(m => {
+        const weekSet = new Set(WEEK_DATES.map(w => w.date));
+        const fmtDot = iso => shortLabel(iso).replace('/', '.');
+        document.getElementById('histWeekRange').textContent =
+          `${fmtDot(WEEK_DATES[0].date)} – ${fmtDot(WEEK_DATES[6].date)}`;
+        state.meals.filter(m => weekSet.has(m.date)).forEach(m => {
           const t = calcMealTotals(m.items);
           const r = rateMealBp(t.sodium, sGoal);
           if (r.key === 'good') good++;
@@ -2108,7 +2136,7 @@
             todayVital.dia = dia;
             todayVital.weight = weight;
           } else {
-            state.vitalsHistory.push({ date: TODAY_ISO, label: '12/18', sys, dia, weight });
+            state.vitalsHistory.push({ date: TODAY_ISO, label: shortLabel(TODAY_ISO), sys, dia, weight });
           }
 
           saveState();
@@ -2156,6 +2184,12 @@
       function tickClock() {
         const el = document.getElementById('statusClock');
         if (el) el.textContent = getCurrentHHMM();
+        const dateEl = document.getElementById('homeDateLabel');
+        if (dateEl) {
+          const now = new Date();
+          const dayName = ['일', '월', '화', '수', '목', '금', '토'][now.getDay()];
+          dateEl.textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 ${dayName}요일`;
+        }
       }
 
       /* Init */
