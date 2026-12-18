@@ -118,6 +118,9 @@
       font-size: 18px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
     .rep-tab svg { width: 26px; height: 26px; }
     .nav-btn { margin: 6px 14px; border-radius: 16px; }
+    /* Report chart height follows the screen height, so after tapping a tab the whole chart
+       (title to the line under it) fits above the bottom menu. Tune the 500px to taste. */
+    .rep-chart-box { height: clamp(160px, calc(100vh / var(--ui-zoom) - 500px), 280px); height: clamp(160px, calc(100dvh / var(--ui-zoom) - 500px), 280px); }
     .phone-frame.no-nav .bottom-nav { display: none; }
     .bp-save-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: #F7FAF9; border-top: 1px solid #D1D5DB;
       padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); }
@@ -741,7 +744,7 @@
             <span id="repPanelUnit" class="text-[16px] text-gray-500 whitespace-nowrap"></span>
           </div>
           <p id="repPanelSub" class="text-[17px] text-gray-600 mt-0.5"></p>
-          <div class="relative h-[250px] mt-2">
+          <div class="relative rep-chart-box mt-2">
             <canvas id="chartReport"></canvas>
           </div>
           <div id="repPanelLegend" class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-2 text-[16px] text-gray-700"></div>
