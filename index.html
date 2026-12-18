@@ -348,7 +348,7 @@
         <!-- Header -->
         <div class="screen-header flex items-start justify-between mb-4">
           <div>
-            <h1 class="text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요, 세준님 <span class="inline-block">👋</span></h1>
+            <h1 id="homeGreeting" class="text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
           </div>
           <div class="flex items-center">
           <button type="button" id="btnInstallApp" class="hidden mr-2 px-3 py-2 rounded-full bg-emerald-500 text-white text-[14px] font-bold shadow-sm">앱 설치</button>
@@ -497,17 +497,16 @@
         <!-- 2x2 Per-Food Hypertension Grid -->
         <section class="mb-3.5">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-[15px] font-extrabold text-gray-900">음식별 고혈압 판정 · <span id="resultItemCount">4가지 메뉴</span></h2>
-            <span class="text-[14px] font-medium text-gray-400">나트륨 · 칼륨 기준</span>
+            <h2 class="text-[20px] font-extrabold text-gray-900">먹은 음식 <span id="resultItemCount" class="text-gray-500">4가지 메뉴</span></h2>
           </div>
-          <div id="resultFoodGrid" class="grid grid-cols-2 gap-2.5"></div>
+          <div id="resultFoodGrid" class="flex flex-col gap-2.5"></div>
         </section>
 
         <!-- Dynamic Sodium Alert Banner -->
         <div id="resultAlertBanner" class="rounded-2xl p-3.5 mb-3.5 flex items-center justify-between gap-2.5 border"></div>
 
         <!-- Side-by-side Hypertension & Diet Cards -->
-        <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+        <div class="grid grid-cols-1 gap-2.5 mb-3.5">
           <!-- Hypertension Card -->
           <div class="soft-card p-3.5">
             <div class="flex items-center justify-between mb-2">
@@ -567,7 +566,7 @@
         <section class="rounded-2xl bg-gradient-to-br from-mint-50 to-emerald-50/60 border border-emerald-200/70 p-3.5 mb-4">
           <h3 class="text-[15px] font-extrabold text-emerald-800 flex items-center gap-1.5 mb-1.5">
             <span>💡</span>
-            <span>세준님을 위한 한 끼 조언</span>
+            <span id="resAdviceTitle">나를 위한 한 끼 조언</span>
           </h3>
           <div id="resAdviceBody" class="text-[14px] text-gray-700 leading-relaxed space-y-1.5"></div>
         </section>
@@ -777,6 +776,21 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Goals & Vitals Edit Modal -->
+  <!-- First-run: ask the user's name once -->
+  <div id="modalName" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalNameTitle">
+    <div class="modal-sheet">
+      <h3 id="modalNameTitle" class="text-[24px] font-extrabold text-gray-900 mb-1">이름을 알려주세요</h3>
+      <p class="text-[16px] text-gray-500 mb-4">인사말과 병원에 가져갈 보고서에 나와요. 나중에 '목표 수정'에서 바꿀 수 있어요.</p>
+      <form id="formName">
+        <input id="inputFirstName" type="text" maxlength="12" autocomplete="nickname" placeholder="이름" class="w-full px-4 py-4 rounded-2xl border border-gray-200 text-[20px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <div class="flex gap-2.5 mt-4">
+          <button type="button" id="btnSkipName" class="flex-1 min-h-[56px] rounded-2xl bg-gray-100 text-gray-700 text-[17px] font-bold">건너뛰기</button>
+          <button type="submit" class="flex-[2] min-h-[56px] rounded-2xl bg-emerald-600 text-white text-[17px] font-extrabold">시작하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modalGoals" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalGoalsTitle">
     <div class="modal-sheet">
       <div class="flex items-center justify-between mb-4">
@@ -784,6 +798,10 @@
         <button type="button" data-close="modalGoals" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <form id="formGoals" class="space-y-3.5">
+        <div>
+          <label for="inputUserName" class="block text-[14px] font-bold text-gray-600 mb-1">이름 (인사말과 병원 보고서에 나와요)</label>
+          <input id="inputUserName" type="text" maxlength="12" autocomplete="nickname" placeholder="예: 홍길동" class="w-full px-3 py-3 rounded-xl border border-gray-200 text-[17px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">일일 나트륨 목표 (mg)</label>
@@ -1242,7 +1260,7 @@
       /* Default Initial State */
       function buildSampleState() {
         return {
-          userName: '세준',
+          userName: '',
           goals: {
             sodium: 2000,
             calories: 1600
@@ -1474,6 +1492,10 @@
 
       /* ==================== RENDER HOME ==================== */
       function renderHome() {
+        const nm = (state.userName || '').trim();
+        document.getElementById('homeGreeting').textContent = nm ? `안녕하세요, ${nm}님` : '안녕하세요';
+        const adv = document.getElementById('resAdviceTitle');
+        if (adv) adv.textContent = nm ? `${nm}님을 위한 한 끼 조언` : '나를 위한 한 끼 조언';
         if (state.latestBp) {
           const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
           document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
@@ -1786,7 +1808,7 @@
           <header class="mb-5 pb-3 border-b-2 border-emerald-500">
             <div class="text-[12px] font-bold text-emerald-600">식단 신호등</div>
             <h1 class="text-[22px] font-extrabold">식단·혈압 관리 보고서</h1>
-            <p class="text-[12px] text-gray-600 mt-1">${esc(state.userName || '')} · 작성일 ${fmtD(TODAY_ISO)} · 최근 ${days}일</p>
+            <p class="text-[12px] text-gray-600 mt-1">${state.userName ? esc(state.userName) + ' · ' : ''}작성일 ${fmtD(TODAY_ISO)} · 최근 ${days}일</p>
             ${sampleNote}
           </header>
           <section class="mb-5">
@@ -2075,7 +2097,7 @@
         document.getElementById('resultRecognizedBadge').textContent = `${draftMeal.items.length}가지 메뉴`;
         document.getElementById('resultMealTypeSelect').value = draftMeal.mealType;
         document.getElementById('resultMealTitleInput').value = draftMeal.title;
-        document.getElementById('resultItemCount').textContent = `${draftMeal.items.length}가지 메뉴`;
+        document.getElementById('resultItemCount').textContent = `${draftMeal.items.length}가지`;
 
         // Preset chips
         const presetWrap = document.getElementById('presetChips');
@@ -2102,28 +2124,30 @@
         grid.innerHTML = draftMeal.items.map((it, idx) => {
           const r = rateItem(it.sodium);
           return `
-            <div class="rounded-2xl p-2.5 border relative group" style="background:${r.bg}; border-color:${r.border}33; border-left: 3.5px solid ${r.border}">
-              <div class="flex items-start justify-between gap-1 mb-1">
-                <div class="text-[15px] font-extrabold text-gray-900 truncate">${esc(it.name)}</div>
-                <span class="px-1.5 py-0.5 rounded-full text-[14px] font-bold shrink-0 ${r.cls}">${r.label}</span>
+            <div class="rounded-[18px] px-4 py-3.5 border flex items-center gap-3" style="background:${r.bg}; border-color:${r.border}55">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[20px] font-extrabold text-gray-900">${esc(it.name)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[15px] font-bold ${r.cls}">${r.label}</span>
+                </div>
+                <div class="mt-1 text-[17px] font-bold text-gray-700">나트륨 ${Number(it.sodium).toLocaleString()}mg · ${Number(it.calories)}kcal</div>
+                <div class="text-[15px] text-gray-500">${esc(it.note || '일반 반찬')}</div>
+                ${it.food && findFood(it.food) ? `
+                <div class="flex items-center gap-2 mt-2">
+                  <select data-portion-idx="${idx}" aria-label="먹은 양" class="min-h-[44px] px-3 rounded-xl bg-white border border-gray-200 text-[16px] font-bold text-gray-700">
+                    ${SERVING_OPTIONS.map(x => `<option value="${x}" ${x === (it.servings || 1) ? 'selected' : ''}>${servingLabel(x)}</option>`).join('')}
+                  </select>
+                  ${findFood(it.food).soup ? `<button type="button" data-broth-idx="${idx}" class="min-h-[44px] px-3 rounded-xl border text-[16px] font-bold ${it.brothHalf ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'}">국물 반</button>` : ''}
+                </div>` : ''}
               </div>
-              <div class="text-[14px] text-gray-600 truncate">${esc(it.note || '일반 반찬')}</div>
-              ${it.food && findFood(it.food) ? `
-              <div class="flex items-center gap-1 mt-1.5">
-                <select data-portion-idx="${idx}" aria-label="먹은 양" class="px-1.5 py-0.5 rounded-lg bg-white/80 border border-gray-200 text-[14px] font-bold text-gray-700">
-                  ${SERVING_OPTIONS.map(x => `<option value="${x}" ${x === (it.servings || 1) ? 'selected' : ''}>${servingLabel(x)}</option>`).join('')}
-                </select>
-                ${findFood(it.food).soup ? `<button type="button" data-broth-idx="${idx}" class="px-1.5 py-0.5 rounded-lg border text-[14px] font-bold ${it.brothHalf ? 'bg-sky-500 text-white border-sky-500' : 'bg-white/80 text-sky-700 border-sky-200'}">국물 반</button>` : ''}
-              </div>` : ''}
-              <div class="flex items-center justify-between mt-1.5 text-[14px] text-gray-500 font-semibold">
-                <span>${Number(it.sodium).toLocaleString()}mg · ${Number(it.calories)}kcal</span>
-                ${draftMeal.items.length >= 1 ? `<button type="button" data-remove-item="${idx}" class="text-gray-400 hover:text-rose-500 font-bold px-1" title="메뉴 제외">×</button>` : ''}
-              </div>
+              <button type="button" data-remove-item="${idx}" aria-label="${esc(it.name)} 빼기" class="shrink-0 w-12 h-12 rounded-full bg-white/80 text-gray-500 hover:text-rose-500 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
             </div>
           `;
         }).join('');
         if (!draftMeal.items.length) {
-          grid.innerHTML = `<button type="button" id="btnEmptyAddFood" class="col-span-2 rounded-2xl p-4 border-2 border-dashed border-emerald-300 bg-emerald-50/50 text-[15px] font-bold text-emerald-700">+ 먹은 음식을 추가해 주세요</button>`;
+          grid.innerHTML = `<button type="button" id="btnEmptyAddFood" class="rounded-2xl p-5 border-2 border-dashed border-emerald-300 bg-emerald-50/50 text-[17px] font-bold text-emerald-700">+ 먹은 음식을 추가해 주세요</button>`;
           document.getElementById('btnEmptyAddFood').addEventListener('click', openAddItemModal);
         }
         grid.querySelectorAll('[data-portion-idx]').forEach(sel => {
@@ -2580,6 +2604,7 @@
 
       /* ==================== GOALS MODAL SYNC ==================== */
       function openGoalsModal() {
+        document.getElementById('inputUserName').value = state.userName || '';
         document.getElementById('inputGoalSodium').value = state.goals.sodium;
         document.getElementById('inputGoalCalorie').value = state.goals.calories;
         document.getElementById('inputBpSys').value = state.latestBp ? state.latestBp.sys : '';
@@ -2798,6 +2823,8 @@
           const dia = Number(document.getElementById('inputBpDia').value) || null;
           const weightIn = Number(document.getElementById('inputWeight').value) || null;
 
+          state.userName = document.getElementById('inputUserName').value.trim().slice(0, 12);
+          state.nameAsked = true;
           state.goals.sodium = sGoal;
           state.goals.calories = cGoal;
           const hasBp = sys && dia;
@@ -2871,6 +2898,27 @@
         }
       }
 
+      /* Ask the name once on first open. Older installs had a built-in name only while the
+         example records were showing, so those count as "not asked yet". */
+      function setupNameAsk() {
+        if (state.nameAsked) return;
+        if (state.userName && !hasSampleData()) { state.nameAsked = true; saveState(); return; }
+        if (hasSampleData()) state.userName = '';
+        const finish = (name) => {
+          state.userName = (name || '').trim().slice(0, 12);
+          state.nameAsked = true;
+          saveState();
+          closeModal('modalName');
+          renderHome();
+        };
+        document.getElementById('formName').addEventListener('submit', e => {
+          e.preventDefault();
+          finish(document.getElementById('inputFirstName').value);
+        });
+        document.getElementById('btnSkipName').addEventListener('click', () => finish(''));
+        openModal('modalName');
+      }
+
       /* Init */
       initPhotoSheet();
       bindEvents();
@@ -2878,6 +2926,7 @@
       tickClock();
       setInterval(tickClock, 30000);
       renderHome();
+      setupNameAsk();
 
       /* Installable web app: cache for offline use */
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
