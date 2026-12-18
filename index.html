@@ -292,7 +292,6 @@
     .hist-day { width: calc((100% - 32px) / 5); }
     #histWeekStrip::-webkit-scrollbar { display: none; }
     .hist-thumb { width: 72px !important; height: 72px !important; border-radius: 16px !important; }
-    .hist-fab { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 30; }
     .meal-thumb {
       width: 52px;
       height: 52px;
@@ -700,17 +699,18 @@
           <button type="button" id="btnHistShowAllDays" class="hidden mt-2 min-h-[48px] text-[17px] font-bold text-emerald-700 flex items-center gap-0.5">모든 날짜 보기<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
 
+        <!-- Record button (in the page flow, so it never covers a card) -->
+        <button type="button" id="btnHistRecord" class="w-full mb-4 min-h-[60px] px-6 rounded-[18px] bg-emerald-600 text-white text-[20px] font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>식단 찍기
+        </button>
+
         <!-- Meal List -->
         <div id="histMealList" class="space-y-3"></div>
 
         <!-- Week count / clear selected day -->
         <button type="button" id="btnHistExpandWeek" class="w-full mt-4 min-h-[48px] text-[17px] font-medium text-gray-600"></button>
-        <div class="h-20"></div>
+        <div class="h-4"></div>
 
-        <!-- Floating record button -->
-        <button type="button" id="btnHistRecord" class="hist-fab min-h-[60px] px-6 rounded-full bg-emerald-600 text-white text-[19px] font-extrabold flex items-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[0.97] transition">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>식단 찍기
-        </button>
       </main>
 
       <!-- ==================== SCREEN 4: REPORT ==================== -->
@@ -2519,9 +2519,9 @@
                 <div class="flex-1 min-w-0">
                   <div class="text-[20px] font-extrabold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
                   <div class="text-[17px] text-gray-600 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · ${t.calories.toLocaleString()}kcal</div>
-                  <div class="flex items-center gap-2 mt-1.5">
-                    <span class="px-3 py-1 rounded-full text-[16px] font-bold ${bpR.cls}">${bpR.pill}</span>
-                    <span class="text-[16px] text-gray-600">나트륨 ${t.sodium.toLocaleString()}mg</span>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
+                    <span class="px-3 py-1 rounded-full text-[16px] font-bold whitespace-nowrap ${bpR.cls}">${bpR.pill}</span>
+                    <span class="text-[16px] text-gray-600 whitespace-nowrap">나트륨 ${t.sodium.toLocaleString()}mg</span>
                   </div>
                 </div>
               </button>
