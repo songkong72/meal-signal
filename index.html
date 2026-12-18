@@ -87,30 +87,7 @@
       position: relative;
       overflow-x: hidden;
     }
-    /* Phone-shaped frame only on a real desktop browser (mouse), never on phones, tablets or the installed app */
-    @media (min-width: 640px) and (hover: hover) and (pointer: fine) and (display-mode: browser) {
-      .app-stage {
-        padding: 20px 16px 32px;
-      }
-      .desktop-brand-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        max-width: 430px;
-        margin-bottom: 14px;
-        padding: 0 4px;
-      }
-      .phone-frame {
-        max-width: 430px;
-        min-height: 820px;
-        height: min(860px, calc(100vh - 96px));
-        border-radius: 38px;
-        border: 8px solid #FFFFFF;
-        box-shadow: 0 28px 64px -20px rgba(6, 78, 59, 0.22), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
-        overflow: hidden;
-      }
-    }
+    /* The app always fills the whole window (phone, tablet, PC, installed app): no side margins or frame */
 
     .screen-scroll {
       flex: 1;
@@ -202,7 +179,7 @@
     }
     /* Phones: the app fills the screen exactly; only the middle part scrolls,
        so the top bar and the bottom menu never move. */
-    @media (max-width: 639px), (hover: none), (pointer: coarse), (display-mode: standalone) {
+    @media all {
       html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
       .app-stage { min-height: 0; height: 100vh; height: 100dvh; }
       .phone-frame { min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
