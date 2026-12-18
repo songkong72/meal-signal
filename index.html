@@ -114,14 +114,17 @@
       box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
     }
     .home-hero { padding: 12px 0 20px; }
-    .rep-tab { min-height: 76px; border-radius: 18px; border: 2px solid #E5E7EB; background: #fff; color: #1F2937;
+    .rep-tab { min-height: 76px; border-radius: 18px; border: 2px solid #D1D5DB; background: #fff; color: #1F2937;
       font-size: 18px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
     .rep-tab svg { width: 26px; height: 26px; }
+    .nav-btn { margin: 6px 14px; border-radius: 16px; }
+    .nav-btn.nav-active { background: #DDF3E8; }
+    .nav-btn svg { width: 24px !important; height: 24px !important; }
     .rep-tab[aria-selected="true"] { background: #047857; border-color: #047857; color: #fff; }
     /* Home fills the whole height: the big photo button takes the space that is left */
     #screen-home:not(.hidden) { display: flex; flex-direction: column; }
     #screen-home .home-hero { flex: 1 0 auto; display: flex; flex-direction: column; }
-    #screen-home #btnTakePhoto { flex: 1 0 200px; max-height: 460px; }
+    #screen-home #btnTakePhoto { flex: 1 0 180px; max-height: 260px; }
 
     /* Tall tablets (touch, 600px+ wide and 1000px+ tall, e.g. Galaxy Tab portrait): scale the whole
        app up so it fills the screen. Phones and the unfolded Fold already fit and stay as they are. */
@@ -171,8 +174,8 @@
     /* Soft Card */
     .soft-card {
       background: #FFFFFF;
-      border: 1px solid rgba(16, 185, 129, 0.08);
-      box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.09);
+      border: 1px solid #D1D5DB;
+      box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.12);
       border-radius: 20px;
     }
 
@@ -192,7 +195,7 @@
       height: 70px;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      border-top: 1px solid #D1D5DB;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       z-index: 30;
@@ -283,7 +286,9 @@
     }
 
     /* Food art container */
-    .hist-record-bar { position: sticky; bottom: -1px; margin: 12px -20px 0; padding: 10px 20px 12px; background: linear-gradient(to bottom, rgba(247,250,249,0), #F7FAF9 14px); box-shadow: 0 60px 0 0 #F7FAF9; z-index: 5; }
+    #screen-history:not(.hidden) { display: flex; flex-direction: column; }
+    #screen-history > * { flex-shrink: 0; }
+    .hist-record-bar { margin-top: auto !important; position: sticky; bottom: -1px; margin-left: -20px; margin-right: -20px; padding: 10px 20px 12px; background: linear-gradient(to bottom, rgba(247,250,249,0), #F7FAF9 14px); box-shadow: 0 60px 0 0 #F7FAF9; z-index: 5; }
     #histWeekStrip::-webkit-scrollbar { display: none; }
     .hist-thumb { width: clamp(80px, 24vw, 130px) !important; height: clamp(72px, 21vw, 104px) !important; border-radius: 14px !important; }
     .hist-day-num { font-size: clamp(22px, 6.6vw, 30px); }
@@ -351,7 +356,7 @@
           </div>
           <div class="flex items-center">
           <button type="button" id="btnInstallApp" class="hidden mr-2 px-3 py-2 rounded-full bg-emerald-500 text-white text-[14px] font-bold shadow-sm">앱 설치</button>
-          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-4 rounded-full bg-white border border-gray-200 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
+          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-4 rounded-full bg-white border border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
             <span class="relative">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -379,7 +384,7 @@
 
         <!-- Main action: one big card button -->
         <section class="home-hero">
-          <button type="button" id="btnTakePhoto" class="w-full min-h-[200px] rounded-[24px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 px-4 py-6 active:scale-[0.98] transition">
+          <button type="button" id="btnTakePhoto" class="w-full min-h-[180px] rounded-[24px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 px-4 py-4 active:scale-[0.98] transition">
             <svg class="w-16 h-16 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span class="text-[28px] font-extrabold tracking-tight">식단 사진 찍기</span>
             <span class="text-[18px] text-white/90">음식을 찍어 기록해요</span>
@@ -422,7 +427,7 @@
       <!-- ==================== SCREEN: BLOOD PRESSURE ==================== -->
       <main id="screen-bp" class="screen-scroll hidden px-5 pt-2">
         <div class="screen-header flex items-center gap-3 mb-4">
-          <button type="button" id="btnBpBack" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-200 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
+          <button type="button" id="btnBpBack" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>이전
           </button>
           <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight whitespace-nowrap">혈압 기록</h1>
@@ -434,7 +439,7 @@
             <svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span class="flex flex-col min-w-0"><span class="text-[19px] font-extrabold whitespace-nowrap">혈압계 화면 찍기</span><span class="text-[16px] text-white/90">숫자를 읽어드려요</span></span>
           </button>
-          <button type="button" id="btnBpAlbum" class="w-[clamp(96px,30%,170px)] shrink-0 min-h-[84px] rounded-[20px] bg-white border-2 border-gray-200 text-[17px] font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2">
+          <button type="button" id="btnBpAlbum" class="w-[clamp(96px,30%,170px)] shrink-0 min-h-[84px] rounded-[20px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>앨범에서</button>
         </div>
 
@@ -448,30 +453,30 @@
           <div>
             <div class="flex items-center gap-2 py-3 border-b border-gray-100">
               <label for="bpInSys" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최고 혈압</span><span class="block text-[15px] font-medium text-gray-500">수축기</span></label>
-              <button type="button" data-bp-step="Sys" data-d="-1" aria-label="최고 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Sys" data-d="-1" aria-label="최고 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
                 <input id="bpInSys" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">mmHg</span>
               </div>
-              <button type="button" data-bp-step="Sys" data-d="1" aria-label="최고 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Sys" data-d="1" aria-label="최고 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
             <div class="flex items-center gap-2 py-3 border-b border-gray-100">
               <label for="bpInDia" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최저 혈압</span><span class="block text-[15px] font-medium text-gray-500">이완기</span></label>
-              <button type="button" data-bp-step="Dia" data-d="-1" aria-label="최저 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Dia" data-d="-1" aria-label="최저 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
                 <input id="bpInDia" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">mmHg</span>
               </div>
-              <button type="button" data-bp-step="Dia" data-d="1" aria-label="최저 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Dia" data-d="1" aria-label="최저 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
             <div class="flex items-center gap-2 py-3">
               <label for="bpInPulse" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">맥박</span></label>
-              <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
                 <input id="bpInPulse" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">bpm</span>
               </div>
-              <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
           </div>
           <div id="bpStatusBox" class="mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2"></div>
@@ -547,7 +552,7 @@
 
         <!-- Meal Title Editable -->
         <div class="mb-3">
-          <input id="resultMealTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-[14px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" placeholder="식단 제목 입력 (예: 된장찌개 외 3찬)" />
+          <input id="resultMealTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-300 text-[14px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" placeholder="식단 제목 입력 (예: 된장찌개 외 3찬)" />
         </div>
 
         <!-- 2x2 Per-Food Hypertension Grid -->
@@ -647,7 +652,7 @@
         <!-- Header -->
         <div class="screen-header flex items-center justify-between gap-3 mb-4">
           <h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">식단 이력</h1>
-          <select id="historyMonthSelect" aria-label="월 선택" class="min-h-[48px] pl-4 pr-3 rounded-full bg-white border border-gray-200 text-[17px] font-bold text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+          <select id="historyMonthSelect" aria-label="월 선택" class="min-h-[48px] pl-4 pr-3 rounded-full bg-white border border-gray-300 text-[17px] font-bold text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
           </select>
         </div>
 
@@ -700,7 +705,7 @@
 
         <!-- One-line health summary -->
         <h2 class="text-[20px] font-extrabold text-gray-900 mb-2">한 줄 건강 요약</h2>
-        <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 p-4 mb-6 flex gap-3">
+        <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 p-4 mb-4 flex gap-3">
           <svg class="w-11 h-11 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
           <div class="min-w-0 flex-1">
             <p id="repSummaryLine1" class="text-[21px] leading-snug font-extrabold text-emerald-900"></p>
@@ -711,7 +716,7 @@
 
         <!-- Doctor report -->
         <h2 class="text-[20px] font-extrabold text-gray-900 mb-2">병원 보고서 만들기</h2>
-        <button type="button" id="btnOpenPrintReport" class="w-full mb-6 min-h-[96px] px-4 py-4 rounded-[20px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 text-center">
+        <button type="button" id="btnOpenPrintReport" class="w-full mb-4 min-h-[88px] px-4 py-3 rounded-[20px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 text-center">
           <span class="flex items-center gap-2 text-[22px] font-extrabold">
             <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v4h5v16H4V6h5V2zm2 6v3H8v2h3v3h2v-3h3v-2h-3V8h-2z"/></svg>병원 제출용 보고서 만들기
           </span>
@@ -719,7 +724,7 @@
         </button>
 
         <!-- Big tabs -->
-        <div id="repTabs" class="grid grid-cols-4 gap-2 mb-5" role="tablist">
+        <div id="repTabs" class="grid grid-cols-4 gap-2 mb-4" role="tablist">
           <button type="button" data-rep-tab="bp" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>혈압</button>
           <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4z"/><path d="M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8" /></svg>나트륨</button>
           <button type="button" data-rep-tab="calories" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.1-4.3 2.2-5.6.2 1.6.9 2.8 1.8 3.4C11 7 12 2 12 2z"/></svg>칼로리</button>
@@ -733,7 +738,7 @@
             <span id="repPanelUnit" class="text-[16px] text-gray-500 whitespace-nowrap"></span>
           </div>
           <p id="repPanelSub" class="text-[17px] text-gray-600 mt-0.5"></p>
-          <div class="relative h-[300px] mt-3">
+          <div class="relative h-[250px] mt-2">
             <canvas id="chartReport"></canvas>
           </div>
           <div id="repPanelLegend" class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-2 text-[16px] text-gray-700"></div>
@@ -741,7 +746,7 @@
         </section>
 
         <!-- Medical Disclaimer -->
-        <div class="rounded-2xl bg-white border border-gray-200 p-3.5 mb-2">
+        <div class="rounded-2xl bg-white border border-gray-300 p-3.5 mb-2">
           <p class="text-[15px] text-gray-600 leading-relaxed">
             안내: 이 앱의 식단 판정과 영양 수치는 참고용이며 의학적 진단이나 처방을 대신하지 않아요. 건강 관리는 담당 의사와 상담하세요.
           </p>
@@ -750,17 +755,17 @@
 
       <!-- Bottom Tab Navigation -->
       <nav class="bottom-nav" aria-label="하단 메뉴">
-        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-600 transition">
+        <button type="button" data-tab="home" class="nav-btn nav-active flex flex-col items-center justify-center gap-0.5 text-emerald-700 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span class="text-[14px] font-bold">홈</span>
+          <span class="text-[16px] font-extrabold">홈</span>
         </button>
-        <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition">
+        <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span class="text-[14px] font-semibold">식단 이력</span>
+          <span class="text-[16px] font-semibold">식단 이력</span>
         </button>
-        <button type="button" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition">
+        <button type="button" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span class="text-[14px] font-semibold">리포트</span>
+          <span class="text-[16px] font-semibold">리포트</span>
         </button>
       </nav>
     </div>
@@ -775,7 +780,7 @@
       <h3 id="modalNameTitle" class="text-[24px] font-extrabold text-gray-900 mb-1">이름을 알려주세요</h3>
       <p class="text-[16px] text-gray-500 mb-4">인사말과 병원에 가져갈 보고서에 나와요. 나중에 '목표 수정'에서 바꿀 수 있어요.</p>
       <form id="formName">
-        <input id="inputFirstName" type="text" maxlength="12" autocomplete="nickname" placeholder="이름" class="w-full px-4 py-4 rounded-2xl border border-gray-200 text-[20px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <input id="inputFirstName" type="text" maxlength="12" autocomplete="nickname" placeholder="이름" class="w-full px-4 py-4 rounded-2xl border border-gray-300 text-[20px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         <div class="flex gap-2.5 mt-4">
           <button type="button" id="btnSkipName" class="flex-1 min-h-[56px] rounded-2xl bg-gray-100 text-gray-700 text-[17px] font-bold">건너뛰기</button>
           <button type="submit" class="flex-[2] min-h-[56px] rounded-2xl bg-emerald-600 text-white text-[17px] font-extrabold">시작하기</button>
@@ -813,31 +818,31 @@
       <form id="formGoals" class="space-y-3.5">
         <div>
           <label for="inputUserName" class="block text-[14px] font-bold text-gray-600 mb-1">이름 (인사말과 병원 보고서에 나와요)</label>
-          <input id="inputUserName" type="text" maxlength="12" autocomplete="nickname" placeholder="예: 홍길동" class="w-full px-3 py-3 rounded-xl border border-gray-200 text-[17px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <input id="inputUserName" type="text" maxlength="12" autocomplete="nickname" placeholder="예: 홍길동" class="w-full px-3 py-3 rounded-xl border border-gray-300 text-[17px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">일일 나트륨 목표 (mg)</label>
-            <input id="inputGoalSodium" type="number" min="500" max="5000" step="50" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputGoalSodium" type="number" min="500" max="5000" step="50" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">일일 칼로리 목표 (kcal)</label>
-            <input id="inputGoalCalorie" type="number" min="800" max="4000" step="50" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputGoalCalorie" type="number" min="800" max="4000" step="50" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
         </div>
         <button type="button" id="btnBpCameraInModal" data-ai-only class="hidden w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-700 text-[15px] font-bold">📷 혈압계 화면 찍어서 자동 입력</button>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">수축기 혈압</label>
-            <input id="inputBpSys" placeholder="예: 125" type="number" min="70" max="240" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputBpSys" placeholder="예: 125" type="number" min="70" max="240" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">이완기 혈압</label>
-            <input id="inputBpDia" placeholder="예: 80" type="number" min="40" max="150" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputBpDia" placeholder="예: 80" type="number" min="40" max="150" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">현재 체중 (kg)</label>
-            <input id="inputWeight" placeholder="예: 70.5" type="number" min="30" max="200" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputWeight" placeholder="예: 70.5" type="number" min="30" max="200" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
         </div>
         <p class="text-[14px] text-gray-400">저장한 값은 브라우저(localStorage)에 보관되며 홈 화면과 리포트 차트에 즉시 반영됩니다.</p>
@@ -851,7 +856,7 @@
         <p class="text-[14px] text-gray-500 mb-2.5 leading-relaxed">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 폰을 바꾸기 전에 파일로 내보내 두세요.</p>
         <div class="flex gap-2">
           <button type="button" id="btnExportData" class="flex-1 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-[15px] font-bold">내보내기</button>
-          <button type="button" id="btnImportData" class="flex-1 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 text-[15px] font-bold">불러오기</button>
+          <button type="button" id="btnImportData" class="flex-1 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-700 text-[15px] font-bold">불러오기</button>
           <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
         </div>
       </div>
@@ -876,38 +881,38 @@
       <form id="formAddItem" class="space-y-3 mt-3">
         <div>
           <label class="block text-[14px] font-bold text-gray-600 mb-1">메뉴명</label>
-          <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
         <div>
           <label class="block text-[14px] font-bold text-gray-600 mb-1">판정 메모</label>
-          <input id="itemNoteInput" type="text" placeholder="예: 칼륨 풍부 · 나트륨 배출" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <input id="itemNoteInput" type="text" placeholder="예: 칼륨 풍부 · 나트륨 배출" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">나트륨 (mg)</label>
-            <input id="itemSodiumInput" type="number" min="0" max="4000" value="250" required class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[15px] font-bold" />
+            <input id="itemSodiumInput" type="number" min="0" max="4000" value="250" required class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">칼로리 (kcal)</label>
-            <input id="itemCalorieInput" type="number" min="0" max="2000" value="120" required class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[15px] font-bold" />
+            <input id="itemCalorieInput" type="number" min="0" max="2000" value="120" required class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">칼륨 (mg)</label>
-            <input id="itemPotassiumInput" type="number" min="0" max="2000" value="180" required class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[15px] font-bold" />
+            <input id="itemPotassiumInput" type="number" min="0" max="2000" value="180" required class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">탄수화물 (g)</label>
-            <input id="itemCarbInput" type="number" min="0" max="300" value="18" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[15px] font-bold" />
+            <input id="itemCarbInput" type="number" min="0" max="300" value="18" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">단백질 (g)</label>
-            <input id="itemProInput" type="number" min="0" max="200" value="8" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[15px] font-bold" />
+            <input id="itemProInput" type="number" min="0" max="200" value="8" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
           </div>
           <div>
             <label class="block text-[14px] font-bold text-gray-600 mb-1">지방 (g)</label>
-            <input id="itemFatInput" type="number" min="0" max="150" value="3" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-[15px] font-bold" />
+            <input id="itemFatInput" type="number" min="0" max="150" value="3" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
           </div>
         </div>
         <div class="flex gap-2 pt-2">
@@ -929,7 +934,7 @@
         <button type="button" id="sheetCameraBtn" class="w-full p-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-emerald-600 transition">
           <span>📷</span> 카메라로 사진 찍기
         </button>
-        <button type="button" id="sheetGalleryBtn" class="w-full p-3.5 rounded-2xl bg-white border border-gray-200 text-gray-800 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
+        <button type="button" id="sheetGalleryBtn" class="w-full p-3.5 rounded-2xl bg-white border border-gray-300 text-gray-800 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
           <span>🖼️</span> 앨범에서 사진 불러오기
         </button>
         <button type="button" id="btnSheetManual" class="w-full p-3.5 rounded-2xl bg-white border border-emerald-300 text-emerald-700 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
@@ -965,7 +970,7 @@
           </div>
           <p class="text-[14px] text-gray-700">최근 혈압 128/82mmHg로 양호합니다. 저녁 휴식 후 한 번 더 측정해 기록해 보세요.</p>
         </div>
-        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/60">
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-300/60">
           <div class="flex items-center justify-between mb-1">
             <span class="text-[14px] font-bold text-gray-800">🎯 주간 칼로리 목표 순항 중</span>
             <span class="text-[14px] text-gray-400">2일 전</span>
@@ -1004,7 +1009,7 @@
 
   <!-- Printable report for doctor visits -->
   <div id="printReport" class="fixed inset-0 z-[80] bg-white overflow-y-auto">
-    <div class="no-print sticky top-0 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex items-center gap-2">
+    <div class="no-print sticky top-0 bg-white/95 backdrop-blur border-b border-gray-300 px-4 py-3 flex items-center gap-2">
       <button type="button" id="btnClosePrintReport" class="w-9 h-9 rounded-full bg-gray-100 text-gray-600 font-bold" aria-label="닫기">✕</button>
       <div id="reportRangeBtns" class="flex gap-1.5 flex-1"></div>
       <button type="button" id="btnPrintReport" class="px-3.5 py-2 rounded-full bg-emerald-500 text-white text-[12.5px] font-bold">PDF 저장 · 인쇄</button>
@@ -1491,10 +1496,11 @@
         navBtns.forEach(btn => {
           const tab = btn.dataset.tab;
           const isActive = (name === tab) || ((name === 'result' || name === 'bp') && tab === 'home');
-          btn.classList.toggle('text-emerald-600', isActive);
-          btn.classList.toggle('text-gray-400', !isActive);
+          btn.classList.toggle('text-emerald-700', isActive);
+          btn.classList.toggle('nav-active', isActive);
+          btn.classList.toggle('text-gray-500', !isActive);
           const span = btn.querySelector('span');
-          if (span) span.className = `text-[14px] ${isActive ? 'font-bold' : 'font-semibold'}`;
+          if (span) span.className = `text-[16px] ${isActive ? 'font-extrabold' : 'font-semibold'}`;
         });
 
         if (name === 'home') renderHome();
@@ -1528,10 +1534,10 @@
         document.getElementById('bpRecentList').innerHTML = rows.length ? rows.map(v => {
           const st = rateBpReading(v.sys, v.dia);
           const thumb = v.photoId
-            ? `<button type="button" data-bp-photo="${esc(v.photoId)}" aria-label="사진 크게 보기" class="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-gray-100 border border-gray-200">${v.photoThumb ? `<img src="${v.photoThumb}" alt="" class="w-full h-full object-cover" />` : ''}</button>`
+            ? `<button type="button" data-bp-photo="${esc(v.photoId)}" aria-label="사진 크게 보기" class="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-gray-100 border border-gray-300">${v.photoThumb ? `<img src="${v.photoThumb}" alt="" class="w-full h-full object-cover" />` : ''}</button>`
             : '';
           const action = v.photoId
-            ? `<button type="button" data-bp-photo="${esc(v.photoId)}" class="min-h-[48px] px-4 rounded-[14px] border-2 border-gray-200 bg-white text-[17px] font-bold text-gray-800 flex items-center gap-1.5 whitespace-nowrap"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>사진보기</button>`
+            ? `<button type="button" data-bp-photo="${esc(v.photoId)}" class="min-h-[48px] px-4 rounded-[14px] border-2 border-gray-300 bg-white text-[17px] font-bold text-gray-800 flex items-center gap-1.5 whitespace-nowrap"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>사진보기</button>`
             : `<span class="px-3 py-1.5 rounded-xl bg-gray-100 text-[16px] font-semibold text-gray-600 flex items-center gap-1.5 whitespace-nowrap"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>직접 입력</span>`;
           return `<div class="flex items-center gap-3 py-3">
             ${thumb}
@@ -1918,7 +1924,7 @@
         const r = rateItem(f.sodium);
         const idx = window.FOOD_DB.indexOf(f);
         return `
-          <button type="button" data-food-idx="${idx}" class="w-full text-left px-3 py-2.5 mb-1.5 rounded-xl border border-gray-200 bg-white flex items-center justify-between gap-2 active:bg-emerald-50">
+          <button type="button" data-food-idx="${idx}" class="w-full text-left px-3 py-2.5 mb-1.5 rounded-xl border border-gray-300 bg-white flex items-center justify-between gap-2 active:bg-emerald-50">
             <span class="min-w-0">
               <span class="block text-[15px] font-bold text-gray-900 truncate">${esc(f.name)}</span>
               <span class="block text-[14px] text-gray-500 truncate">${esc(f.serving)} · ${f.calories}kcal · 나트륨 ${f.sodium.toLocaleString()}mg</span>
@@ -2076,13 +2082,13 @@
               ${topFoods.map((f, i) => `<tr><td>${i + 1}</td><td class="left">${esc(f.name)}</td><td>${f.times}</td><td>${n(f.sodium)}</td></tr>`).join('')}
             </tbody></table>` : '<p class="text-[12px] text-gray-500">기록이 없습니다.</p>'}
           </section>
-          <p class="text-[10.5px] text-gray-500 leading-relaxed border-t border-gray-200 pt-3">
+          <p class="text-[10.5px] text-gray-500 leading-relaxed border-t border-gray-300 pt-3">
             이 보고서는 앱에 직접 입력한 기록을 정리한 참고 자료이며 진단 목적이 아닙니다.
             음식 영양값은 1인분 기준 근사치로, 실제 섭취량과 다를 수 있습니다.
           </p>`;
 
         document.getElementById('reportRangeBtns').innerHTML = [7, 30, 90].map(d => `
-          <button type="button" data-report-days="${d}" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${d === days ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200'}">${d}일</button>
+          <button type="button" data-report-days="${d}" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${d === days ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-300'}">${d}일</button>
         `).join('');
         document.querySelectorAll('[data-report-days]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2365,7 +2371,7 @@
         const presetWrap = document.getElementById('presetChips');
         presetWrap.innerHTML = PRESETS.map(p => {
           const active = draftMeal.presetKey === p.key && !draftMeal.photoDataUrl && draftMeal.title === p.title;
-          return `<button type="button" data-preset="${p.key}" class="shrink-0 px-3 py-1.5 rounded-full text-[14px] font-bold border transition ${active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300'}">${esc(p.title)}</button>`;
+          return `<button type="button" data-preset="${p.key}" class="shrink-0 px-3 py-1.5 rounded-full text-[14px] font-bold border transition ${active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-300 hover:border-emerald-300'}">${esc(p.title)}</button>`;
         }).join('');
         presetWrap.querySelectorAll('[data-preset]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2396,7 +2402,7 @@
                 <div class="text-[15px] text-gray-500">${esc(it.note || '일반 반찬')}</div>
                 ${it.food && findFood(it.food) ? `
                 <div class="flex items-center gap-2 mt-2">
-                  <select data-portion-idx="${idx}" aria-label="먹은 양" class="min-h-[44px] px-3 rounded-xl bg-white border border-gray-200 text-[16px] font-bold text-gray-700">
+                  <select data-portion-idx="${idx}" aria-label="먹은 양" class="min-h-[44px] px-3 rounded-xl bg-white border border-gray-300 text-[16px] font-bold text-gray-700">
                     ${SERVING_OPTIONS.map(x => `<option value="${x}" ${x === (it.servings || 1) ? 'selected' : ''}>${servingLabel(x)}</option>`).join('')}
                   </select>
                   ${findFood(it.food).soup ? `<button type="button" data-broth-idx="${idx}" class="min-h-[44px] px-3 rounded-xl border text-[16px] font-bold ${it.brothHalf ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'}">국물 반</button>` : ''}
@@ -2603,7 +2609,7 @@
           const active = histSelectedDate === w.date;
           const tone = active ? 'bg-emerald-700 border-emerald-700 text-white'
             : w.date === TODAY_ISO ? 'bg-white border-emerald-500 text-gray-900'
-            : 'bg-white border-gray-200 text-gray-900';
+            : 'bg-white border-gray-300 text-gray-900';
           return `
             <div class="flex flex-col items-center gap-1.5">
               <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full flex flex-col items-center gap-0.5 py-2.5 rounded-[16px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
@@ -2634,7 +2640,7 @@
           const active = btn.dataset.filter === histFilter;
           const label = btn.dataset.filter === 'all' ? `전체 (${dayMeals.length})` : btn.dataset.filter;
           btn.textContent = label;
-          btn.className = `filter-chip min-h-[48px] px-4 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 border-2 border-gray-200'}`;
+          btn.className = `filter-chip min-h-[48px] px-4 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 border-2 border-gray-300'}`;
         });
 
         const filtered = dayMeals.filter(m => histFilter === 'all' || m.mealType === histFilter);
@@ -2717,11 +2723,14 @@
             meta.data.forEach((el, i) => {
               const v = ds.data[i];
               if (v == null || v === 0) return;
+              if (ds.labelIndexes && !ds.labelIndexes.includes(i)) return;
               ctx.save();
               ctx.font = '800 16px "Noto Sans KR", sans-serif';
               ctx.fillStyle = '#111827';
               ctx.textAlign = 'center';
-              ctx.fillText(ds.fmt ? ds.fmt(v) : v, el.x, el.y - 12);
+              const ca = chart.chartArea;
+              const x = Math.min(ca.right - 18, Math.max(ca.left + 18, el.x)); // keep edge numbers inside the card
+              ctx.fillText(ds.fmt ? ds.fmt(v) : v, x, el.y - 12);
               ctx.restore();
             });
           });
@@ -2774,11 +2783,15 @@
           : overDays.length === 1 ? `${overDays[0].dayName}요일에만 조금 짠 음식을 드셨어요.`
           : `${overDays.length}일은 짠 음식을 많이 드셨어요.`;
         document.getElementById('repSummaryLine1').textContent = line1;
+        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50' : 'border-rose-500 bg-rose-50';
+        document.getElementById('repSummaryCard').className = `rounded-[20px] border-2 p-4 mb-4 flex gap-3 ${sumTone}`;
         document.getElementById('repSummaryLine2').textContent = line2;
-        const chip = t => `<span class="px-3 py-1.5 rounded-xl bg-white text-[16px] font-bold text-emerald-900 whitespace-nowrap">${t}</span>`;
+        const TONE = { ok: 'text-emerald-800 border-emerald-300', caution: 'text-amber-700 border-amber-300', bad: 'text-rose-700 border-rose-300' };
+        const chip = (t, tone) => `<span class="px-3 py-1.5 rounded-xl bg-white border-2 text-[16px] font-extrabold whitespace-nowrap ${TONE[tone]}">${t}</span>`;
+        const bpTone = !bpAvgSt ? 'ok' : bpAvgSt.key === 'ok' ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
         document.getElementById('repSummaryChips').innerHTML =
-          (avgSys ? chip(`평균 혈압 ${avgSys}/${avgDia} (${bpAvgSt.text})`) : '') +
-          (loggedDays ? chip(overDays.length ? `나트륨 ${overDays.length}일 목표 초과` : '나트륨 매일 목표 안') : '');
+          (avgSys ? chip(`평균 혈압 ${avgSys}/${avgDia} (${bpAvgSt.text})`, bpTone) : '') +
+          (loggedDays ? chip(overDays.length ? `나트륨 ${overDays.length}일 목표 초과` : '나트륨 매일 목표 안', overDays.length ? 'bad' : 'ok') : '');
 
         // Tabs
         document.querySelectorAll('[data-rep-tab]').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.repTab === repTab)));
@@ -2833,18 +2846,27 @@
             { type: 'line', data: labels.map(() => cGoal), noLabels: true, borderColor: '#047857', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }
           ] }, options: baseOpts({ beginAtZero: true }) };
         } else {
-          const w = vit.map(v => v.weight ?? null);
-          const known = state.vitalsHistory.filter(v => v.weight != null);
+          // Weight: every day a weight was recorded (not a fixed week), so the long-term trend shows
+          const known = state.vitalsHistory.filter(v => v.weight != null).slice().sort((x, y) => x.date.localeCompare(y.date)).slice(-20);
+          const wLabels = known.map(v => { const [, mm, dd] = v.date.split('-'); return `${Number(mm)}/${Number(dd)}`; });
+          const many = known.length > 8;
           setText('repPanelHeading', '체중 추이');
-          setText('repPanelTitle', '이번 주 체중');
+          setText('repPanelTitle', '체중 변화');
           setText('repPanelUnit', '단위 kg');
-          const diff = known.length > 1 ? (known[known.length - 1].weight - known[0].weight).toFixed(1) : null;
-          setText('repPanelSub', diff == null ? '체중을 기록하면 변화를 보여드려요' : `처음 기록보다 ${Number(diff) > 0 ? '+' : ''}${diff}kg`);
+          const first = known[0], last = known[known.length - 1];
+          const diff = known.length > 1 ? (last.weight - first.weight).toFixed(1) : null;
+          setText('repPanelSub', diff == null ? '체중을 기록하면 변화를 보여드려요'
+            : `처음 기록(${wLabels[0]})보다 ${Number(diff) > 0 ? '+' : ''}${diff}kg · 기록 ${known.length}번`);
           legendEl.innerHTML = '';
           setText('repPanelFoot', state.latestWeight != null ? `지금 체중: ${Number(state.latestWeight).toFixed(1)}kg` : '아직 체중 기록이 없어요');
-          config = { type: 'line', data: { labels, datasets: [
-            { data: w, fmt: v => Number(v).toFixed(1), borderColor: '#0284C7', backgroundColor: '#0284C7', pointRadius: 6, borderWidth: 3, spanGaps: true }
+          const wData = known.map(v => v.weight);
+          config = { type: 'line', data: { labels: wLabels, datasets: [
+            { data: wData, fmt: v => Number(v).toFixed(1), borderColor: '#0284C7', backgroundColor: '#0284C7', pointRadius: many ? 4 : 6, borderWidth: 3,
+              // with many points, label only the first, the last, and the lowest so numbers don't pile up
+              labelIndexes: many ? [0, wData.length - 1, wData.indexOf(Math.min(...wData))] : null }
           ] }, options: baseOpts({ grace: '30%' }) };
+          config.options.scales.x.ticks.autoSkip = many;
+          config.options.scales.x.ticks.maxTicksLimit = 6;
         }
 
         if (typeof Chart === 'undefined') return;
@@ -2868,7 +2890,7 @@
       function initPhotoSheet() {
         const wrap = document.getElementById('sheetPresetList');
         wrap.innerHTML = PRESETS.map(p => `
-          <button type="button" data-sheet-preset="${p.key}" class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-left hover:bg-mint-50 hover:border-emerald-300 transition">
+          <button type="button" data-sheet-preset="${p.key}" class="p-2.5 rounded-xl bg-gray-50 border border-gray-300 text-left hover:bg-mint-50 hover:border-emerald-300 transition">
             <div class="text-[14px] font-bold text-gray-800 truncate">${esc(p.title)}</div>
             <div class="text-[14px] text-gray-400 mt-0.5">${p.mealType} · ${p.items.reduce((a, b) => a + b.calories, 0)}kcal</div>
           </button>
@@ -2972,7 +2994,13 @@
         });
         document.getElementById('btnExportData').addEventListener('click', exportData);
         document.getElementById('btnOpenPrintReport').addEventListener('click', openPrintReport);
-        document.querySelectorAll('[data-rep-tab]').forEach(btn => btn.addEventListener('click', () => { repTab = btn.dataset.repTab; renderReport(); }));
+        document.querySelectorAll('[data-rep-tab]').forEach(btn => btn.addEventListener('click', () => {
+          repTab = btn.dataset.repTab; renderReport();
+          // bring the tabs + whole chart into view, just under the title bar
+          const sc = document.getElementById('screen-report');
+          const head = sc.querySelector('.screen-header');
+          sc.scrollTo({ top: document.getElementById('repTabs').offsetTop - (head ? head.offsetHeight : 0) - 8, behavior: 'smooth' });
+        }));
         document.getElementById('btnClosePrintReport').addEventListener('click', () => document.getElementById('printReport').classList.remove('open'));
         document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
         document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
