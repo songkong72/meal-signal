@@ -2723,11 +2723,14 @@
             meta.data.forEach((el, i) => {
               const v = ds.data[i];
               if (v == null || v === 0) return;
+              if (ds.labelIndexes && !ds.labelIndexes.includes(i)) return;
               ctx.save();
               ctx.font = '800 16px "Noto Sans KR", sans-serif';
               ctx.fillStyle = '#111827';
               ctx.textAlign = 'center';
-              ctx.fillText(ds.fmt ? ds.fmt(v) : v, el.x, el.y - 12);
+              const ca = chart.chartArea;
+              const x = Math.min(ca.right - 18, Math.max(ca.left + 18, el.x)); // keep edge numbers inside the card
+              ctx.fillText(ds.fmt ? ds.fmt(v) : v, x, el.y - 12);
               ctx.restore();
             });
           });
@@ -2843,18 +2846,27 @@
             { type: 'line', data: labels.map(() => cGoal), noLabels: true, borderColor: '#047857', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }
           ] }, options: baseOpts({ beginAtZero: true }) };
         } else {
-          const w = vit.map(v => v.weight ?? null);
-          const known = state.vitalsHistory.filter(v => v.weight != null);
+          // Weight: every day a weight was recorded (not a fixed week), so the long-term trend shows
+          const known = state.vitalsHistory.filter(v => v.weight != null).slice().sort((x, y) => x.date.localeCompare(y.date)).slice(-20);
+          const wLabels = known.map(v => { const [, mm, dd] = v.date.split('-'); return `${Number(mm)}/${Number(dd)}`; });
+          const many = known.length > 8;
           setText('repPanelHeading', '체중 추이');
-          setText('repPanelTitle', '이번 주 체중');
+          setText('repPanelTitle', '체중 변화');
           setText('repPanelUnit', '단위 kg');
-          const diff = known.length > 1 ? (known[known.length - 1].weight - known[0].weight).toFixed(1) : null;
-          setText('repPanelSub', diff == null ? '체중을 기록하면 변화를 보여드려요' : `처음 기록보다 ${Number(diff) > 0 ? '+' : ''}${diff}kg`);
+          const first = known[0], last = known[known.length - 1];
+          const diff = known.length > 1 ? (last.weight - first.weight).toFixed(1) : null;
+          setText('repPanelSub', diff == null ? '체중을 기록하면 변화를 보여드려요'
+            : `처음 기록(${wLabels[0]})보다 ${Number(diff) > 0 ? '+' : ''}${diff}kg · 기록 ${known.length}번`);
           legendEl.innerHTML = '';
           setText('repPanelFoot', state.latestWeight != null ? `지금 체중: ${Number(state.latestWeight).toFixed(1)}kg` : '아직 체중 기록이 없어요');
-          config = { type: 'line', data: { labels, datasets: [
-            { data: w, fmt: v => Number(v).toFixed(1), borderColor: '#0284C7', backgroundColor: '#0284C7', pointRadius: 6, borderWidth: 3, spanGaps: true }
+          const wData = known.map(v => v.weight);
+          config = { type: 'line', data: { labels: wLabels, datasets: [
+            { data: wData, fmt: v => Number(v).toFixed(1), borderColor: '#0284C7', backgroundColor: '#0284C7', pointRadius: many ? 4 : 6, borderWidth: 3,
+              // with many points, label only the first, the last, and the lowest so numbers don't pile up
+              labelIndexes: many ? [0, wData.length - 1, wData.indexOf(Math.min(...wData))] : null }
           ] }, options: baseOpts({ grace: '30%' }) };
+          config.options.scales.x.ticks.autoSkip = many;
+          config.options.scales.x.ticks.maxTicksLimit = 6;
         }
 
         if (typeof Chart === 'undefined') return;
