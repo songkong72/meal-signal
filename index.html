@@ -33,6 +33,22 @@
     };
   </script>
   <style>
+    #printReport { display: none; }
+    #printReport.open { display: block; }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .rp-table th, .rp-table td { border: 1px solid #E5E7EB; padding: 5px 6px; text-align: center; }
+    .rp-table th { background: #F3F4F6; font-weight: 700; color: #374151; }
+    .rp-table td.left { text-align: left; }
+    .rp-over { color: #DC2626; font-weight: 700; }
+    .rp-warn { color: #D97706; font-weight: 700; }
+    .rp-ok { color: #059669; font-weight: 700; }
+    @media print {
+      body > *:not(#printReport) { display: none !important; }
+      #printReport { display: block !important; position: static !important; overflow: visible !important; background: #fff !important; }
+      #printReport .no-print { display: none !important; }
+      #printReport section { break-inside: avoid; }
+      @page { size: A4; margin: 14mm; }
+    }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -641,6 +657,10 @@
           </div>
         </div>
 
+        <button type="button" id="btnOpenPrintReport" class="w-full mb-4 py-3 rounded-2xl bg-white border border-emerald-300 text-emerald-700 text-[13px] font-extrabold shadow-sm hover:bg-mint-50 transition">
+          📄 병원 제출용 보고서 만들기
+        </button>
+
         <!-- Sodium Chart -->
         <section class="soft-card p-4 mb-3.5">
           <div class="flex items-center justify-between mb-2">
@@ -921,6 +941,16 @@
     </div>
   </div>
 
+  <!-- Printable report for doctor visits -->
+  <div id="printReport" class="fixed inset-0 z-[80] bg-white overflow-y-auto">
+    <div class="no-print sticky top-0 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex items-center gap-2">
+      <button type="button" id="btnClosePrintReport" class="w-9 h-9 rounded-full bg-gray-100 text-gray-600 font-bold" aria-label="닫기">✕</button>
+      <div id="reportRangeBtns" class="flex gap-1.5 flex-1"></div>
+      <button type="button" id="btnPrintReport" class="px-3.5 py-2 rounded-full bg-emerald-500 text-white text-[12.5px] font-bold">PDF 저장 · 인쇄</button>
+    </div>
+    <p class="no-print px-5 pt-3 text-[11px] text-gray-500">‘PDF 저장 · 인쇄’를 누른 뒤 프린터를 ‘PDF로 저장’으로 고르면 파일로 저장돼요.</p>
+    <div id="printReportBody" class="max-w-[760px] mx-auto px-5 py-5 text-gray-900"></div>
+  </div>
   <script src="foods.js"></script>
   <script>
     (function () {
@@ -1632,6 +1662,115 @@
         setTimeout(() => document.getElementById('foodSearchInput').focus(), 50);
       }
 
+      /* ===== Printable report ===== */
+      let reportDays = 30;
+
+      function buildPrintReport() {
+        const days = reportDays;
+        const endIso = TODAY_ISO;
+        const startIso = isoOffset(-(days - 1));
+        const inRange = d => d >= startIso && d <= endIso;
+        const sGoal = state.goals.sodium;
+        const cGoal = state.goals.calories;
+
+        const vitals = state.vitalsHistory.filter(v => inRange(v.date)).sort((a, b) => a.date.localeCompare(b.date));
+        const bpRows = vitals.filter(v => v.sys && v.dia);
+        const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+        const avgSys = avg(bpRows.map(v => v.sys));
+        const avgDia = avg(bpRows.map(v => v.dia));
+        const wRows = vitals.filter(v => v.weight != null);
+
+        const meals = state.meals.filter(m => inRange(m.date));
+        const byDay = {};
+        meals.forEach(m => {
+          const t = calcMealTotals(m.items);
+          const d = byDay[m.date] || (byDay[m.date] = { meals: 0, sodium: 0, calories: 0 });
+          d.meals += 1;
+          d.sodium += t.sodium;
+          d.calories += t.calories;
+        });
+        const dayKeys = Object.keys(byDay).sort();
+        const avgSodium = avg(dayKeys.map(d => byDay[d].sodium));
+        const avgCal = avg(dayKeys.map(d => byDay[d].calories));
+        const overDays = dayKeys.filter(d => byDay[d].sodium > sGoal).length;
+
+        const foodAgg = {};
+        meals.forEach(m => m.items.forEach(it => {
+          const key = it.name.replace(/\s*\([^)]*\)$/, '');
+          const f = foodAgg[key] || (foodAgg[key] = { name: key, times: 0, sodium: 0 });
+          f.times += 1;
+          f.sodium += Number(it.sodium) || 0;
+        }));
+        const topFoods = Object.values(foodAgg).sort((a, b) => b.sodium - a.sodium).slice(0, 5);
+
+        const fmtD = iso => { const p = iso.split('-'); return `${Number(p[1])}월 ${Number(p[2])}일`; };
+        const n = v => v == null ? '-' : Number(v).toLocaleString();
+        const bpClass = (sys, dia) => { const r = rateBpReading(sys, dia); return r.text === '높음' ? 'rp-over' : r.text === '주의' ? 'rp-warn' : 'rp-ok'; };
+        const sodiumClass = v => v > sGoal ? 'rp-over' : v > sGoal * 0.75 ? 'rp-warn' : 'rp-ok';
+        const sampleNote = hasSampleData() ? '<p class="text-[11px] text-amber-700 mt-1">※ 예시 기록이 포함되어 있습니다.</p>' : '';
+
+        const summaryRows = [
+          ['기록 기간', `${fmtD(startIso)} ~ ${fmtD(endIso)} (${days}일)`],
+          ['평균 혈압', avgSys ? `<span class="${bpClass(avgSys, avgDia)}">${avgSys}/${avgDia} mmHg</span> (측정 ${bpRows.length}회)` : '기록 없음'],
+          ['혈압 범위', bpRows.length ? `수축기 ${Math.min(...bpRows.map(v => v.sys))}~${Math.max(...bpRows.map(v => v.sys))} · 이완기 ${Math.min(...bpRows.map(v => v.dia))}~${Math.max(...bpRows.map(v => v.dia))}` : '-'],
+          ['체중 변화', wRows.length ? `${wRows[0].weight}kg → ${wRows[wRows.length - 1].weight}kg (${(wRows[wRows.length - 1].weight - wRows[0].weight >= 0 ? '+' : '')}${(wRows[wRows.length - 1].weight - wRows[0].weight).toFixed(1)}kg)` : '기록 없음'],
+          ['하루 평균 나트륨', avgSodium != null ? `<span class="${sodiumClass(avgSodium)}">${n(avgSodium)}mg</span> (목표 ${n(sGoal)}mg)` : '기록 없음'],
+          ['나트륨 목표 초과', dayKeys.length ? `식사 기록한 ${dayKeys.length}일 중 ${overDays}일` : '-'],
+          ['하루 평균 칼로리', avgCal != null ? `${n(avgCal)}kcal (목표 ${n(cGoal)}kcal)` : '기록 없음']
+        ];
+
+        document.getElementById('printReportBody').innerHTML = `
+          <header class="mb-5 pb-3 border-b-2 border-emerald-500">
+            <div class="text-[12px] font-bold text-emerald-600">식단 신호등</div>
+            <h1 class="text-[22px] font-extrabold">식단·혈압 관리 보고서</h1>
+            <p class="text-[12px] text-gray-600 mt-1">${esc(state.userName || '')} · 작성일 ${fmtD(TODAY_ISO)} · 최근 ${days}일</p>
+            ${sampleNote}
+          </header>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">1. 요약</h2>
+            <table class="rp-table"><tbody>
+              ${summaryRows.map(r => `<tr><th style="width:32%">${r[0]}</th><td class="left">${r[1]}</td></tr>`).join('')}
+            </tbody></table>
+          </section>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">2. 혈압 · 체중 기록</h2>
+            ${vitals.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>수축기</th><th>이완기</th><th>상태</th><th>체중(kg)</th></tr></thead><tbody>
+              ${vitals.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.sys ?? '-'}</td><td>${v.dia ?? '-'}</td><td class="${v.sys && v.dia ? bpClass(v.sys, v.dia) : ''}">${v.sys && v.dia ? rateBpReading(v.sys, v.dia).text : '-'}</td><td>${v.weight ?? '-'}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 혈압·체중 기록이 없습니다.</p>'}
+          </section>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">3. 일별 나트륨 · 칼로리</h2>
+            ${dayKeys.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>식사 수</th><th>나트륨(mg)</th><th>목표 대비</th><th>칼로리(kcal)</th></tr></thead><tbody>
+              ${dayKeys.map(d => `<tr><td>${fmtD(d)}</td><td>${byDay[d].meals}</td><td class="${sodiumClass(byDay[d].sodium)}">${n(byDay[d].sodium)}</td><td>${Math.round(byDay[d].sodium / sGoal * 100)}%</td><td>${n(byDay[d].calories)}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 식사 기록이 없습니다.</p>'}
+          </section>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">4. 나트륨을 많이 먹은 음식</h2>
+            ${topFoods.length ? `<table class="rp-table"><thead><tr><th>순위</th><th>음식</th><th>먹은 횟수</th><th>나트륨 합계(mg)</th></tr></thead><tbody>
+              ${topFoods.map((f, i) => `<tr><td>${i + 1}</td><td class="left">${esc(f.name)}</td><td>${f.times}</td><td>${n(f.sodium)}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">기록이 없습니다.</p>'}
+          </section>
+          <p class="text-[10.5px] text-gray-500 leading-relaxed border-t border-gray-200 pt-3">
+            이 보고서는 앱에 직접 입력한 기록을 정리한 참고 자료이며 진단 목적이 아닙니다.
+            음식 영양값은 1인분 기준 근사치로, 실제 섭취량과 다를 수 있습니다.
+          </p>`;
+
+        document.getElementById('reportRangeBtns').innerHTML = [7, 30, 90].map(d => `
+          <button type="button" data-report-days="${d}" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${d === days ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200'}">${d}일</button>
+        `).join('');
+        document.querySelectorAll('[data-report-days]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            reportDays = Number(btn.dataset.reportDays);
+            buildPrintReport();
+          });
+        });
+      }
+
+      function openPrintReport() {
+        buildPrintReport();
+        document.getElementById('printReport').classList.add('open');
+      }
+
       /* ===== Backup ===== */
       function exportData() {
         const payload = { app: 'meal-signal', version: 1, exportedAt: new Date().toISOString(), state };
@@ -2298,6 +2437,9 @@
         document.getElementById('foodSearchInput').addEventListener('input', renderFoodResults);
         document.getElementById('brothHalfCheck').addEventListener('change', fillItemFormFromFood);
         document.getElementById('btnExportData').addEventListener('click', exportData);
+        document.getElementById('btnOpenPrintReport').addEventListener('click', openPrintReport);
+        document.getElementById('btnClosePrintReport').addEventListener('click', () => document.getElementById('printReport').classList.remove('open'));
+        document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
         document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
         document.getElementById('importFileInput').addEventListener('change', (e) => {
           importData(e.target.files[0]);
