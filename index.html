@@ -370,8 +370,8 @@
                   <circle cx="12" cy="13" r="3"/>
                 </svg>
               </div>
-              <span class="text-[19px] font-extrabold tracking-tight leading-snug">식단 사진 찍기</span>
-              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">찍고 먹은 음식 고르면 판정</span>
+              <span class="text-[19px] font-extrabold tracking-tight leading-snug">식단 기록하기</span>
+              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">사진 찍고 먹은 음식만 고르면 판정</span>
             </button>
           </div>
 
@@ -859,7 +859,7 @@
   <div id="modalPhotoSheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalPhotoSheetTitle">
     <div class="modal-sheet">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="modalPhotoSheetTitle" class="text-[16px] font-extrabold text-gray-900">식단 분석 시작하기</h3>
+        <h3 id="modalPhotoSheetTitle" class="text-[16px] font-extrabold text-gray-900">식단 기록 시작하기</h3>
         <button type="button" data-close="modalPhotoSheet" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div class="space-y-2.5">
@@ -2451,7 +2451,7 @@
           switchScreen('history');
         });
 
-        document.getElementById('btnTakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
+        document.getElementById('btnTakePhoto').addEventListener('click', () => document.getElementById('cameraInput').click());
         document.getElementById('btnPickGallery').addEventListener('click', () => document.getElementById('galleryInput').click());
         document.getElementById('btnQuickSample').addEventListener('click', () => startBlankMeal(null, '직접 기록'));
 
