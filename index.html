@@ -1007,32 +1007,10 @@
   <div id="modalNotif" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalNotifTitle">
     <div class="modal-sheet">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="modalNotifTitle" class="text-[16px] font-extrabold text-gray-900">알림</h3>
-        <button type="button" data-close="modalNotif" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <h3 id="modalNotifTitle" class="text-[22px] font-extrabold text-gray-900">알림</h3>
+        <button type="button" data-close="modalNotif" aria-label="닫기" class="min-h-[48px] px-4 rounded-[14px] bg-gray-100 text-gray-700 text-[17px] font-bold">닫기</button>
       </div>
-      <div class="space-y-2.5">
-        <div class="p-3 rounded-2xl bg-mint-50 border border-emerald-200/60">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[14px] font-bold text-emerald-800">🥗 점심 식단 체크 시간</span>
-            <span class="text-[14px] text-emerald-600">오늘 11:30</span>
-          </div>
-          <p class="text-[14px] text-gray-700">국물 요리를 드실 때는 건더기 위주로 섭취하면 나트륨을 약 30~40% 줄일 수 있어요.</p>
-        </div>
-        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/60">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[14px] font-bold text-amber-800">🩸 혈압 기록 리마인드</span>
-            <span class="text-[14px] text-amber-600">어제</span>
-          </div>
-          <p class="text-[14px] text-gray-700">최근 혈압 128/82mmHg로 양호합니다. 저녁 휴식 후 한 번 더 측정해 기록해 보세요.</p>
-        </div>
-        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-300/60">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[14px] font-bold text-gray-800">🎯 주간 칼로리 목표 순항 중</span>
-            <span class="text-[14px] text-gray-400">2일 전</span>
-          </div>
-          <p class="text-[14px] text-gray-600">이번 주 하루 평균 칼로리가 목표치 1,600kcal 안쪽으로 잘 유지되고 있어요!</p>
-        </div>
-      </div>
+      <div id="notifList" class="space-y-3"></div>
     </div>
   </div>
 
@@ -1780,7 +1758,94 @@
       }
 
       /* ==================== RENDER HOME ==================== */
+      /* ==================== APP NOTIFICATIONS (bell) ====================
+         Built from the user's own records each time; a red dot shows while any is unseen.
+         1) BP not measured (morning after 10:00, evening after 21:00)  2) salty day (80% / over goal)
+         3) BP high 3 days in a row -> see a doctor  4) Sunday evening: weekly report ready */
+      const NOTIF_SEEN_KEY = 'meal_signal_notif_seen';
+      function buildNotifs() {
+        const out = [];
+        const now = new Date(); const hour = now.getHours();
+        const todayV = state.vitalsHistory.find(v => v.date === TODAY_ISO && v.sys && v.dia);
+        // 3) high BP three recorded days in a row (yesterday or today is the latest)
+        const bpDays = state.vitalsHistory.filter(v => v.sys && v.dia).sort((x, y) => x.date.localeCompare(y.date));
+        const last3 = bpDays.slice(-3);
+        const consecutive = last3.length === 3 && last3.every((v, i) => i === 0 ||
+          (new Date(v.date + 'T12:00:00') - new Date(last3[i - 1].date + 'T12:00:00')) === 86400000);
+        if (consecutive && last3[2].date >= isoOffset(-1) && last3.every(v => v.sys >= 140 || v.dia >= 90)) {
+          out.push({ id: 'bp-high3-' + last3[2].date, tone: 'bad', icon: 'heart', title: '혈압이 3일째 높아요',
+            body: `최근 3일 혈압이 140/90 이상이에요. 병원과 상담해 보세요.`, action: 'report', actionText: '리포트 보기' });
+        }
+        // 1) BP not measured yet
+        if (!todayV && hour >= 10) {
+          out.push({ id: 'bp-am-' + TODAY_ISO, tone: 'caution', icon: 'bp', title: '오늘 혈압을 아직 안 재셨어요',
+            body: '편하게 앉아 5분 쉰 뒤 재 보세요.', action: 'bp', actionText: '혈압 재기' });
+        } else if (todayV && hour >= 21 && String(todayV.time || '00:00') < '15:00') {
+          out.push({ id: 'bp-pm-' + TODAY_ISO, tone: 'caution', icon: 'bp', title: '저녁 혈압을 재 주세요',
+            body: '자기 전에 한 번 더 재면 하루 흐름을 알 수 있어요.', action: 'bp', actionText: '혈압 재기' });
+        }
+        // 2) salty day
+        const goal = state.goals.sodium || 2000;
+        const sod = state.meals.filter(m => m.date === TODAY_ISO).reduce((a, m) => a + calcMealTotals(m.items).sodium, 0);
+        if (sod > goal) {
+          out.push({ id: 'salt-over-' + TODAY_ISO, tone: 'bad', icon: 'salt', title: '오늘 나트륨 목표를 넘었어요',
+            body: `오늘 ${sod.toLocaleString()}mg 드셨어요 (목표 ${goal.toLocaleString()}mg). 물을 충분히 드시고 남은 끼니는 싱겁게 드세요.`, action: 'history', actionText: '식단 보기' });
+        } else if (sod >= goal * 0.8) {
+          out.push({ id: 'salt-80-' + TODAY_ISO, tone: 'caution', icon: 'salt', title: '오늘은 저녁을 싱겁게 드세요',
+            body: `나트륨을 벌써 ${sod.toLocaleString()}mg 드셨어요 (목표 ${goal.toLocaleString()}mg).`, action: 'history', actionText: '식단 보기' });
+        }
+        // 4) weekly report (Sunday 18:00+)
+        if (now.getDay() === 0 && hour >= 18) {
+          out.push({ id: 'week-' + TODAY_ISO, tone: 'ok', icon: 'chart', title: '이번 주 리포트가 준비됐어요',
+            body: '한 주 동안의 혈압과 식단을 확인해 보세요.', action: 'report', actionText: '리포트 보기' });
+        }
+        return out;
+      }
+      function notifSeen() { try { return JSON.parse(localStorage.getItem(NOTIF_SEEN_KEY) || '[]'); } catch (e) { return []; } }
+      function refreshNotifDot() {
+        const seen = notifSeen();
+        const unseen = buildNotifs().some(n => !seen.includes(n.id));
+        document.getElementById('notifDot').classList.toggle('hidden', !unseen);
+      }
+      function markNotifsSeen() {
+        const ids = buildNotifs().map(n => n.id);
+        const keep = notifSeen().filter(id => id.endsWith(TODAY_ISO) || id.includes(isoOffset(-1)));
+        localStorage.setItem(NOTIF_SEEN_KEY, JSON.stringify([...new Set([...keep, ...ids])]));
+        refreshNotifDot();
+      }
+      function renderNotifList() {
+        const list = document.getElementById('notifList');
+        const items = buildNotifs();
+        if (!items.length) {
+          list.innerHTML = '<div class="p-6 text-center text-[18px] text-gray-600">새 알림이 없어요</div>';
+          return;
+        }
+        const TONE = { bad: 'bg-rose-50 border-rose-300 text-rose-800', caution: 'bg-amber-50 border-amber-300 text-amber-800', ok: 'bg-emerald-50 border-emerald-300 text-emerald-800' };
+        const ICON = {
+          heart: '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/>',
+          bp: '<circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M12 3v2"/>',
+          salt: '<path d="M9 3h6l1 4H8l1-4z"/><path d="M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/>',
+          chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+        };
+        list.innerHTML = items.map(n => `
+          <div class="p-4 rounded-[18px] border-2 ${TONE[n.tone]}">
+            <div class="flex items-start gap-3">
+              <svg class="w-7 h-7 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n.icon]}</svg>
+              <div class="min-w-0 flex-1">
+                <p class="text-[19px] font-extrabold leading-snug">${esc(n.title)}</p>
+                <p class="mt-1 text-[17px] text-gray-800 leading-snug">${esc(n.body)}</p>
+                <button type="button" data-notif-go="${n.action}" class="mt-3 min-h-[48px] px-4 rounded-[14px] bg-white border-2 border-current text-[17px] font-bold">${esc(n.actionText)}</button>
+              </div>
+            </div>
+          </div>`).join('');
+        list.querySelectorAll('[data-notif-go]').forEach(b => b.addEventListener('click', () => {
+          closeModal('modalNotif');
+          switchScreen(b.dataset.notifGo);
+        }));
+      }
+
       function renderHome() {
+        refreshNotifDot();
         const nm = (state.userName || '').trim();
         const gEl = document.getElementById('homeGreeting');
         gEl.textContent = '';
@@ -3030,7 +3095,8 @@
 
         // Home controls
         document.getElementById('btnNotifications').addEventListener('click', () => {
-          document.getElementById('notifDot').classList.add('hidden');
+          renderNotifList();
+          markNotifsSeen();
           openModal('modalNotif');
         });
         document.getElementById('btnEditGoals').addEventListener('click', openGoalsModal);
