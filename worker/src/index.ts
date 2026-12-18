@@ -168,8 +168,13 @@ export default {
       return json({ error: "not found" }, 404, cors);
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) return json({ error: "busy" }, 429, cors);
-      if (err instanceof ApiError) return json({ error: "ai error" }, 502, cors);
-      return json({ error: "analysis failed" }, 500, cors);
+      if (err instanceof ApiError) {
+        // Gemini's error text never contains the API key; return a short form so failures can be diagnosed.
+        console.error("gemini error", err.status, err.message);
+        return json({ error: "ai error", status: err.status, detail: String(err.message).slice(0, 300) }, 502, cors);
+      }
+      console.error("analysis failed", err);
+      return json({ error: "analysis failed", detail: String(err).slice(0, 200) }, 500, cors);
     }
   },
 };
