@@ -33,6 +33,22 @@
     };
   </script>
   <style>
+    #printReport { display: none; }
+    #printReport.open { display: block; }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .rp-table th, .rp-table td { border: 1px solid #E5E7EB; padding: 5px 6px; text-align: center; }
+    .rp-table th { background: #F3F4F6; font-weight: 700; color: #374151; }
+    .rp-table td.left { text-align: left; }
+    .rp-over { color: #DC2626; font-weight: 700; }
+    .rp-warn { color: #D97706; font-weight: 700; }
+    .rp-ok { color: #059669; font-weight: 700; }
+    @media print {
+      body > *:not(#printReport) { display: none !important; }
+      #printReport { display: block !important; position: static !important; overflow: visible !important; background: #fff !important; }
+      #printReport .no-print { display: none !important; }
+      #printReport section { break-inside: avoid; }
+      @page { size: A4; margin: 14mm; }
+    }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -354,8 +370,8 @@
                   <circle cx="12" cy="13" r="3"/>
                 </svg>
               </div>
-              <span class="text-[19px] font-extrabold tracking-tight leading-snug">식단 사진 찍기</span>
-              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">찍으면 바로 혈압·칼로리 판정</span>
+              <span class="text-[19px] font-extrabold tracking-tight leading-snug">식단 기록하기</span>
+              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">사진 찍고 먹은 음식만 고르면 판정</span>
             </button>
           </div>
 
@@ -365,8 +381,8 @@
               <span>앨범에서 불러오기</span>
             </button>
             <button type="button" id="btnQuickSample" class="flex items-center gap-1 px-3.5 py-2 rounded-full bg-mint-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 hover:bg-mint-100 transition">
-              <span>🍱</span>
-              <span>샘플 식단 체험</span>
+              <span>🔍</span>
+              <span>음식 검색으로 기록</span>
             </button>
           </div>
         </section>
@@ -379,6 +395,9 @@
               <span>전체보기</span>
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
             </button>
+          </div>
+          <div id="sampleNotice" class="hidden mb-2.5 rounded-2xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-semibold text-amber-800">지금 보이는 기록과 혈압·체중은 예시예요. 첫 식단이나 혈압을 저장하면 예시는 자동으로 사라져요.</span>
           </div>
           <div id="homeRecentList" class="space-y-2.5"></div>
         </section>
@@ -407,7 +426,7 @@
           </div>
           <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-emerald-600/95 text-white text-[10.5px] font-bold flex items-center gap-1 shadow">
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-            분석 완료 (시뮬레이션 데모)
+            1인분 근사치로 판정
           </div>
           <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
             <span id="resultRecognizedBadge" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-semibold">
@@ -426,15 +445,15 @@
         <div class="bg-mint-50 border border-emerald-200/70 rounded-xl px-3 py-2 mb-3 flex items-start gap-2">
           <span class="text-emerald-600 text-sm leading-none mt-0.5">ℹ️</span>
           <p class="text-[11px] text-emerald-900 leading-relaxed">
-            <strong>로컬 시뮬레이션 데모:</strong> 외부 AI 서버 없이 브라우저에서 샘플 데이터와 입력값으로 판정을 계산합니다. 아래 프리셋을 고르거나 메뉴를 직접 수정해 보세요.
+            <strong>음식을 골라 기록하세요:</strong> 사진 자동 인식은 아직 준비 중이에요. ‘+ 음식 추가’에서 먹은 음식을 검색하면 1인분 기준 나트륨·칼로리(근사치)로 판정합니다.
           </p>
         </div>
 
         <!-- Preset Chips -->
         <div class="mb-3.5">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold text-gray-500">한국인 식단 프리셋 선택</span>
-            <button type="button" id="btnAddItemOpen" class="text-[11px] font-bold text-emerald-600 hover:underline">+ 메뉴 직접 추가</button>
+            <span class="text-[11px] font-bold text-gray-500">샘플 식단으로 채우기</span>
+            <button type="button" id="btnAddItemOpen" class="text-[11px] font-bold text-emerald-600 hover:underline">+ 음식 추가</button>
           </div>
           <div id="presetChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
         </div>
@@ -638,6 +657,10 @@
           </div>
         </div>
 
+        <button type="button" id="btnOpenPrintReport" class="w-full mb-4 py-3 rounded-2xl bg-white border border-emerald-300 text-emerald-700 text-[13px] font-extrabold shadow-sm hover:bg-mint-50 transition">
+          📄 병원 제출용 보고서 만들기
+        </button>
+
         <!-- Sodium Chart -->
         <section class="soft-card p-4 mb-3.5">
           <div class="flex items-center justify-between mb-2">
@@ -743,15 +766,15 @@
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11.5px] font-bold text-gray-600 mb-1">수축기 혈압</label>
-            <input id="inputBpSys" type="number" min="70" max="240" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputBpSys" placeholder="예: 125" type="number" min="70" max="240" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[11.5px] font-bold text-gray-600 mb-1">이완기 혈압</label>
-            <input id="inputBpDia" type="number" min="40" max="150" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputBpDia" placeholder="예: 80" type="number" min="40" max="150" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
             <label class="block text-[11.5px] font-bold text-gray-600 mb-1">현재 체중 (kg)</label>
-            <input id="inputWeight" type="number" min="30" max="200" step="0.1" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="inputWeight" placeholder="예: 70.5" type="number" min="30" max="200" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
         </div>
         <p class="text-[11px] text-gray-400">저장한 값은 브라우저(localStorage)에 보관되며 홈 화면과 리포트 차트에 즉시 반영됩니다.</p>
@@ -760,6 +783,15 @@
           <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[13px] font-extrabold hover:bg-emerald-600 transition">저장하기</button>
         </div>
       </form>
+      <div class="mt-4 pt-4 border-t border-gray-100">
+        <div class="text-[12px] font-extrabold text-gray-800 mb-1">기록 백업</div>
+        <p class="text-[10.5px] text-gray-500 mb-2.5 leading-relaxed">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 폰을 바꾸기 전에 파일로 내보내 두세요.</p>
+        <div class="flex gap-2">
+          <button type="button" id="btnExportData" class="flex-1 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-[12.5px] font-bold">내보내기</button>
+          <button type="button" id="btnImportData" class="flex-1 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 text-[12.5px] font-bold">불러오기</button>
+          <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
     </div>
   </div>
 
@@ -767,10 +799,18 @@
   <div id="modalAddItem" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddItemTitle">
     <div class="modal-sheet">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modalAddItemTitle" class="text-[17px] font-extrabold text-gray-900">메뉴 추가</h3>
+        <h3 id="modalAddItemTitle" class="text-[17px] font-extrabold text-gray-900">음식 추가</h3>
         <button type="button" data-close="modalAddItem" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
-      <form id="formAddItem" class="space-y-3">
+      <div>
+        <input id="foodSearchInput" type="search" autocomplete="off" aria-label="음식 검색" placeholder="먹은 음식 검색 (예: 김치찌개, 라면)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-[14px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <div id="foodSearchResults" class="mt-2 max-h-64 overflow-y-auto"></div>
+        <p class="text-[10.5px] text-gray-400 mt-2 leading-relaxed">누르면 바로 1인분으로 담겨요. 양과 국물은 결과 화면의 음식 카드에서 바꿀 수 있어요. 값은 1인분 근사치예요.</p>
+        <button type="button" id="btnAddFoodDone" class="w-full mt-3 py-3 rounded-xl bg-emerald-500 text-white text-[14px] font-extrabold hover:bg-emerald-600 transition">완료</button>
+      </div>
+      <details class="mt-3 pt-3 border-t border-gray-100">
+        <summary class="text-[12px] font-bold text-gray-500 cursor-pointer">목록에 없는 음식 직접 입력</summary>
+      <form id="formAddItem" class="space-y-3 mt-3">
         <div>
           <label class="block text-[11.5px] font-bold text-gray-600 mb-1">메뉴명</label>
           <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[13.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
@@ -808,10 +848,10 @@
           </div>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" data-close="modalAddItem" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 text-[13px] font-bold">취소</button>
-          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[13px] font-extrabold hover:bg-emerald-600 transition">메뉴 추가하기</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[13px] font-extrabold hover:bg-emerald-600 transition">메뉴 추가하기</button>
         </div>
       </form>
+      </details>
     </div>
   </div>
 
@@ -819,7 +859,7 @@
   <div id="modalPhotoSheet" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalPhotoSheetTitle">
     <div class="modal-sheet">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="modalPhotoSheetTitle" class="text-[16px] font-extrabold text-gray-900">식단 분석 시작하기</h3>
+        <h3 id="modalPhotoSheetTitle" class="text-[16px] font-extrabold text-gray-900">식단 기록 시작하기</h3>
         <button type="button" data-close="modalPhotoSheet" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div class="space-y-2.5">
@@ -829,8 +869,11 @@
         <button type="button" id="sheetGalleryBtn" class="w-full p-3.5 rounded-2xl bg-white border border-gray-200 text-gray-800 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
           <span>🖼️</span> 앨범에서 사진 불러오기
         </button>
+        <button type="button" id="btnSheetManual" class="w-full p-3.5 rounded-2xl bg-white border border-emerald-300 text-emerald-700 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
+          <span>🔍</span> 사진 없이 음식 검색으로 기록
+        </button>
         <div class="pt-2">
-          <p class="text-[11px] font-bold text-gray-400 mb-2">또는 샘플 식단으로 바로 시뮬레이션 체험</p>
+          <p class="text-[11px] font-bold text-gray-400 mb-2">또는 샘플 식단으로 둘러보기</p>
           <div id="sheetPresetList" class="grid grid-cols-2 gap-2"></div>
         </div>
       </div>
@@ -890,6 +933,17 @@
     </div>
   </div>
 
+  <!-- Printable report for doctor visits -->
+  <div id="printReport" class="fixed inset-0 z-[80] bg-white overflow-y-auto">
+    <div class="no-print sticky top-0 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex items-center gap-2">
+      <button type="button" id="btnClosePrintReport" class="w-9 h-9 rounded-full bg-gray-100 text-gray-600 font-bold" aria-label="닫기">✕</button>
+      <div id="reportRangeBtns" class="flex gap-1.5 flex-1"></div>
+      <button type="button" id="btnPrintReport" class="px-3.5 py-2 rounded-full bg-emerald-500 text-white text-[12.5px] font-bold">PDF 저장 · 인쇄</button>
+    </div>
+    <p class="no-print px-5 pt-3 text-[11px] text-gray-500">‘PDF 저장 · 인쇄’를 누른 뒤 프린터를 ‘PDF로 저장’으로 고르면 파일로 저장돼요.</p>
+    <div id="printReportBody" class="max-w-[760px] mx-auto px-5 py-5 text-gray-900"></div>
+  </div>
+  <script src="foods.js"></script>
   <script>
     (function () {
       'use strict';
@@ -922,6 +976,9 @@
 
       /* High-craft inline SVG meal visuals (fallback when user hasn't uploaded a real photo) */
       function getMealSvg(kind) {
+        if (kind === 'plain') {
+          return `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="220" fill="#D1FAE5"/><circle cx="160" cy="110" r="70" fill="#fff" stroke="#A7F3D0" stroke-width="6"/><circle cx="160" cy="110" r="46" fill="#ECFDF5"/><text x="160" y="126" font-size="44" text-anchor="middle">🍽️</text></svg>`;
+        }
         const svgs = {
           doenjang: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="220" fill="#D4B48C"/>
@@ -1145,7 +1202,7 @@
       }
 
       /* Default Initial State */
-      function buildDefaultState() {
+      function buildSampleState() {
         return {
           userName: '세준',
           goals: {
@@ -1232,6 +1289,35 @@
             }
           ]
         };
+      }
+
+      /* New users see example records until they save their own */
+      function buildDefaultState() {
+        return buildSampleState();
+      }
+
+      /* Example records shown before the first own record */
+      const SAMPLE_MEAL_IDS = ['m-1', 'm-2', 'm-3', 'm-4', 'm-5', 'm-6'];
+      const SAMPLE_VITAL_KEYS = buildSampleState().vitalsHistory.map(v => `${v.sys}/${v.dia}/${v.weight}`);
+      function isSampleVital(v) {
+        return SAMPLE_VITAL_KEYS.includes(`${v.sys}/${v.dia}/${v.weight}`);
+      }
+      function hasSampleData() {
+        return state.meals.some(m => SAMPLE_MEAL_IDS.includes(m.id)) || state.vitalsHistory.some(isSampleVital);
+      }
+      function isSampleMeal(m) {
+        return SAMPLE_MEAL_IDS.includes(m.id);
+      }
+      function sampleTag(m) {
+        return isSampleMeal(m) ? '<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold align-middle">예시</span>' : '';
+      }
+      function clearSampleData() {
+        state.meals = state.meals.filter(m => !SAMPLE_MEAL_IDS.includes(m.id));
+        state.vitalsHistory = state.vitalsHistory.filter(v => !isSampleVital(v));
+        const last = state.vitalsHistory[state.vitalsHistory.length - 1];
+        state.latestBp = last ? { sys: last.sys, dia: last.dia } : null;
+        state.latestWeight = last ? last.weight : null;
+        saveState();
       }
 
       function loadState() {
@@ -1350,8 +1436,13 @@
 
       /* ==================== RENDER HOME ==================== */
       function renderHome() {
-        const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
-        document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
+        if (state.latestBp) {
+          const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
+          document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
+        } else {
+          document.getElementById('homeBpBadge').textContent = '혈압 기록하기';
+        }
+        document.getElementById('sampleNotice').classList.toggle('hidden', !hasSampleData());
 
         const todayMeals = state.meals.filter(m => m.date === TODAY_ISO);
         const totals = todayMeals.reduce((acc, m) => {
@@ -1396,7 +1487,7 @@
             <button type="button" data-open-meal="${esc(m.id)}" class="w-full soft-card p-3 flex items-center gap-3 text-left hover:border-emerald-300 transition active:scale-[0.99]">
               <div class="meal-thumb">${renderThumb(m)}</div>
               <div class="flex-1 min-w-0">
-                <div class="text-[13.5px] font-bold text-gray-900 truncate">${esc(m.title)}</div>
+                <div class="text-[13.5px] font-bold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
                 <div class="text-[11px] text-gray-500 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · ${t.calories.toLocaleString()}kcal · 나트륨 ${t.sodium.toLocaleString()}mg</div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
@@ -1425,10 +1516,337 @@
           presetKey: preset.key,
           photoDataUrl: photoDataUrl,
           sourceLabel: sourceLabel,
-          bpReading: `${state.latestBp.sys}/${state.latestBp.dia}`,
+          bpReading: state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '',
           items: JSON.parse(JSON.stringify(preset.items))
         };
         switchScreen('result');
+      }
+
+      function defaultMealType() {
+        const h = new Date().getHours();
+        if (h < 10) return '아침';
+        if (h < 15) return '점심';
+        if (h < 21) return '저녁';
+        return '간식';
+      }
+
+      function startBlankMeal(photoDataUrl = null, sourceLabel = '직접 기록') {
+        viewingSavedId = null;
+        draftMeal = {
+          id: 'draft-' + Date.now(),
+          date: TODAY_ISO,
+          time: getCurrentHHMM(),
+          mealType: defaultMealType(),
+          title: '',
+          presetKey: 'plain',
+          photoDataUrl: photoDataUrl,
+          sourceLabel: sourceLabel,
+          bpReading: state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '',
+          items: []
+        };
+        switchScreen('result');
+        openAddItemModal();
+      }
+
+      function autoTitle(items) {
+        if (!items.length) return '';
+        const first = items[0].name.replace(/\s*\([^)]*\)$/, '');
+        return items.length === 1 ? first : `${first} 외 ${items.length - 1}가지`;
+      }
+
+      /* ===== Food search (FOOD_DB from foods.js) ===== */
+      const SERVING_OPTIONS = [0.5, 1, 1.5, 2];
+      /* Eating half the broth: most soup sodium is in the broth */
+      const BROTH_HALF_SODIUM = 0.6;
+      const BROTH_HALF_CALORIES = 0.9;
+      const DEFAULT_QUICK_FOODS = ['쌀밥', '잡곡밥', '배추김치', '김치찌개', '된장찌개', '라면', '김밥', '계란후라이'];
+      let addedInSheet = 0;
+
+      function servingLabel(x) {
+        return `${x}인분`;
+      }
+
+      function findFood(name) {
+        return (window.FOOD_DB || []).find(f => f.name === name) || null;
+      }
+
+      /* Build a meal item from a food at a serving size */
+      function makeItem(food, servings = 1, brothHalf = false) {
+        const half = food.soup && brothHalf;
+        const tags = [];
+        if (servings !== 1) tags.push(servingLabel(servings));
+        if (half) tags.push('국물 반');
+        return {
+          name: tags.length ? `${food.name} (${tags.join(' · ')})` : food.name,
+          note: half ? '국물 반만 먹어 나트륨 절약' : food.note,
+          food: food.name,
+          servings,
+          brothHalf: half,
+          sodium: Math.round(food.sodium * servings * (half ? BROTH_HALF_SODIUM : 1)),
+          calories: Math.round(food.calories * servings * (half ? BROTH_HALF_CALORIES : 1)),
+          potassium: Math.round(food.potassium * servings),
+          carb: Math.round(food.carb * servings),
+          pro: Math.round(food.pro * servings),
+          fat: Math.round(food.fat * servings)
+        };
+      }
+
+      function addFoodToDraft(food) {
+        if (!draftMeal) return;
+        const prevAuto = autoTitle(draftMeal.items);
+        draftMeal.items.push(makeItem(food));
+        if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
+        addedInSheet += 1;
+        renderResult();
+        showToast(`${food.name} 담았어요`, '➕');
+      }
+
+      /* Foods this user ate most, for one-tap adding */
+      function quickFoods() {
+        const counts = {};
+        state.meals.filter(m => !isSampleMeal(m)).forEach(m => m.items.forEach(it => {
+          const name = it.food || it.name.replace(/\s*\([^)]*\)$/, '');
+          if (findFood(name)) counts[name] = (counts[name] || 0) + 1;
+        }));
+        const mine = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 8);
+        return { title: mine.length ? '자주 먹은 음식' : '많이 찾는 음식', names: mine.length ? mine : DEFAULT_QUICK_FOODS };
+      }
+
+      function foodRowHtml(f) {
+        const r = rateItem(f.sodium);
+        const idx = window.FOOD_DB.indexOf(f);
+        return `
+          <button type="button" data-food-idx="${idx}" class="w-full text-left px-3 py-2.5 mb-1.5 rounded-xl border border-gray-200 bg-white flex items-center justify-between gap-2 active:bg-emerald-50">
+            <span class="min-w-0">
+              <span class="block text-[13px] font-bold text-gray-900 truncate">${esc(f.name)}</span>
+              <span class="block text-[10.5px] text-gray-500 truncate">${esc(f.serving)} · ${f.calories}kcal · 나트륨 ${f.sodium.toLocaleString()}mg</span>
+            </span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${r.cls}">${r.label}</span>
+              <span class="w-7 h-7 rounded-full bg-emerald-500 text-white text-[16px] font-bold flex items-center justify-center">+</span>
+            </span>
+          </button>`;
+      }
+
+      function renderFoodResults() {
+        const db = window.FOOD_DB || [];
+        const q = document.getElementById('foodSearchInput').value.trim().replace(/\s+/g, '');
+        const wrap = document.getElementById('foodSearchResults');
+        if (!q) {
+          const quick = quickFoods();
+          wrap.innerHTML = `
+            <div class="text-[11px] font-bold text-gray-500 mb-1.5 px-0.5">${quick.title}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${quick.names.map(n => findFood(n)).filter(Boolean).map(f => `
+                <button type="button" data-food-idx="${db.indexOf(f)}" class="px-3 py-2 rounded-full border border-emerald-200 bg-white text-[12.5px] font-bold text-gray-800 active:bg-emerald-50">+ ${esc(f.name)}</button>
+              `).join('')}
+            </div>`;
+        } else {
+          let list = db.filter(f => (f.name + f.alias + f.cat).replace(/\s+/g, '').includes(q));
+          list.sort((a, b) => (b.name.startsWith(q) ? 1 : 0) - (a.name.startsWith(q) ? 1 : 0));
+          list = list.slice(0, 12);
+          wrap.innerHTML = list.length
+            ? list.map(foodRowHtml).join('')
+            : `<p class="text-[11.5px] text-gray-500 px-1">‘${esc(q)}’ 검색 결과가 없어요. 아래 ‘직접 입력’을 이용해 주세요.</p>`;
+        }
+        wrap.querySelectorAll('[data-food-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            addFoodToDraft(db[Number(btn.dataset.foodIdx)]);
+            const input = document.getElementById('foodSearchInput');
+            input.value = '';
+            renderFoodResults();
+            updateDoneButton();
+          });
+        });
+      }
+
+      function updateDoneButton() {
+        const n = draftMeal ? draftMeal.items.length : 0;
+        document.getElementById('btnAddFoodDone').textContent = n ? `완료 · ${n}가지 담음` : '완료';
+      }
+
+      function openAddItemModal() {
+        addedInSheet = 0;
+        document.getElementById('formAddItem').reset();
+        document.getElementById('foodSearchInput').value = '';
+        renderFoodResults();
+        updateDoneButton();
+        openModal('modalAddItem');
+        setTimeout(() => document.getElementById('foodSearchInput').focus(), 50);
+      }
+
+      /* Change servings / broth of an item that came from the food list */
+      function updateItemPortion(idx, servings, brothHalf) {
+        const it = draftMeal.items[idx];
+        const food = it && findFood(it.food);
+        if (!food) return;
+        const prevAuto = autoTitle(draftMeal.items);
+        draftMeal.items[idx] = makeItem(food, servings, brothHalf);
+        if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
+        renderResult();
+      }
+
+      /* ===== Printable report ===== */
+      let reportDays = 30;
+
+      function buildPrintReport() {
+        const days = reportDays;
+        const endIso = TODAY_ISO;
+        const startIso = isoOffset(-(days - 1));
+        const inRange = d => d >= startIso && d <= endIso;
+        const sGoal = state.goals.sodium;
+        const cGoal = state.goals.calories;
+
+        const vitals = state.vitalsHistory.filter(v => inRange(v.date)).sort((a, b) => a.date.localeCompare(b.date));
+        const bpRows = vitals.filter(v => v.sys && v.dia);
+        const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+        const avgSys = avg(bpRows.map(v => v.sys));
+        const avgDia = avg(bpRows.map(v => v.dia));
+        const wRows = vitals.filter(v => v.weight != null);
+
+        const meals = state.meals.filter(m => inRange(m.date));
+        const byDay = {};
+        meals.forEach(m => {
+          const t = calcMealTotals(m.items);
+          const d = byDay[m.date] || (byDay[m.date] = { meals: 0, sodium: 0, calories: 0 });
+          d.meals += 1;
+          d.sodium += t.sodium;
+          d.calories += t.calories;
+        });
+        const dayKeys = Object.keys(byDay).sort();
+        const avgSodium = avg(dayKeys.map(d => byDay[d].sodium));
+        const avgCal = avg(dayKeys.map(d => byDay[d].calories));
+        const overDays = dayKeys.filter(d => byDay[d].sodium > sGoal).length;
+
+        const foodAgg = {};
+        meals.forEach(m => m.items.forEach(it => {
+          const key = it.name.replace(/\s*\([^)]*\)$/, '');
+          const f = foodAgg[key] || (foodAgg[key] = { name: key, times: 0, sodium: 0 });
+          f.times += 1;
+          f.sodium += Number(it.sodium) || 0;
+        }));
+        const topFoods = Object.values(foodAgg).sort((a, b) => b.sodium - a.sodium).slice(0, 5);
+
+        const fmtD = iso => { const p = iso.split('-'); return `${Number(p[1])}월 ${Number(p[2])}일`; };
+        const n = v => v == null ? '-' : Number(v).toLocaleString();
+        const bpClass = (sys, dia) => { const r = rateBpReading(sys, dia); return r.text === '높음' ? 'rp-over' : r.text === '주의' ? 'rp-warn' : 'rp-ok'; };
+        const sodiumClass = v => v > sGoal ? 'rp-over' : v > sGoal * 0.75 ? 'rp-warn' : 'rp-ok';
+        const sampleNote = hasSampleData() ? '<p class="text-[11px] text-amber-700 mt-1">※ 예시 기록이 포함되어 있습니다.</p>' : '';
+
+        const summaryRows = [
+          ['기록 기간', `${fmtD(startIso)} ~ ${fmtD(endIso)} (${days}일)`],
+          ['평균 혈압', avgSys ? `<span class="${bpClass(avgSys, avgDia)}">${avgSys}/${avgDia} mmHg</span> (측정 ${bpRows.length}회)` : '기록 없음'],
+          ['혈압 범위', bpRows.length ? `수축기 ${Math.min(...bpRows.map(v => v.sys))}~${Math.max(...bpRows.map(v => v.sys))} · 이완기 ${Math.min(...bpRows.map(v => v.dia))}~${Math.max(...bpRows.map(v => v.dia))}` : '-'],
+          ['체중 변화', wRows.length ? `${wRows[0].weight}kg → ${wRows[wRows.length - 1].weight}kg (${(wRows[wRows.length - 1].weight - wRows[0].weight >= 0 ? '+' : '')}${(wRows[wRows.length - 1].weight - wRows[0].weight).toFixed(1)}kg)` : '기록 없음'],
+          ['하루 평균 나트륨', avgSodium != null ? `<span class="${sodiumClass(avgSodium)}">${n(avgSodium)}mg</span> (목표 ${n(sGoal)}mg)` : '기록 없음'],
+          ['나트륨 목표 초과', dayKeys.length ? `식사 기록한 ${dayKeys.length}일 중 ${overDays}일` : '-'],
+          ['하루 평균 칼로리', avgCal != null ? `${n(avgCal)}kcal (목표 ${n(cGoal)}kcal)` : '기록 없음']
+        ];
+
+        document.getElementById('printReportBody').innerHTML = `
+          <header class="mb-5 pb-3 border-b-2 border-emerald-500">
+            <div class="text-[12px] font-bold text-emerald-600">식단 신호등</div>
+            <h1 class="text-[22px] font-extrabold">식단·혈압 관리 보고서</h1>
+            <p class="text-[12px] text-gray-600 mt-1">${esc(state.userName || '')} · 작성일 ${fmtD(TODAY_ISO)} · 최근 ${days}일</p>
+            ${sampleNote}
+          </header>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">1. 요약</h2>
+            <table class="rp-table"><tbody>
+              ${summaryRows.map(r => `<tr><th style="width:32%">${r[0]}</th><td class="left">${r[1]}</td></tr>`).join('')}
+            </tbody></table>
+          </section>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">2. 혈압 · 체중 기록</h2>
+            ${vitals.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>수축기</th><th>이완기</th><th>상태</th><th>체중(kg)</th></tr></thead><tbody>
+              ${vitals.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.sys ?? '-'}</td><td>${v.dia ?? '-'}</td><td class="${v.sys && v.dia ? bpClass(v.sys, v.dia) : ''}">${v.sys && v.dia ? rateBpReading(v.sys, v.dia).text : '-'}</td><td>${v.weight ?? '-'}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 혈압·체중 기록이 없습니다.</p>'}
+          </section>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">3. 일별 나트륨 · 칼로리</h2>
+            ${dayKeys.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>식사 수</th><th>나트륨(mg)</th><th>목표 대비</th><th>칼로리(kcal)</th></tr></thead><tbody>
+              ${dayKeys.map(d => `<tr><td>${fmtD(d)}</td><td>${byDay[d].meals}</td><td class="${sodiumClass(byDay[d].sodium)}">${n(byDay[d].sodium)}</td><td>${Math.round(byDay[d].sodium / sGoal * 100)}%</td><td>${n(byDay[d].calories)}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 식사 기록이 없습니다.</p>'}
+          </section>
+          <section class="mb-5">
+            <h2 class="text-[15px] font-extrabold mb-2">4. 나트륨을 많이 먹은 음식</h2>
+            ${topFoods.length ? `<table class="rp-table"><thead><tr><th>순위</th><th>음식</th><th>먹은 횟수</th><th>나트륨 합계(mg)</th></tr></thead><tbody>
+              ${topFoods.map((f, i) => `<tr><td>${i + 1}</td><td class="left">${esc(f.name)}</td><td>${f.times}</td><td>${n(f.sodium)}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">기록이 없습니다.</p>'}
+          </section>
+          <p class="text-[10.5px] text-gray-500 leading-relaxed border-t border-gray-200 pt-3">
+            이 보고서는 앱에 직접 입력한 기록을 정리한 참고 자료이며 진단 목적이 아닙니다.
+            음식 영양값은 1인분 기준 근사치로, 실제 섭취량과 다를 수 있습니다.
+          </p>`;
+
+        document.getElementById('reportRangeBtns').innerHTML = [7, 30, 90].map(d => `
+          <button type="button" data-report-days="${d}" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${d === days ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200'}">${d}일</button>
+        `).join('');
+        document.querySelectorAll('[data-report-days]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            reportDays = Number(btn.dataset.reportDays);
+            buildPrintReport();
+          });
+        });
+      }
+
+      function openPrintReport() {
+        buildPrintReport();
+        document.getElementById('printReport').classList.add('open');
+      }
+
+      /* ===== Backup ===== */
+      function exportData() {
+        const payload = { app: 'meal-signal', version: 1, exportedAt: new Date().toISOString(), state };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `meal-signal-backup-${TODAY_ISO}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('기록을 파일로 내보냈어요', '💾');
+      }
+
+      function importData(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const next = parsed && parsed.app === 'meal-signal' ? parsed.state : null;
+            if (!next || !Array.isArray(next.meals) || !next.goals || !Array.isArray(next.vitalsHistory)) {
+              throw new Error('bad file');
+            }
+            state = next;
+            saveState();
+            closeModal('modalGoals');
+            switchScreen('home');
+            showToast(`백업을 불러왔어요 · 식단 ${state.meals.length}건`, '📂');
+          } catch (err) {
+            showToast('식단 신호등 백업 파일이 아니에요', '⚠️');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* Shrink photos so they fit in localStorage */
+      function shrinkPhoto(dataUrl, maxSide = 640) {
+        return new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = () => resolve(null);
+          img.src = dataUrl;
+        });
       }
 
       function openSavedMeal(mealId) {
@@ -1466,7 +1884,7 @@
           : `<div class="w-full h-full">${getMealSvg(draftMeal.presetKey || 'doenjang').replace('viewBox="0 0 320 220"', 'viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"')}</div>`;
 
         document.getElementById('resultSourceTag').textContent = `${draftMeal.sourceLabel || '방금 촬영'} · ${draftMeal.mealType}`;
-        document.getElementById('resultRecognizedBadge').textContent = `${draftMeal.items.length}가지 메뉴 인식`;
+        document.getElementById('resultRecognizedBadge').textContent = `${draftMeal.items.length}가지 메뉴`;
         document.getElementById('resultMealTypeSelect').value = draftMeal.mealType;
         document.getElementById('resultMealTitleInput').value = draftMeal.title;
         document.getElementById('resultItemCount').textContent = `${draftMeal.items.length}가지 메뉴`;
@@ -1474,7 +1892,7 @@
         // Preset chips
         const presetWrap = document.getElementById('presetChips');
         presetWrap.innerHTML = PRESETS.map(p => {
-          const active = draftMeal.presetKey === p.key && !draftMeal.photoDataUrl;
+          const active = draftMeal.presetKey === p.key && !draftMeal.photoDataUrl && draftMeal.title === p.title;
           return `<button type="button" data-preset="${p.key}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300'}">${esc(p.title)}</button>`;
         }).join('');
         presetWrap.querySelectorAll('[data-preset]').forEach(btn => {
@@ -1502,17 +1920,42 @@
                 <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${r.cls}">${r.label}</span>
               </div>
               <div class="text-[10.5px] text-gray-600 truncate">${esc(it.note || '일반 반찬')}</div>
+              ${it.food && findFood(it.food) ? `
+              <div class="flex items-center gap-1 mt-1.5">
+                <select data-portion-idx="${idx}" aria-label="먹은 양" class="px-1.5 py-0.5 rounded-lg bg-white/80 border border-gray-200 text-[10.5px] font-bold text-gray-700">
+                  ${SERVING_OPTIONS.map(x => `<option value="${x}" ${x === (it.servings || 1) ? 'selected' : ''}>${servingLabel(x)}</option>`).join('')}
+                </select>
+                ${findFood(it.food).soup ? `<button type="button" data-broth-idx="${idx}" class="px-1.5 py-0.5 rounded-lg border text-[10.5px] font-bold ${it.brothHalf ? 'bg-sky-500 text-white border-sky-500' : 'bg-white/80 text-sky-700 border-sky-200'}">국물 반</button>` : ''}
+              </div>` : ''}
               <div class="flex items-center justify-between mt-1.5 text-[10px] text-gray-500 font-semibold">
                 <span>${Number(it.sodium).toLocaleString()}mg · ${Number(it.calories)}kcal</span>
-                ${draftMeal.items.length > 1 ? `<button type="button" data-remove-item="${idx}" class="text-gray-400 hover:text-rose-500 font-bold px-1" title="메뉴 제외">×</button>` : ''}
+                ${draftMeal.items.length >= 1 ? `<button type="button" data-remove-item="${idx}" class="text-gray-400 hover:text-rose-500 font-bold px-1" title="메뉴 제외">×</button>` : ''}
               </div>
             </div>
           `;
         }).join('');
+        if (!draftMeal.items.length) {
+          grid.innerHTML = `<button type="button" id="btnEmptyAddFood" class="col-span-2 rounded-2xl p-4 border-2 border-dashed border-emerald-300 bg-emerald-50/50 text-[13px] font-bold text-emerald-700">+ 먹은 음식을 추가해 주세요</button>`;
+          document.getElementById('btnEmptyAddFood').addEventListener('click', openAddItemModal);
+        }
+        grid.querySelectorAll('[data-portion-idx]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const i = Number(sel.dataset.portionIdx);
+            updateItemPortion(i, Number(sel.value), !!draftMeal.items[i].brothHalf);
+          });
+        });
+        grid.querySelectorAll('[data-broth-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.brothIdx);
+            updateItemPortion(i, draftMeal.items[i].servings || 1, !draftMeal.items[i].brothHalf);
+          });
+        });
         grid.querySelectorAll('[data-remove-item]').forEach(btn => {
           btn.addEventListener('click', () => {
             const i = Number(btn.dataset.removeItem);
+            const prevAuto = autoTitle(draftMeal.items);
             draftMeal.items.splice(i, 1);
+            if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
             renderResult();
           });
         });
@@ -1651,7 +2094,7 @@
         const avgCal = dayKeys.length ? Math.round(dayKeys.reduce((a, d) => a + dayTotals[d], 0) / dayKeys.length) : 0;
         const goalDays = dayKeys.filter(d => dayTotals[d] <= cGoal).length;
         const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
-        const wDiff = (state.latestWeight - wStart).toFixed(1);
+        const wDiff = state.latestWeight == null ? '0.0' : (state.latestWeight - wStart).toFixed(1);
 
         document.getElementById('histCountGood').textContent = good;
         document.getElementById('histCountCaution').textContent = caution;
@@ -1721,7 +2164,7 @@
                   <div class="meal-thumb">${renderThumb(m)}</div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-start justify-between gap-2">
-                      <div class="text-[13.5px] font-bold text-gray-900 truncate">${esc(m.title)}</div>
+                      <div class="text-[13.5px] font-bold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
                       <span class="text-[12px] font-extrabold text-rose-500 shrink-0">${t.calories.toLocaleString()}kcal</span>
                     </div>
                     <div class="text-[10.5px] text-gray-500 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · 나트륨 ${t.sodium.toLocaleString()}mg · 혈압 ${esc(m.bpReading || '128/82')}</div>
@@ -1781,21 +2224,21 @@
 
         const activeSodiumDays = sodiumData.filter(v => v > 0);
         const avgSodium = activeSodiumDays.length ? Math.round(activeSodiumDays.reduce((a, b) => a + b, 0) / activeSodiumDays.length) : 0;
-        const bpSt = rateBpReading(state.latestBp.sys, state.latestBp.dia);
+        const bpSt = state.latestBp ? rateBpReading(state.latestBp.sys, state.latestBp.dia) : { text: '기록 없음', color: 'text-gray-400' };
         const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
-        const wDiff = (state.latestWeight - wStart).toFixed(1);
+        const wDiff = state.latestWeight == null ? '0.0' : (state.latestWeight - wStart).toFixed(1);
 
         document.getElementById('repAvgSodium').textContent = `${avgSodium.toLocaleString()}mg`;
         const sStatus = document.getElementById('repSodiumStatus');
         sStatus.textContent = avgSodium > sGoal ? '초과' : avgSodium > sGoal * 0.75 ? '주의' : '양호';
         sStatus.className = `text-[10px] font-bold mt-0.5 ${avgSodium > sGoal ? 'text-rose-600' : avgSodium > sGoal * 0.75 ? 'text-amber-600' : 'text-emerald-600'}`;
 
-        document.getElementById('repLatestBp').textContent = `${state.latestBp.sys}/${state.latestBp.dia}`;
+        document.getElementById('repLatestBp').textContent = state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '-';
         const repBpSt = document.getElementById('repBpStatus');
         repBpSt.textContent = bpSt.text;
         repBpSt.className = `text-[10px] font-bold mt-0.5 ${bpSt.color}`;
 
-        document.getElementById('repLatestWeight').textContent = `${Number(state.latestWeight).toFixed(1)}kg`;
+        document.getElementById('repLatestWeight').textContent = state.latestWeight == null ? '-' : `${Number(state.latestWeight).toFixed(1)}kg`;
         document.getElementById('repWeightDiff').textContent = `${Number(wDiff) > 0 ? '+' : ''}${wDiff}kg`;
 
         document.getElementById('repSodiumTargetSub').textContent = `일일 권장 목표 ${sGoal.toLocaleString()}mg 기준`;
@@ -1951,9 +2394,9 @@
       function openGoalsModal() {
         document.getElementById('inputGoalSodium').value = state.goals.sodium;
         document.getElementById('inputGoalCalorie').value = state.goals.calories;
-        document.getElementById('inputBpSys').value = state.latestBp.sys;
-        document.getElementById('inputBpDia').value = state.latestBp.dia;
-        document.getElementById('inputWeight').value = state.latestWeight;
+        document.getElementById('inputBpSys').value = state.latestBp ? state.latestBp.sys : '';
+        document.getElementById('inputBpDia').value = state.latestBp ? state.latestBp.dia : '';
+        document.getElementById('inputWeight').value = state.latestWeight ?? '';
         openModal('modalGoals');
       }
 
@@ -1979,11 +2422,10 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function (ev) {
-          const dataUrl = ev.target.result;
-          // Pick a realistic preset randomly for simulation demo
-          const pick = PRESETS[Math.floor(Math.random() * 4)];
-          startNewAnalysis(pick.key, dataUrl, sourceLabel);
-          showToast('사진을 불러와 시뮬레이션 분석을 완료했어요', '📸');
+          shrinkPhoto(ev.target.result).then(small => {
+            startBlankMeal(small, sourceLabel);
+            showToast('사진을 저장했어요. 먹은 음식을 골라 주세요', '📸');
+          });
         };
         reader.readAsDataURL(file);
       }
@@ -2009,9 +2451,9 @@
           switchScreen('history');
         });
 
-        document.getElementById('btnTakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
+        document.getElementById('btnTakePhoto').addEventListener('click', () => document.getElementById('cameraInput').click());
         document.getElementById('btnPickGallery').addEventListener('click', () => document.getElementById('galleryInput').click());
-        document.getElementById('btnQuickSample').addEventListener('click', () => startNewAnalysis('doenjang', null, '샘플 체험'));
+        document.getElementById('btnQuickSample').addEventListener('click', () => startBlankMeal(null, '직접 기록'));
 
         document.getElementById('sheetCameraBtn').addEventListener('click', () => {
           closeModal('modalPhotoSheet');
@@ -2033,8 +2475,30 @@
 
         // Result screen controls
         document.getElementById('btnResultBack').addEventListener('click', () => switchScreen(viewingSavedId ? 'history' : 'home'));
-        document.getElementById('btnResultMenu').addEventListener('click', () => openModal('modalAddItem'));
-        document.getElementById('btnAddItemOpen').addEventListener('click', () => openModal('modalAddItem'));
+        document.getElementById('btnResultMenu').addEventListener('click', openAddItemModal);
+        document.getElementById('btnAddItemOpen').addEventListener('click', openAddItemModal);
+        document.getElementById('foodSearchInput').addEventListener('input', renderFoodResults);
+        document.getElementById('btnAddFoodDone').addEventListener('click', () => closeModal('modalAddItem'));
+        document.getElementById('btnExportData').addEventListener('click', exportData);
+        document.getElementById('btnOpenPrintReport').addEventListener('click', openPrintReport);
+        document.getElementById('btnClosePrintReport').addEventListener('click', () => document.getElementById('printReport').classList.remove('open'));
+        document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+        document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+          importData(e.target.files[0]);
+          e.target.value = '';
+        });
+        document.getElementById('foodSearchInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const first = document.querySelector('#foodSearchResults [data-food-idx]');
+            if (first && document.getElementById('foodSearchInput').value.trim()) first.click();
+          }
+        });
+        document.getElementById('btnSheetManual').addEventListener('click', () => {
+          closeModal('modalPhotoSheet');
+          startBlankMeal(null, '직접 기록');
+        });
         document.getElementById('btnRetakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
 
         document.getElementById('resultMealTypeSelect').addEventListener('change', (e) => {
@@ -2048,18 +2512,24 @@
 
         document.getElementById('btnSaveMeal').addEventListener('click', () => {
           if (!draftMeal) return;
-          draftMeal.title = (draftMeal.title || '').trim() || '오늘의 식단';
+          if (!draftMeal.items.length) {
+            showToast('먹은 음식을 1개 이상 추가해 주세요', '🍽️');
+            openAddItemModal();
+            return;
+          }
+          draftMeal.title = (draftMeal.title || '').trim() || autoTitle(draftMeal.items) || '오늘의 식단';
           if (viewingSavedId) {
             const idx = state.meals.findIndex(m => m.id === viewingSavedId);
             if (idx >= 0) state.meals[idx] = JSON.parse(JSON.stringify(draftMeal));
             saveState();
             showToast('식단 기록을 수정했어요');
           } else {
+            if (hasSampleData()) clearSampleData();
             const newMeal = JSON.parse(JSON.stringify(draftMeal));
             newMeal.id = 'm-' + Date.now();
             newMeal.date = TODAY_ISO;
             newMeal.time = getCurrentHHMM();
-            newMeal.bpReading = `${state.latestBp.sys}/${state.latestBp.dia}`;
+            newMeal.bpReading = state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '';
             state.meals.unshift(newMeal);
             saveState();
             showToast('오늘의 식단에 저장되었어요!');
@@ -2076,6 +2546,7 @@
         document.getElementById('formAddItem').addEventListener('submit', (e) => {
           e.preventDefault();
           if (!draftMeal) return;
+          const prevAuto = autoTitle(draftMeal.items);
           draftMeal.items.push({
             name: document.getElementById('itemNameInput').value.trim(),
             note: document.getElementById('itemNoteInput').value.trim() || '직접 추가한 메뉴',
@@ -2086,6 +2557,7 @@
             pro: Number(document.getElementById('itemProInput').value) || 0,
             fat: Number(document.getElementById('itemFatInput').value) || 0
           });
+          if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
           e.target.reset();
           document.getElementById('itemSodiumInput').value = 250;
           document.getElementById('itemCalorieInput').value = 120;
@@ -2121,22 +2593,28 @@
           e.preventDefault();
           const sGoal = Number(document.getElementById('inputGoalSodium').value) || 2000;
           const cGoal = Number(document.getElementById('inputGoalCalorie').value) || 1600;
-          const sys = Number(document.getElementById('inputBpSys').value) || 128;
-          const dia = Number(document.getElementById('inputBpDia').value) || 82;
-          const weight = Number(document.getElementById('inputWeight').value) || 71.4;
+          const sys = Number(document.getElementById('inputBpSys').value) || null;
+          const dia = Number(document.getElementById('inputBpDia').value) || null;
+          const weightIn = Number(document.getElementById('inputWeight').value) || null;
 
           state.goals.sodium = sGoal;
           state.goals.calories = cGoal;
-          state.latestBp = { sys, dia };
-          state.latestWeight = weight;
+          const hasBp = sys && dia;
+          if ((hasBp || weightIn) && hasSampleData()) clearSampleData();
+          if (hasBp) state.latestBp = { sys, dia };
+          if (weightIn) state.latestWeight = weightIn;
 
-          const todayVital = state.vitalsHistory.find(v => v.date === TODAY_ISO);
-          if (todayVital) {
-            todayVital.sys = sys;
-            todayVital.dia = dia;
-            todayVital.weight = weight;
-          } else {
-            state.vitalsHistory.push({ date: TODAY_ISO, label: shortLabel(TODAY_ISO), sys, dia, weight });
+          if (hasBp || weightIn) {
+            const bp = state.latestBp || { sys: null, dia: null };
+            const weight = state.latestWeight;
+            const todayVital = state.vitalsHistory.find(v => v.date === TODAY_ISO);
+            if (todayVital) {
+              todayVital.sys = bp.sys;
+              todayVital.dia = bp.dia;
+              todayVital.weight = weight;
+            } else {
+              state.vitalsHistory.push({ date: TODAY_ISO, label: shortLabel(TODAY_ISO), sys: bp.sys, dia: bp.dia, weight });
+            }
           }
 
           saveState();
