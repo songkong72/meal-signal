@@ -320,7 +320,8 @@
     .hist-record-bar { margin-top: auto !important; position: sticky; bottom: -1px; margin-left: -20px; margin-right: -20px; padding: 10px 20px 12px; background: linear-gradient(to bottom, rgba(247,250,249,0), #F7FAF9 14px); box-shadow: 0 60px 0 0 #F7FAF9; z-index: 5; }
     #histWeekStrip::-webkit-scrollbar { display: none; }
     .hist-thumb { width: clamp(80px, 24vw, 130px) !important; height: clamp(72px, 21vw, 104px) !important; border-radius: 14px !important; }
-    .hist-day-num { font-size: clamp(22px, 6.6vw, 30px); }
+    .hist-day-num { font-size: clamp(19px, 5.6vw, 28px); }
+    .hist-day-dow { font-size: clamp(15px, 4.4vw, 17px); }
     .meal-thumb {
       width: 52px;
       height: 52px;
@@ -2651,7 +2652,7 @@
           return `
             <div class="flex flex-col items-center gap-1.5">
               <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full flex flex-col items-center gap-0.5 py-2.5 rounded-[16px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
-                <span class="text-[17px] font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.day}</span>
+                <span class="hist-day-dow font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.day}</span>
                 <span class="hist-day-num font-extrabold leading-none">${w.num}</span>
               </button>
               <span class="w-2.5 h-2.5 rounded-full ${worstDot(w.date)}"></span>
