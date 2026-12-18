@@ -100,6 +100,7 @@
       .home-bp-btn { padding-left: 14px; padding-right: 14px; }
       .home-bp-btn svg { display: none; }
       .bp-shoot-btn > svg { display: none; }
+      .home-greet-hi { display: block; font-size: 18px; font-weight: 700; color: #4B5563; }
     }
     .screen-scroll {
       flex: 1;
@@ -379,12 +380,12 @@
       <main id="screen-home" class="screen-scroll px-5 pt-2">
         <!-- Header -->
         <div class="screen-header flex items-start justify-between mb-4">
-          <div>
-            <h1 id="homeGreeting" class="text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
+          <div class="min-w-0">
+            <h1 id="homeGreeting" class="break-keep text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
           </div>
-          <div class="flex items-center">
-          <button type="button" id="btnInstallApp" class="hidden mr-2 px-3 py-2 rounded-full bg-emerald-500 text-white text-[14px] font-bold shadow-sm">앱 설치</button>
-          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-4 rounded-full bg-white border border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
+          <div class="flex items-center shrink-0 gap-2 ml-2">
+          <button type="button" id="btnInstallApp" class="hidden min-h-[48px] px-3 whitespace-nowrap rounded-full bg-emerald-600 text-white text-[16px] font-bold">앱 설치</button>
+          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-3.5 whitespace-nowrap rounded-full bg-white border border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
             <span class="relative">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -1759,7 +1760,11 @@
       /* ==================== RENDER HOME ==================== */
       function renderHome() {
         const nm = (state.userName || '').trim();
-        document.getElementById('homeGreeting').textContent = nm ? `안녕하세요, ${nm}님` : '안녕하세요';
+        const gEl = document.getElementById('homeGreeting');
+        gEl.textContent = '';
+        const hi = document.createElement('span'); hi.className = 'home-greet-hi'; hi.textContent = nm ? '안녕하세요, ' : '안녕하세요';
+        gEl.appendChild(hi);
+        if (nm) { const nmEl = document.createElement('span'); nmEl.textContent = `${nm}님`; gEl.appendChild(nmEl); }
         const adv = document.getElementById('resAdviceTitle');
         if (adv) adv.textContent = nm ? `${nm}님을 위한 한 끼 조언` : '나를 위한 한 끼 조언';
         const bpVal = document.getElementById('homeBpValue');
