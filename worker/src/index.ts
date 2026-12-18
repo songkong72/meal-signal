@@ -22,9 +22,10 @@ export interface Env {
   GEMINI_BASE_URL?: string;
 }
 
-/** Tried in order; the next one is used when a model is busy (503/429) or unavailable (404). */
+/** Tried in order; the next one is used when a model is busy, slow or unavailable. */
 const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
-const RETRY_STATUSES = new Set([404, 429, 500, 503]);
+/** Errors that the next model can't fix either (bad request or bad key). */
+const FINAL_STATUSES = new Set([400, 401, 403]);
 const MAX_IMAGE_BYTES = 4_000_000; // base64 length; the app sends ~640px JPEGs
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type MediaType = (typeof MEDIA_TYPES)[number];
@@ -94,7 +95,7 @@ async function askGemini(
 ): Promise<unknown> {
   const ai = new GoogleGenAI({
     apiKey: env.GEMINI_API_KEY,
-    httpOptions: { timeout: 20_000, ...(env.GEMINI_BASE_URL ? { baseUrl: env.GEMINI_BASE_URL } : {}) },
+    httpOptions: { timeout: 15_000, ...(env.GEMINI_BASE_URL ? { baseUrl: env.GEMINI_BASE_URL } : {}) },
   });
   const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL, ...DEFAULT_MODELS] : DEFAULT_MODELS;
   let lastError: unknown;
@@ -103,8 +104,8 @@ async function askGemini(
       return await generateOnce(ai, model, image, mediaType, instruction, schema);
     } catch (err) {
       lastError = err;
-      if (!(err instanceof ApiError && RETRY_STATUSES.has(err.status))) throw err;
-      console.warn("model busy, trying next", model, err.status);
+      if (err instanceof ApiError && FINAL_STATUSES.has(err.status)) throw err;
+      console.warn("model failed, trying next", model, err instanceof ApiError ? err.status : String(err).slice(0, 80));
     }
   }
   throw lastError;
