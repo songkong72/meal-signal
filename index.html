@@ -355,7 +355,7 @@
                 </svg>
               </div>
               <span class="text-[19px] font-extrabold tracking-tight leading-snug">식단 사진 찍기</span>
-              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">찍으면 바로 혈압·칼로리 판정</span>
+              <span class="text-[11px] font-medium text-emerald-50/95 mt-1">찍고 먹은 음식 고르면 판정</span>
             </button>
           </div>
 
@@ -365,8 +365,8 @@
               <span>앨범에서 불러오기</span>
             </button>
             <button type="button" id="btnQuickSample" class="flex items-center gap-1 px-3.5 py-2 rounded-full bg-mint-50 border border-emerald-200 text-[12px] font-semibold text-emerald-700 hover:bg-mint-100 transition">
-              <span>🍱</span>
-              <span>샘플 식단 체험</span>
+              <span>🔍</span>
+              <span>음식 검색으로 기록</span>
             </button>
           </div>
         </section>
@@ -407,7 +407,7 @@
           </div>
           <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-emerald-600/95 text-white text-[10.5px] font-bold flex items-center gap-1 shadow">
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-            분석 완료 (시뮬레이션 데모)
+            1인분 근사치로 판정
           </div>
           <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
             <span id="resultRecognizedBadge" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-semibold">
@@ -426,15 +426,15 @@
         <div class="bg-mint-50 border border-emerald-200/70 rounded-xl px-3 py-2 mb-3 flex items-start gap-2">
           <span class="text-emerald-600 text-sm leading-none mt-0.5">ℹ️</span>
           <p class="text-[11px] text-emerald-900 leading-relaxed">
-            <strong>로컬 시뮬레이션 데모:</strong> 외부 AI 서버 없이 브라우저에서 샘플 데이터와 입력값으로 판정을 계산합니다. 아래 프리셋을 고르거나 메뉴를 직접 수정해 보세요.
+            <strong>음식을 골라 기록하세요:</strong> 사진 자동 인식은 아직 준비 중이에요. ‘+ 음식 추가’에서 먹은 음식을 검색하면 1인분 기준 나트륨·칼로리(근사치)로 판정합니다.
           </p>
         </div>
 
         <!-- Preset Chips -->
         <div class="mb-3.5">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold text-gray-500">한국인 식단 프리셋 선택</span>
-            <button type="button" id="btnAddItemOpen" class="text-[11px] font-bold text-emerald-600 hover:underline">+ 메뉴 직접 추가</button>
+            <span class="text-[11px] font-bold text-gray-500">샘플 식단으로 채우기</span>
+            <button type="button" id="btnAddItemOpen" class="text-[11px] font-bold text-emerald-600 hover:underline">+ 음식 추가</button>
           </div>
           <div id="presetChips" class="flex gap-1.5 overflow-x-auto pb-1"></div>
         </div>
@@ -767,10 +767,21 @@
   <div id="modalAddItem" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddItemTitle">
     <div class="modal-sheet">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modalAddItemTitle" class="text-[17px] font-extrabold text-gray-900">메뉴 추가</h3>
+        <h3 id="modalAddItemTitle" class="text-[17px] font-extrabold text-gray-900">음식 추가</h3>
         <button type="button" data-close="modalAddItem" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <form id="formAddItem" class="space-y-3">
+        <div>
+          <label for="foodSearchInput" class="block text-[11.5px] font-bold text-gray-600 mb-1">음식 검색</label>
+          <input id="foodSearchInput" type="search" autocomplete="off" placeholder="예: 김치찌개, 라면, 바나나" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-[13.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <div id="foodSearchResults" class="mt-2 max-h-48 overflow-y-auto space-y-1.5"></div>
+          <div class="mt-2 flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-gray-500 mr-1">먹은 양</span>
+            <div id="servingBtns" class="flex gap-1.5"></div>
+          </div>
+          <p class="text-[10.5px] text-gray-400 mt-1.5 leading-relaxed">1인분 기준 근사치예요. 식당·조리법에 따라 다를 수 있으니, 포장 식품은 영양성분표 값을 아래에 직접 입력하는 게 정확해요.</p>
+        </div>
+        <div class="border-t border-gray-100 pt-3 text-[11px] font-bold text-gray-400">선택한 음식 · 직접 입력/수정</div>
         <div>
           <label class="block text-[11.5px] font-bold text-gray-600 mb-1">메뉴명</label>
           <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-[13.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
@@ -829,8 +840,11 @@
         <button type="button" id="sheetGalleryBtn" class="w-full p-3.5 rounded-2xl bg-white border border-gray-200 text-gray-800 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
           <span>🖼️</span> 앨범에서 사진 불러오기
         </button>
+        <button type="button" id="btnSheetManual" class="w-full p-3.5 rounded-2xl bg-white border border-emerald-300 text-emerald-700 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-mint-50 transition">
+          <span>🔍</span> 사진 없이 음식 검색으로 기록
+        </button>
         <div class="pt-2">
-          <p class="text-[11px] font-bold text-gray-400 mb-2">또는 샘플 식단으로 바로 시뮬레이션 체험</p>
+          <p class="text-[11px] font-bold text-gray-400 mb-2">또는 샘플 식단으로 둘러보기</p>
           <div id="sheetPresetList" class="grid grid-cols-2 gap-2"></div>
         </div>
       </div>
@@ -890,6 +904,7 @@
     </div>
   </div>
 
+  <script src="foods.js"></script>
   <script>
     (function () {
       'use strict';
@@ -922,6 +937,9 @@
 
       /* High-craft inline SVG meal visuals (fallback when user hasn't uploaded a real photo) */
       function getMealSvg(kind) {
+        if (kind === 'plain') {
+          return `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="220" fill="#D1FAE5"/><circle cx="160" cy="110" r="70" fill="#fff" stroke="#A7F3D0" stroke-width="6"/><circle cx="160" cy="110" r="46" fill="#ECFDF5"/><text x="160" y="126" font-size="44" text-anchor="middle">🍽️</text></svg>`;
+        }
         const svgs = {
           doenjang: `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="220" fill="#D4B48C"/>
@@ -1431,6 +1449,144 @@
         switchScreen('result');
       }
 
+      function defaultMealType() {
+        const h = new Date().getHours();
+        if (h < 10) return '아침';
+        if (h < 15) return '점심';
+        if (h < 21) return '저녁';
+        return '간식';
+      }
+
+      function startBlankMeal(photoDataUrl = null, sourceLabel = '직접 기록') {
+        viewingSavedId = null;
+        draftMeal = {
+          id: 'draft-' + Date.now(),
+          date: TODAY_ISO,
+          time: getCurrentHHMM(),
+          mealType: defaultMealType(),
+          title: '',
+          presetKey: 'plain',
+          photoDataUrl: photoDataUrl,
+          sourceLabel: sourceLabel,
+          bpReading: `${state.latestBp.sys}/${state.latestBp.dia}`,
+          items: []
+        };
+        switchScreen('result');
+        openAddItemModal();
+      }
+
+      function autoTitle(items) {
+        if (!items.length) return '';
+        const first = items[0].name.replace(/\s*\([^)]*\)$/, '');
+        return items.length === 1 ? first : `${first} 외 ${items.length - 1}가지`;
+      }
+
+      /* ===== Food search (FOOD_DB from foods.js) ===== */
+      const SERVING_OPTIONS = [0.5, 1, 1.5, 2];
+      let selectedFood = null;
+      let selectedServing = 1;
+
+      function servingLabel(x) {
+        return x === 1 ? '1인분' : `${x}인분`;
+      }
+
+      function fillItemFormFromFood() {
+        if (!selectedFood) return;
+        const f = selectedFood;
+        const k = selectedServing;
+        document.getElementById('itemNameInput').value = k === 1 ? f.name : `${f.name} (${servingLabel(k)})`;
+        document.getElementById('itemNoteInput').value = f.note;
+        document.getElementById('itemSodiumInput').value = Math.round(f.sodium * k);
+        document.getElementById('itemCalorieInput').value = Math.round(f.calories * k);
+        document.getElementById('itemPotassiumInput').value = Math.round(f.potassium * k);
+        document.getElementById('itemCarbInput').value = Math.round(f.carb * k);
+        document.getElementById('itemProInput').value = Math.round(f.pro * k);
+        document.getElementById('itemFatInput').value = Math.round(f.fat * k);
+      }
+
+      function renderServingBtns() {
+        const wrap = document.getElementById('servingBtns');
+        wrap.innerHTML = SERVING_OPTIONS.map(x => `
+          <button type="button" data-serving="${x}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${x === selectedServing ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200'}">${servingLabel(x)}</button>
+        `).join('');
+        wrap.querySelectorAll('[data-serving]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedServing = Number(btn.dataset.serving);
+            renderServingBtns();
+            fillItemFormFromFood();
+          });
+        });
+      }
+
+      function renderFoodResults() {
+        const db = window.FOOD_DB || [];
+        const q = document.getElementById('foodSearchInput').value.trim().replace(/\s+/g, '');
+        const wrap = document.getElementById('foodSearchResults');
+        let list;
+        if (!q) {
+          list = [];
+        } else {
+          list = db.filter(f => (f.name + f.alias + f.cat).replace(/\s+/g, '').includes(q));
+          list.sort((a, b) => (b.name.startsWith(q) ? 1 : 0) - (a.name.startsWith(q) ? 1 : 0));
+          list = list.slice(0, 12);
+        }
+        if (!q) {
+          wrap.innerHTML = `<p class="text-[11px] text-gray-400 px-1">음식 이름을 입력하면 ${db.length}가지 음식에서 찾아드려요.</p>`;
+          return;
+        }
+        if (!list.length) {
+          wrap.innerHTML = `<p class="text-[11px] text-gray-500 px-1">‘${esc(q)}’ 검색 결과가 없어요. 아래에 직접 입력해 주세요.</p>`;
+          return;
+        }
+        wrap.innerHTML = list.map((f, i) => {
+          const r = rateItem(f.sodium);
+          const active = selectedFood && selectedFood.name === f.name;
+          return `
+            <button type="button" data-food-idx="${db.indexOf(f)}" class="w-full text-left px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}">
+              <span class="min-w-0">
+                <span class="block text-[12.5px] font-bold text-gray-900 truncate">${esc(f.name)}</span>
+                <span class="block text-[10.5px] text-gray-500 truncate">${esc(f.serving)} · ${f.calories}kcal · 나트륨 ${f.sodium.toLocaleString()}mg</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${r.cls}">${r.label}</span>
+            </button>`;
+        }).join('');
+        wrap.querySelectorAll('[data-food-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedFood = db[Number(btn.dataset.foodIdx)];
+            fillItemFormFromFood();
+            renderFoodResults();
+          });
+        });
+      }
+
+      function openAddItemModal() {
+        selectedFood = null;
+        selectedServing = 1;
+        document.getElementById('formAddItem').reset();
+        document.getElementById('foodSearchInput').value = '';
+        renderServingBtns();
+        renderFoodResults();
+        openModal('modalAddItem');
+        setTimeout(() => document.getElementById('foodSearchInput').focus(), 50);
+      }
+
+      /* Shrink photos so they fit in localStorage */
+      function shrinkPhoto(dataUrl, maxSide = 640) {
+        return new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = () => resolve(null);
+          img.src = dataUrl;
+        });
+      }
+
       function openSavedMeal(mealId) {
         const found = state.meals.find(m => m.id === mealId);
         if (!found) return;
@@ -1466,7 +1622,7 @@
           : `<div class="w-full h-full">${getMealSvg(draftMeal.presetKey || 'doenjang').replace('viewBox="0 0 320 220"', 'viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"')}</div>`;
 
         document.getElementById('resultSourceTag').textContent = `${draftMeal.sourceLabel || '방금 촬영'} · ${draftMeal.mealType}`;
-        document.getElementById('resultRecognizedBadge').textContent = `${draftMeal.items.length}가지 메뉴 인식`;
+        document.getElementById('resultRecognizedBadge').textContent = `${draftMeal.items.length}가지 메뉴`;
         document.getElementById('resultMealTypeSelect').value = draftMeal.mealType;
         document.getElementById('resultMealTitleInput').value = draftMeal.title;
         document.getElementById('resultItemCount').textContent = `${draftMeal.items.length}가지 메뉴`;
@@ -1474,7 +1630,7 @@
         // Preset chips
         const presetWrap = document.getElementById('presetChips');
         presetWrap.innerHTML = PRESETS.map(p => {
-          const active = draftMeal.presetKey === p.key && !draftMeal.photoDataUrl;
+          const active = draftMeal.presetKey === p.key && !draftMeal.photoDataUrl && draftMeal.title === p.title;
           return `<button type="button" data-preset="${p.key}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300'}">${esc(p.title)}</button>`;
         }).join('');
         presetWrap.querySelectorAll('[data-preset]').forEach(btn => {
@@ -1504,15 +1660,21 @@
               <div class="text-[10.5px] text-gray-600 truncate">${esc(it.note || '일반 반찬')}</div>
               <div class="flex items-center justify-between mt-1.5 text-[10px] text-gray-500 font-semibold">
                 <span>${Number(it.sodium).toLocaleString()}mg · ${Number(it.calories)}kcal</span>
-                ${draftMeal.items.length > 1 ? `<button type="button" data-remove-item="${idx}" class="text-gray-400 hover:text-rose-500 font-bold px-1" title="메뉴 제외">×</button>` : ''}
+                ${draftMeal.items.length >= 1 ? `<button type="button" data-remove-item="${idx}" class="text-gray-400 hover:text-rose-500 font-bold px-1" title="메뉴 제외">×</button>` : ''}
               </div>
             </div>
           `;
         }).join('');
+        if (!draftMeal.items.length) {
+          grid.innerHTML = `<button type="button" id="btnEmptyAddFood" class="col-span-2 rounded-2xl p-4 border-2 border-dashed border-emerald-300 bg-emerald-50/50 text-[13px] font-bold text-emerald-700">+ 먹은 음식을 추가해 주세요</button>`;
+          document.getElementById('btnEmptyAddFood').addEventListener('click', openAddItemModal);
+        }
         grid.querySelectorAll('[data-remove-item]').forEach(btn => {
           btn.addEventListener('click', () => {
             const i = Number(btn.dataset.removeItem);
+            const prevAuto = autoTitle(draftMeal.items);
             draftMeal.items.splice(i, 1);
+            if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
             renderResult();
           });
         });
@@ -1979,11 +2141,10 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function (ev) {
-          const dataUrl = ev.target.result;
-          // Pick a realistic preset randomly for simulation demo
-          const pick = PRESETS[Math.floor(Math.random() * 4)];
-          startNewAnalysis(pick.key, dataUrl, sourceLabel);
-          showToast('사진을 불러와 시뮬레이션 분석을 완료했어요', '📸');
+          shrinkPhoto(ev.target.result).then(small => {
+            startBlankMeal(small, sourceLabel);
+            showToast('사진을 저장했어요. 먹은 음식을 골라 주세요', '📸');
+          });
         };
         reader.readAsDataURL(file);
       }
@@ -2011,7 +2172,7 @@
 
         document.getElementById('btnTakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
         document.getElementById('btnPickGallery').addEventListener('click', () => document.getElementById('galleryInput').click());
-        document.getElementById('btnQuickSample').addEventListener('click', () => startNewAnalysis('doenjang', null, '샘플 체험'));
+        document.getElementById('btnQuickSample').addEventListener('click', () => startBlankMeal(null, '직접 기록'));
 
         document.getElementById('sheetCameraBtn').addEventListener('click', () => {
           closeModal('modalPhotoSheet');
@@ -2033,8 +2194,20 @@
 
         // Result screen controls
         document.getElementById('btnResultBack').addEventListener('click', () => switchScreen(viewingSavedId ? 'history' : 'home'));
-        document.getElementById('btnResultMenu').addEventListener('click', () => openModal('modalAddItem'));
-        document.getElementById('btnAddItemOpen').addEventListener('click', () => openModal('modalAddItem'));
+        document.getElementById('btnResultMenu').addEventListener('click', openAddItemModal);
+        document.getElementById('btnAddItemOpen').addEventListener('click', openAddItemModal);
+        document.getElementById('foodSearchInput').addEventListener('input', renderFoodResults);
+        document.getElementById('foodSearchInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const first = document.querySelector('#foodSearchResults [data-food-idx]');
+            if (first) first.click();
+          }
+        });
+        document.getElementById('btnSheetManual').addEventListener('click', () => {
+          closeModal('modalPhotoSheet');
+          startBlankMeal(null, '직접 기록');
+        });
         document.getElementById('btnRetakePhoto').addEventListener('click', () => openModal('modalPhotoSheet'));
 
         document.getElementById('resultMealTypeSelect').addEventListener('change', (e) => {
@@ -2048,7 +2221,12 @@
 
         document.getElementById('btnSaveMeal').addEventListener('click', () => {
           if (!draftMeal) return;
-          draftMeal.title = (draftMeal.title || '').trim() || '오늘의 식단';
+          if (!draftMeal.items.length) {
+            showToast('먹은 음식을 1개 이상 추가해 주세요', '🍽️');
+            openAddItemModal();
+            return;
+          }
+          draftMeal.title = (draftMeal.title || '').trim() || autoTitle(draftMeal.items) || '오늘의 식단';
           if (viewingSavedId) {
             const idx = state.meals.findIndex(m => m.id === viewingSavedId);
             if (idx >= 0) state.meals[idx] = JSON.parse(JSON.stringify(draftMeal));
@@ -2076,6 +2254,7 @@
         document.getElementById('formAddItem').addEventListener('submit', (e) => {
           e.preventDefault();
           if (!draftMeal) return;
+          const prevAuto = autoTitle(draftMeal.items);
           draftMeal.items.push({
             name: document.getElementById('itemNameInput').value.trim(),
             note: document.getElementById('itemNoteInput').value.trim() || '직접 추가한 메뉴',
@@ -2086,7 +2265,9 @@
             pro: Number(document.getElementById('itemProInput').value) || 0,
             fat: Number(document.getElementById('itemFatInput').value) || 0
           });
+          if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
           e.target.reset();
+          selectedFood = null;
           document.getElementById('itemSodiumInput').value = 250;
           document.getElementById('itemCalorieInput').value = 120;
           document.getElementById('itemPotassiumInput').value = 180;
