@@ -1,5 +1,5 @@
 /* 식단 신호등 service worker: app opens offline after the first visit */
-const CACHE = 'meal-signal-v30';
+const CACHE = 'meal-signal-v31';
 const APP_SHELL = ['./', './index.html', './foods.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', event => {
