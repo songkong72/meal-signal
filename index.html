@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>고혈압 · 다이어트 식단 앱 (식단 신호등)</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#10B981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="식단신호등" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -306,6 +314,8 @@
             <p id="homeDateLabel" class="text-[12px] font-bold text-emerald-600 mb-0.5">12월 18일 금요일</p>
             <h1 class="text-[22px] font-extrabold text-gray-900 tracking-tight">안녕하세요, 세준님 <span class="inline-block">👋</span></h1>
           </div>
+          <div class="flex items-center">
+          <button type="button" id="btnInstallApp" class="hidden mr-2 px-3 py-2 rounded-full bg-emerald-500 text-white text-[12px] font-bold shadow-sm">앱 설치</button>
           <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative w-10 h-10 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-700 hover:bg-emerald-50 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -313,6 +323,7 @@
             </svg>
             <span id="notifDot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
           </button>
+          </div>
         </div>
 
         <!-- Daily Summary Card -->
@@ -2676,6 +2687,31 @@
       tickClock();
       setInterval(tickClock, 30000);
       renderHome();
+
+      /* Installable web app: cache for offline use */
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      /* One-tap install button where the browser supports it (Android Chrome, desktop) */
+      let installPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        installPrompt = e;
+        document.getElementById('btnInstallApp').classList.remove('hidden');
+      });
+      document.getElementById('btnInstallApp').addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice.catch(() => null);
+        installPrompt = null;
+        document.getElementById('btnInstallApp').classList.add('hidden');
+      });
+      window.addEventListener('appinstalled', () => showToast('홈 화면에 설치됐어요', '📱'));
+
+      /* Ask iOS/Android to keep our data instead of clearing it */
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
     })();
   </script>
 </body>
