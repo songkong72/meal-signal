@@ -1820,7 +1820,7 @@
 
       /* ===== AI photo analysis (server: worker/ in this repo) ===== */
       /* Set this to the deployed worker address, e.g. https://meal-signal-ai.<name>.workers.dev */
-      const AI_SERVER_URL = '';
+      const AI_SERVER_URL = 'https://meal-signal-ai.sejun-song.workers.dev';
       function aiServerUrl() {
         return (localStorage.getItem('ai_server_url') || AI_SERVER_URL || '').replace(/\/$/, '');
       }
