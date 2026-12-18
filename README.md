@@ -9,11 +9,11 @@
 ## AI 사진 분석 (선택)
 
 식단 사진 → 음식 자동 입력, 혈압계 화면 사진 → 혈압 숫자 자동 입력.
-API 키를 공개 페이지에 두지 않도록 `worker/`의 작은 서버(Cloudflare Worker)를 거쳐 Claude API를 부릅니다.
+API 키를 공개 페이지에 두지 않도록 `worker/`의 작은 서버(Cloudflare Worker)를 거쳐 Gemini API(기본 모델 `gemini-3.8-flash`)를 부릅니다.
 
 1. `cd worker && npm install`
 2. `npx wrangler login` (Cloudflare 무료 계정)
-3. `npx wrangler secret put ANTHROPIC_API_KEY` (Anthropic Console에서 만든 키를 붙여넣기)
+3. `npx wrangler secret put GEMINI_API_KEY` (Google AI Studio에서 만든 키를 붙여넣기)
 4. `npx wrangler deploy` → 나오는 주소(`https://meal-signal-ai.<이름>.workers.dev`)를
    `index.html`의 `AI_SERVER_URL`에 넣습니다.
 

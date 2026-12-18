@@ -6,5 +6,5 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 ALLOWED_ORIGINS = "https://songkong72.github.io"
 
-# The Claude API key is a secret, never put it here:
-#   npx wrangler secret put ANTHROPIC_API_KEY
+# The Gemini API key is a secret, never put it here:
+#   npx wrangler secret put GEMINI_API_KEY

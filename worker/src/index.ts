@@ -1,41 +1,41 @@
 /**
  * 식단 신호등 AI 분석 서버 (Cloudflare Worker)
  *
- * The web app sends a photo here; this worker calls the Claude API with the
+ * The web app sends a photo here; this worker calls the Gemini API with the
  * secret key (never shipped to the browser) and returns structured JSON.
  *
  *   POST /analyze/meal  { image, mediaType, foods: string[] } -> { items: [...] }
  *   POST /analyze/bp    { image, mediaType }                  -> { found, sys, dia, pulse }
  *
  * Secrets / vars (set with wrangler):
- *   ANTHROPIC_API_KEY  secret, the Claude API key
+ *   GEMINI_API_KEY     secret, the Gemini API key (Google AI Studio)
  *   ALLOWED_ORIGINS    comma-separated origins allowed to call this worker
+ *   GEMINI_MODEL       optional, overrides the default model
  */
-import Anthropic from "@anthropic-ai/sdk";
+import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 export interface Env {
-  ANTHROPIC_API_KEY: string;
+  GEMINI_API_KEY: string;
   ALLOWED_ORIGINS: string;
+  GEMINI_MODEL?: string;
   /** Optional, only for local testing against a mock server */
-  ANTHROPIC_BASE_URL?: string;
+  GEMINI_BASE_URL?: string;
 }
 
-const MODEL = "claude-opus-5-5";
+const DEFAULT_MODEL = "gemini-3.8-flash";
 const MAX_IMAGE_BYTES = 4_000_000; // base64 length; the app sends ~640px JPEGs
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type MediaType = (typeof MEDIA_TYPES)[number];
 
 const MEAL_SCHEMA = {
   type: "object",
-  additionalProperties: false,
   required: ["items"],
   properties: {
     items: {
       type: "array",
       items: {
         type: "object",
-        additionalProperties: false,
-        required: ["food", "name", "servings", "brothHalf", "calories", "sodium", "potassium", "carb", "pro", "fat"],
+              required: ["food", "name", "servings", "brothHalf", "calories", "sodium", "potassium", "carb", "pro", "fat"],
         properties: {
           food: { type: "string", description: "Exact name from the provided food list, or empty string if none fits" },
           name: { type: "string", description: "Korean dish name as seen" },
@@ -55,7 +55,6 @@ const MEAL_SCHEMA = {
 
 const BP_SCHEMA = {
   type: "object",
-  additionalProperties: false,
   required: ["found", "sys", "dia", "pulse"],
   properties: {
     found: { type: "boolean", description: "true only if a blood pressure monitor reading is clearly visible" },
@@ -84,32 +83,33 @@ function json(body: unknown, status: number, headers: Record<string, string>): R
   });
 }
 
-async function askClaude(
+async function askGemini(
   env: Env,
   image: string,
   mediaType: MediaType,
   instruction: string,
   schema: Record<string, unknown>,
 ): Promise<unknown> {
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
-  const response = await client.beta.messages.create({
-    model: MODEL,
-    max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
-    messages: [
+  const ai = new GoogleGenAI({
+    apiKey: env.GEMINI_API_KEY,
+    httpOptions: env.GEMINI_BASE_URL ? { baseUrl: env.GEMINI_BASE_URL } : undefined,
+  });
+  const response = await ai.models.generateContent({
+    model: env.GEMINI_MODEL || DEFAULT_MODEL,
+    contents: [
       {
         role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type: mediaType, data: image } },
-          { type: "text", text: instruction },
-        ],
+        parts: [{ inlineData: { mimeType: mediaType, data: image } }, { text: instruction }],
       },
     ],
+    config: {
+      responseMimeType: "application/json",
+      responseJsonSchema: schema,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    },
   });
-  if (response.stop_reason === "refusal") throw new Error("refused");
-  const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+  const text = response.text;
+  if (!text) throw new Error("empty response");
   return JSON.parse(text);
 }
 
@@ -158,17 +158,17 @@ export default {
 
     try {
       if (path === "/analyze/meal") {
-        const result = await askClaude(env, input.image, input.mediaType, mealInstruction(input.foods), MEAL_SCHEMA);
+        const result = await askGemini(env, input.image, input.mediaType, mealInstruction(input.foods), MEAL_SCHEMA);
         return json(result, 200, cors);
       }
       if (path === "/analyze/bp") {
-        const result = await askClaude(env, input.image, input.mediaType, BP_INSTRUCTION, BP_SCHEMA);
+        const result = await askGemini(env, input.image, input.mediaType, BP_INSTRUCTION, BP_SCHEMA);
         return json(result, 200, cors);
       }
       return json({ error: "not found" }, 404, cors);
     } catch (err) {
-      if (err instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429, cors);
-      if (err instanceof Anthropic.APIError) return json({ error: "ai error" }, 502, cors);
+      if (err instanceof ApiError && err.status === 429) return json({ error: "busy" }, 429, cors);
+      if (err instanceof ApiError) return json({ error: "ai error" }, 502, cors);
       return json({ error: "analysis failed" }, 500, cors);
     }
   },

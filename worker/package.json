@@ -7,12 +7,12 @@
     "deploy": "wrangler deploy",
     "check": "tsc --noEmit"
   },
-  "dependencies": {
-    "@anthropic-ai/sdk": "latest"
-  },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
     "typescript": "^5.6.0",
     "wrangler": "latest"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.1"
   }
 }
