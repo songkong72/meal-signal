@@ -326,7 +326,11 @@
     #screen-history > * { flex-shrink: 0; }
     .hist-record-bar { margin-top: auto !important; position: sticky; bottom: -1px; margin-left: -20px; margin-right: -20px; padding: 10px 20px 12px; background: linear-gradient(to bottom, rgba(247,250,249,0), #F7FAF9 14px); box-shadow: 0 60px 0 0 #F7FAF9; z-index: 5; }
     #histWeekStrip::-webkit-scrollbar { display: none; }
-    .hist-thumb { width: clamp(80px, 24vw, 130px) !important; height: clamp(72px, 21vw, 104px) !important; border-radius: 14px !important; }
+    .hist-thumb { width: clamp(84px, 25vw, 136px) !important; height: clamp(84px, 25vw, 136px) !important; border-radius: 14px !important; }
+    .hist-wk-btn { min-height: 48px; padding: 0 8px; border-radius: 14px; border: 2px solid #D1D5DB; background: #fff;
+      font-size: 16px; font-weight: 800; color: #1F2937; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+    .hist-wk-btn:disabled { opacity: 0.35; }
+    .hist-wk-today { border-color: #10B981; background: #ECFDF5; color: #047857; padding: 0 10px; }
     .hist-day-num { font-size: clamp(19px, 5.6vw, 28px); }
     .hist-day-dow { font-size: clamp(15px, 4.4vw, 17px); }
     .meal-thumb {
@@ -687,17 +691,28 @@
         <!-- Header -->
         <div class="screen-header flex items-center justify-between gap-3 mb-4">
           <h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">식단 이력</h1>
-          <select id="historyMonthSelect" aria-label="월 선택" class="min-h-[48px] pl-4 pr-3 rounded-full bg-white border border-gray-300 text-[17px] font-bold text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+          <select id="historyMonthSelect" aria-label="월 선택" class="min-h-[48px] pl-4 pr-3 rounded-[14px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
           </select>
         </div>
 
+        <!-- Week navigation: 지난주 / week label / 다음주 / 오늘 -->
+        <div class="flex items-center gap-1.5 mb-3">
+          <button type="button" id="btnWeekPrev" class="hist-wk-btn shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>지난주</button>
+          <div class="flex-1 min-w-0 text-center leading-tight">
+            <div id="histWeekLabel" class="text-[16px] font-extrabold text-gray-900 whitespace-nowrap"></div>
+            <div id="histWeekDates" class="text-[15px] font-semibold text-gray-600 whitespace-nowrap"></div>
+          </div>
+          <button type="button" id="btnWeekNext" class="hist-wk-btn shrink-0">다음주<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button type="button" id="btnWeekToday" class="hist-wk-btn hist-wk-today shrink-0">오늘</button>
+        </div>
+
         <!-- Week of the picked day (swipe sideways for other weeks) -->
-        <div id="histWeekStrip" data-no-swipe class="grid grid-cols-7 gap-1.5 mb-5 text-center"></div>
+        <div id="histWeekStrip" data-no-swipe class="grid grid-cols-7 gap-1.5 mb-4 text-center"></div>
 
         <!-- Picked day title -->
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-3">
-          <h2 id="histDayTitle" class="text-[22px] font-extrabold text-gray-900 tracking-tight"></h2>
-          <span id="histDayCount" class="text-[17px] text-gray-500"></span>
+        <div class="flex items-baseline justify-between gap-x-3 mb-3">
+          <h2 id="histDayTitle" class="min-w-0 text-[21px] whitespace-nowrap font-extrabold text-gray-900 tracking-tight"></h2>
+          <span id="histDayCount" class="shrink-0 text-[16px] text-gray-500 whitespace-nowrap"></span>
         </div>
 
         <!-- Meal-time chips -->
@@ -2648,6 +2663,15 @@
           const keys = dayMeals.map(m => rateMealBp(calcMealTotals(m.items).sodium, sGoal).key);
           return keys.includes('danger') ? 'bg-rose-500' : keys.includes('caution') ? 'bg-amber-500' : 'bg-emerald-500';
         };
+        const sunday = weekDays[6], mon = weekDays[0];
+        const refD = pickedDate; // label the week by the picked day's month
+        const firstOff = (new Date(refD.getFullYear(), refD.getMonth(), 1).getDay() + 6) % 7;
+        const wkNo = Math.ceil((refD.getDate() + firstOff) / 7);
+        const md = iso => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}`;
+        document.getElementById('histWeekLabel').textContent = `${refD.getMonth() + 1}월 ${wkNo}째주`;
+        document.getElementById('histWeekDates').textContent = `${md(mon.date)}~${md(sunday.date)}`;
+        document.getElementById('btnWeekNext').disabled = sunday.date >= TODAY_ISO;
+        document.getElementById('btnWeekToday').disabled = histSelectedDate === TODAY_ISO;
         const monthSel = document.getElementById('historyMonthSelect');
         if (monthSel) monthSel.value = histSelectedDate.slice(0, 7);
         const strip = document.getElementById('histWeekStrip');
@@ -2658,7 +2682,7 @@
             : 'bg-white border-gray-300 text-gray-900';
           return `
             <div class="flex flex-col items-center gap-1.5">
-              <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full flex flex-col items-center gap-0.5 py-2.5 rounded-[16px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
+              <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full flex flex-col items-center gap-1 py-2.5 rounded-[14px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
                 <span class="hist-day-dow font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.day}</span>
                 <span class="hist-day-num font-extrabold leading-none">${w.num}</span>
               </button>
@@ -2686,7 +2710,7 @@
           const active = btn.dataset.filter === histFilter;
           const label = btn.dataset.filter === 'all' ? `전체 (${dayMeals.length})` : btn.dataset.filter;
           btn.textContent = label;
-          btn.className = `filter-chip flex-auto min-w-0 min-h-[48px] px-2 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 border-2 border-gray-300'}`;
+          btn.className = `filter-chip flex-auto max-w-[130px] min-w-0 min-h-[48px] px-2 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 border-2 border-gray-300'}`;
         });
 
         const filtered = dayMeals.filter(m => histFilter === 'all' || m.mealType === histFilter);
@@ -2723,6 +2747,18 @@
           });
         }
       }
+
+      function moveHistWeek(days) {
+        const d = new Date((histSelectedDate || TODAY_ISO) + 'T12:00:00');
+        d.setDate(d.getDate() + days);
+        const iso = toIso(d);
+        histSelectedDate = iso > TODAY_ISO ? TODAY_ISO : iso;
+        histFilter = 'all';
+        renderHistory();
+      }
+      document.getElementById('btnWeekPrev').addEventListener('click', () => moveHistWeek(-7));
+      document.getElementById('btnWeekNext').addEventListener('click', () => moveHistWeek(7));
+      document.getElementById('btnWeekToday').addEventListener('click', () => { histSelectedDate = TODAY_ISO; histFilter = 'all'; renderHistory(); });
 
       // Swipe the week strip sideways to see the week before / after
       (function setupWeekSwipe() {
