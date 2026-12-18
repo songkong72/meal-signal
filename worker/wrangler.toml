@@ -8,3 +8,9 @@ ALLOWED_ORIGINS = "https://songkong72.github.io"
 
 # The Gemini API key is a secret, never put it here:
 #   npx wrangler secret put GEMINI_API_KEY
+
+# Gemini rejects requests from some Cloudflare locations (e.g. Hong Kong, which
+# serves much Korean traffic) with "User location is not supported".
+# Run the worker near a US region so Gemini sees a supported location.
+[placement]
+region = "aws:us-east-1"

@@ -1835,6 +1835,7 @@
         const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl || '');
         if (!m) throw new Error('bad image');
         const res = await fetch(aiServerUrl() + path, {
+          signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ image: m[2], mediaType: m[1], ...extra })

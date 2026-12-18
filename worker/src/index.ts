@@ -22,7 +22,10 @@ export interface Env {
   GEMINI_BASE_URL?: string;
 }
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
+/** Tried in order; the next one is used when a model is busy, slow or unavailable. */
+const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+/** Errors that the next model can't fix either (bad request or bad key). */
+const FINAL_STATUSES = new Set([400, 401, 403]);
 const MAX_IMAGE_BYTES = 4_000_000; // base64 length; the app sends ~640px JPEGs
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type MediaType = (typeof MEDIA_TYPES)[number];
@@ -92,10 +95,32 @@ async function askGemini(
 ): Promise<unknown> {
   const ai = new GoogleGenAI({
     apiKey: env.GEMINI_API_KEY,
-    httpOptions: env.GEMINI_BASE_URL ? { baseUrl: env.GEMINI_BASE_URL } : undefined,
+    httpOptions: { timeout: 15_000, ...(env.GEMINI_BASE_URL ? { baseUrl: env.GEMINI_BASE_URL } : {}) },
   });
+  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL, ...DEFAULT_MODELS] : DEFAULT_MODELS;
+  let lastError: unknown;
+  for (const model of [...new Set(models)]) {
+    try {
+      return await generateOnce(ai, model, image, mediaType, instruction, schema);
+    } catch (err) {
+      lastError = err;
+      if (err instanceof ApiError && FINAL_STATUSES.has(err.status)) throw err;
+      console.warn("model failed, trying next", model, err instanceof ApiError ? err.status : String(err).slice(0, 80));
+    }
+  }
+  throw lastError;
+}
+
+async function generateOnce(
+  ai: GoogleGenAI,
+  model: string,
+  image: string,
+  mediaType: MediaType,
+  instruction: string,
+  schema: Record<string, unknown>,
+): Promise<unknown> {
   const response = await ai.models.generateContent({
-    model: env.GEMINI_MODEL || DEFAULT_MODEL,
+    model,
     contents: [
       {
         role: "user",
@@ -168,8 +193,13 @@ export default {
       return json({ error: "not found" }, 404, cors);
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) return json({ error: "busy" }, 429, cors);
-      if (err instanceof ApiError) return json({ error: "ai error" }, 502, cors);
-      return json({ error: "analysis failed" }, 500, cors);
+      if (err instanceof ApiError) {
+        // Gemini's error text never contains the API key; return a short form so failures can be diagnosed.
+        console.error("gemini error", err.status, err.message);
+        return json({ error: "ai error", status: err.status, detail: String(err.message).slice(0, 300) }, 502, cors);
+      }
+      console.error("analysis failed", err);
+      return json({ error: "analysis failed", detail: String(err).slice(0, 200) }, 500, cors);
     }
   },
 };
