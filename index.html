@@ -447,8 +447,8 @@
         </div>
 
         <!-- Hero Meal Visual -->
-        <div class="relative rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100 h-44 mb-3">
-          <div id="resultHeroMedia" class="w-full h-full"></div>
+        <div id="resultHeroBox" class="relative rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100 h-44 mb-3">
+          <div id="resultHeroMedia" class="w-full h-full min-h-[176px]"></div>
           <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25 pointer-events-none"></div>
           <!-- Overlay badges -->
           <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[14px] font-semibold" id="resultSourceTag">
@@ -2063,8 +2063,12 @@
         document.getElementById('resultHintAi').classList.toggle('hidden', !draftMeal.aiFilled);
 
         // Hero media
+        // A real photo is shown whole (scaled down, never cropped); the sample drawing keeps the short banner
+        const heroBox = document.getElementById('resultHeroBox');
+        heroBox.classList.toggle('h-44', !draftMeal.photoDataUrl);
+        heroBox.classList.toggle('bg-gray-900', !!draftMeal.photoDataUrl);
         document.getElementById('resultHeroMedia').innerHTML = draftMeal.photoDataUrl
-          ? `<img src="${draftMeal.photoDataUrl}" alt="${esc(draftMeal.title)}" class="w-full h-full object-cover" />`
+          ? `<img src="${draftMeal.photoDataUrl}" alt="${esc(draftMeal.title)}" class="block w-full h-auto max-h-[65vh] object-contain mx-auto" />`
           : `<div class="w-full h-full">${getMealSvg(draftMeal.presetKey || 'doenjang').replace('viewBox="0 0 320 220"', 'viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"')}</div>`;
 
         document.getElementById('resultSourceTag').textContent = `${draftMeal.sourceLabel || '방금 촬영'} · ${draftMeal.mealType}`;
