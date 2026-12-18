@@ -136,6 +136,8 @@
     }
     /* No gap above the sticky title bar, so content never peeks out above it */
     .screen-scroll { padding-top: 0 !important; }
+    /* Home greeting scrolls away with the page; only the other screens keep a fixed title */
+    #screen-home .screen-header { position: static; padding-top: 16px; }
     #screen-result .screen-header {
       margin-left: -16px;
       margin-right: -16px;
@@ -336,15 +338,6 @@
 
     <!-- Main Mobile Frame -->
     <div class="phone-frame" id="appRoot">
-      <!-- Subtle top status strip -->
-      <div class="flex items-center justify-between px-6 pt-3 pb-1 text-[14px] font-semibold text-gray-500 bg-transparent shrink-0">
-        <span id="statusClock">09:41</span>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-          <span class="text-[14px] font-semibold text-emerald-700">식단 신호등</span>
-        </div>
-      </div>
-
       <!-- Hidden File Inputs for Camera / Gallery -->
       <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
       <input type="file" id="galleryInput" accept="image/*" class="hidden" />
@@ -355,7 +348,6 @@
         <!-- Header -->
         <div class="screen-header flex items-start justify-between mb-4">
           <div>
-            <p id="homeDateLabel" class="text-[15px] font-bold text-emerald-600 mb-0.5">12월 18일 금요일</p>
             <h1 class="text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요, 세준님 <span class="inline-block">👋</span></h1>
           </div>
           <div class="flex items-center">
