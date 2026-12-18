@@ -113,27 +113,7 @@
       padding-bottom: 10px;
       box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
     }
-    .home-hero { padding: 36px 0 24px; }
-    .hero-ring {
-      width: min(58vw, 240px); height: min(58vw, 240px); border-radius: 9999px;
-      background: #059669;
-      box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.12), 0 0 0 30px rgba(16, 185, 129, 0.06);
-      position: relative;
-    }
-    /* Slow "breathing" ripple around the record button: two rings spread out and fade */
-    .hero-ring::before, .hero-ring::after {
-      content: ''; position: absolute; inset: 0; border-radius: 9999px;
-      border: 3px solid rgba(16, 185, 129, 0.45);
-      animation: heroRipple 3.2s ease-out infinite; pointer-events: none;
-    }
-    .hero-ring::after { animation-delay: 1.6s; }
-    @keyframes heroRipple {
-      0% { transform: scale(1); opacity: 0.9; }
-      100% { transform: scale(1.32); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hero-ring::before, .hero-ring::after { animation: none; display: none; }
-    }
+    .home-hero { padding: 12px 0 20px; }
     /* No gap above the sticky title bar, so content never peeks out above it */
     .screen-scroll { padding-top: 0 !important; }
     /* Home greeting scrolls away with the page; only the other screens keep a fixed title */
@@ -289,9 +269,10 @@
     }
 
     /* Food art container */
-    .hist-day { width: calc((100% - 32px) / 5); }
+    .hist-record-bar { position: sticky; bottom: -1px; margin: 12px -20px 0; padding: 10px 20px 12px; background: linear-gradient(to bottom, rgba(247,250,249,0), #F7FAF9 14px); box-shadow: 0 60px 0 0 #F7FAF9; z-index: 5; }
     #histWeekStrip::-webkit-scrollbar { display: none; }
-    .hist-thumb { width: 72px !important; height: 72px !important; border-radius: 16px !important; }
+    .hist-thumb { width: clamp(80px, 24vw, 130px) !important; height: clamp(72px, 21vw, 104px) !important; border-radius: 14px !important; }
+    .hist-day-num { font-size: clamp(22px, 6.6vw, 30px); }
     .meal-thumb {
       width: 52px;
       height: 52px;
@@ -356,57 +337,64 @@
           </div>
           <div class="flex items-center">
           <button type="button" id="btnInstallApp" class="hidden mr-2 px-3 py-2 rounded-full bg-emerald-500 text-white text-[14px] font-bold shadow-sm">앱 설치</button>
-          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative w-10 h-10 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-700 hover:bg-emerald-50 transition">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
-            <span id="notifDot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-4 rounded-full bg-white border border-gray-200 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
+            <span class="relative">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span id="notifDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+            </span>알림
           </button>
           </div>
         </div>
 
         <!-- Blood pressure: latest reading + one tap to record -->
-        <section class="soft-card px-4 py-3.5 mb-2 flex items-center gap-3">
+        <section class="soft-card px-4 py-3.5 mb-1 flex items-center gap-3">
           <svg class="w-7 h-7 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>
-          <div class="flex-1 min-w-0 flex items-center gap-2">
-            <span id="homeBpValue" class="text-[19px] font-extrabold text-gray-900 whitespace-nowrap">혈압 기록 전</span>
-            <span id="homeBpPill" class="hidden"></span>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="homeBpLabel" class="text-[17px] font-semibold text-gray-600 whitespace-nowrap">오늘 혈압</span>
+              <span id="homeBpPill" class="hidden"></span>
+            </div>
+            <div id="homeBpValue" class="text-[26px] leading-tight font-extrabold text-gray-900 whitespace-nowrap">기록 전</div>
           </div>
           <button type="button" id="btnBpOpen" class="shrink-0 min-h-[48px] px-4 rounded-full bg-emerald-600 text-white text-[17px] font-bold flex items-center gap-1.5">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>혈압 찍기</button>
         </section>
 
-        <!-- Main action: one big round button -->
-        <section class="home-hero flex flex-col items-center text-center">
-          <button type="button" id="btnTakePhoto" class="hero-ring flex flex-col items-center justify-center text-white active:scale-[0.97] transition">
-            <svg class="w-14 h-14 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            <span class="text-[26px] font-extrabold tracking-tight">식단 기록하기</span>
+        <!-- Main action: one big card button -->
+        <section class="home-hero">
+          <button type="button" id="btnTakePhoto" class="w-full min-h-[200px] rounded-[24px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 px-4 py-6 active:scale-[0.98] transition">
+            <svg class="w-16 h-16 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span class="text-[28px] font-extrabold tracking-tight">식단 사진 찍기</span>
+            <span class="text-[18px] text-white/90">음식을 찍어 기록해요</span>
           </button>
 
-          <button type="button" id="homeNutriCard" aria-label="오늘 먹은 양 · 눌러서 목표 수정" class="soft-card mt-9 w-full max-w-[380px] px-5 py-4 space-y-3 text-left">
-            <div>
-              <div class="flex items-baseline justify-between text-[17px] text-gray-800">
-                <span class="font-semibold flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span>나트륨</span>
-                <span><strong id="heroSodium" class="text-[22px] font-extrabold text-gray-900">0</strong> <span id="heroSodiumGoal" class="text-[15px] text-gray-500">/ 2,000mg</span></span>
-              </div>
-              <div class="mt-2 h-3 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroSodiumBar" class="h-full rounded-full bg-amber-500" style="width:0%"></div></div>
-            </div>
-            <div>
-              <div class="flex items-baseline justify-between text-[17px] text-gray-800">
-                <span class="font-semibold flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span>칼로리</span>
-                <span><strong id="heroCalorie" class="text-[22px] font-extrabold text-gray-900">0</strong> <span id="heroCalorieGoal" class="text-[15px] text-gray-500">/ 1,600kcal</span></span>
-              </div>
-              <div class="mt-2 h-3 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroCalorieBar" class="h-full rounded-full bg-emerald-500" style="width:0%"></div></div>
-            </div>
-          </button>
-
-          <div class="mt-5 flex items-center justify-center gap-3">
-            <button type="button" id="btnPickGallery" class="min-h-[52px] px-5 rounded-full bg-white border border-gray-200 text-[17px] font-bold text-emerald-700 flex items-center gap-2">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>앨범에서</button>
-            <button type="button" id="btnQuickSample" class="min-h-[52px] px-5 rounded-full bg-white border border-gray-200 text-[17px] font-bold text-emerald-700 flex items-center gap-2">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>음식 검색</button>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <button type="button" id="btnPickGallery" class="min-h-[60px] px-2 rounded-[18px] bg-white border-2 border-emerald-700 text-[18px] font-extrabold text-emerald-700 flex items-center justify-center gap-2 whitespace-nowrap">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>앨범에서 찾기</button>
+            <button type="button" id="btnQuickSample" class="min-h-[60px] px-2 rounded-[18px] bg-white border-2 border-emerald-700 text-[18px] font-extrabold text-emerald-700 flex items-center justify-center gap-2 whitespace-nowrap">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>음식 검색</button>
           </div>
+
+          <button type="button" id="homeNutriCard" aria-label="오늘 먹은 영양성분 · 눌러서 목표 수정" class="soft-card mt-3 w-full px-5 py-4 space-y-3 text-left">
+            <h2 class="text-[20px] font-extrabold text-gray-900">오늘 먹은 영양성분</h2>
+            <div>
+              <div class="flex items-baseline justify-between text-[18px] text-gray-800">
+                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span>나트륨</span>
+                <span class="whitespace-nowrap"><strong id="heroSodium" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroSodiumGoal" class="text-[16px] text-gray-500">/ 2,000mg</span></span>
+              </div>
+              <div class="mt-2 h-3.5 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroSodiumBar" class="h-full rounded-full bg-amber-500" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between text-[18px] text-gray-800">
+                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>칼로리</span>
+                <span class="whitespace-nowrap"><strong id="heroCalorie" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroCalorieGoal" class="text-[16px] text-gray-500">/ 1,600kcal</span></span>
+              </div>
+              <div class="mt-2 h-3.5 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroCalorieBar" class="h-full rounded-full bg-emerald-500" style="width:0%"></div></div>
+            </div>
+          </button>
         </section>
 
         <!-- Kept for older code paths; records now live on the 식단 이력 tab -->
@@ -420,59 +408,53 @@
       <!-- ==================== SCREEN: BLOOD PRESSURE ==================== -->
       <main id="screen-bp" class="screen-scroll hidden px-5 pt-2">
         <div class="screen-header flex items-center gap-3 mb-4">
-          <button type="button" id="btnBpBack" aria-label="뒤로" class="w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-800 shrink-0">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <button type="button" id="btnBpBack" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-200 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>이전
           </button>
-          <h1 class="flex-1 text-[26px] font-extrabold text-gray-900 tracking-tight">혈압 기록하기</h1>
+          <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight whitespace-nowrap">혈압 기록</h1>
           <span id="bpNowLabel" class="text-[16px] text-gray-500 shrink-0"></span>
         </div>
 
         <div class="flex gap-2.5 mb-3" data-ai-only>
-          <button type="button" id="btnBpShoot" class="flex-[1.6] min-h-[84px] rounded-[20px] bg-emerald-600 text-white px-4 flex items-center gap-3 text-left">
+          <button type="button" id="btnBpShoot" class="flex-1 min-w-0 min-h-[84px] rounded-[20px] bg-emerald-700 text-white px-3.5 flex items-center gap-2.5 text-left">
             <svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            <span class="flex flex-col"><span class="text-[19px] font-extrabold">혈압계 화면 찍기</span><span class="text-[15px] text-white/90">숫자를 자동으로 읽어드려요</span></span>
+            <span class="flex flex-col min-w-0"><span class="text-[19px] font-extrabold whitespace-nowrap">혈압계 화면 찍기</span><span class="text-[16px] text-white/90">숫자를 읽어드려요</span></span>
           </button>
-          <button type="button" id="btnBpAlbum" class="flex-1 min-h-[84px] rounded-[20px] bg-white border border-gray-200 text-[17px] font-bold text-gray-800 flex items-center justify-center gap-2">
+          <button type="button" id="btnBpAlbum" class="w-[clamp(96px,30%,170px)] shrink-0 min-h-[84px] rounded-[20px] bg-white border-2 border-gray-200 text-[17px] font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>앨범에서</button>
         </div>
 
         <section class="soft-card p-4 mb-3">
-          <div class="grid grid-cols-3 divide-x divide-gray-200">
-            <div class="flex flex-col items-center px-1">
-              <label for="bpInSys" class="text-[16px] font-medium text-gray-600">수축기 (최고)</label>
-              <div class="flex items-baseline gap-1 mt-1">
-                <input id="bpInSys" type="number" inputmode="numeric" class="w-[84px] text-center bg-transparent text-[40px] font-extrabold text-gray-900 leading-tight focus:outline-none focus:bg-emerald-50 rounded-xl" />
+          <div>
+            <div class="flex items-center gap-2 py-3 border-b border-gray-100">
+              <label for="bpInSys" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최고 혈압</span><span class="block text-[15px] font-medium text-gray-500">수축기</span></label>
+              <button type="button" data-bp-step="Sys" data-d="-1" aria-label="최고 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <div class="flex flex-col items-center w-[76px] shrink-0">
+                <input id="bpInSys" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
+                <span class="text-[15px] text-gray-500">mmHg</span>
               </div>
-              <span class="text-[15px] text-gray-500 -mt-1">mmHg</span>
-              <div class="flex gap-2 mt-2">
-                <button type="button" data-bp-step="Sys" data-d="-1" aria-label="수축기 (최고) 1 내리기" class="w-12 h-12 rounded-full bg-gray-100 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                <button type="button" data-bp-step="Sys" data-d="1" aria-label="수축기 (최고) 1 올리기" class="w-12 h-12 rounded-full bg-gray-100 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-              </div>
+              <button type="button" data-bp-step="Sys" data-d="1" aria-label="최고 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
-            <div class="flex flex-col items-center px-1">
-              <label for="bpInDia" class="text-[16px] font-medium text-gray-600">이완기 (최저)</label>
-              <div class="flex items-baseline gap-1 mt-1">
-                <input id="bpInDia" type="number" inputmode="numeric" class="w-[84px] text-center bg-transparent text-[40px] font-extrabold text-gray-900 leading-tight focus:outline-none focus:bg-emerald-50 rounded-xl" />
+            <div class="flex items-center gap-2 py-3 border-b border-gray-100">
+              <label for="bpInDia" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최저 혈압</span><span class="block text-[15px] font-medium text-gray-500">이완기</span></label>
+              <button type="button" data-bp-step="Dia" data-d="-1" aria-label="최저 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <div class="flex flex-col items-center w-[76px] shrink-0">
+                <input id="bpInDia" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
+                <span class="text-[15px] text-gray-500">mmHg</span>
               </div>
-              <span class="text-[15px] text-gray-500 -mt-1">mmHg</span>
-              <div class="flex gap-2 mt-2">
-                <button type="button" data-bp-step="Dia" data-d="-1" aria-label="이완기 (최저) 1 내리기" class="w-12 h-12 rounded-full bg-gray-100 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                <button type="button" data-bp-step="Dia" data-d="1" aria-label="이완기 (최저) 1 올리기" class="w-12 h-12 rounded-full bg-gray-100 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-              </div>
+              <button type="button" data-bp-step="Dia" data-d="1" aria-label="최저 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
-            <div class="flex flex-col items-center px-1">
-              <label for="bpInPulse" class="text-[16px] font-medium text-gray-600">맥박</label>
-              <div class="flex items-baseline gap-1 mt-1">
-                <input id="bpInPulse" type="number" inputmode="numeric" class="w-[84px] text-center bg-transparent text-[40px] font-extrabold text-gray-900 leading-tight focus:outline-none focus:bg-emerald-50 rounded-xl" />
+            <div class="flex items-center gap-2 py-3">
+              <label for="bpInPulse" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">맥박</span></label>
+              <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <div class="flex flex-col items-center w-[76px] shrink-0">
+                <input id="bpInPulse" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
+                <span class="text-[15px] text-gray-500">bpm</span>
               </div>
-              <span class="text-[15px] text-gray-500 -mt-1">bpm</span>
-              <div class="flex gap-2 mt-2">
-                <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 rounded-full bg-gray-100 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 rounded-full bg-gray-100 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-              </div>
+              <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-200 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
           </div>
-          <div id="bpStatusBox" class="mt-4 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2"></div>
+          <div id="bpStatusBox" class="mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2"></div>
         </section>
 
         <section class="soft-card p-4 mb-4">
@@ -646,71 +628,39 @@
           </select>
         </div>
 
-        <!-- Weekly Summary Card -->
-        <section class="soft-card p-5 mb-5">
-          <div class="flex items-baseline justify-between">
-            <h2 class="text-[20px] font-extrabold text-gray-900">이번 주 요약</h2>
-            <span id="histWeekRange" class="text-[16px] font-medium text-gray-500"></span>
-          </div>
-          <p class="text-[16px] text-gray-500 mt-1 mb-3.5">혈압 식단 판정</p>
+        <!-- Week of the picked day (swipe sideways for other weeks) -->
+        <div id="histWeekStrip" data-no-swipe class="grid grid-cols-7 gap-1.5 mb-5 text-center"></div>
 
-          <div class="grid grid-cols-3 gap-2.5 mb-4">
-            <div class="rounded-2xl bg-emerald-50 py-4 flex flex-col items-center justify-center gap-1">
-              <strong id="histCountGood" class="text-[44px] leading-none font-extrabold text-emerald-700">0</strong>
-              <span class="text-[20px] font-bold text-emerald-800">양호</span>
-            </div>
-            <div class="rounded-2xl bg-amber-50 py-4 flex flex-col items-center justify-center gap-1">
-              <strong id="histCountCaution" class="text-[44px] leading-none font-extrabold text-amber-700">0</strong>
-              <span class="text-[20px] font-bold text-amber-800">주의</span>
-            </div>
-            <div class="rounded-2xl bg-rose-50 py-4 flex flex-col items-center justify-center gap-1">
-              <strong id="histCountDanger" class="text-[44px] leading-none font-extrabold text-rose-700">0</strong>
-              <span class="text-[20px] font-bold text-rose-800">위험</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 pt-4 border-t border-gray-100 divide-x divide-gray-200">
-            <div class="pr-2">
-              <div id="histAvgCal" class="text-[26px] leading-tight font-extrabold text-gray-900">0<span class="text-[16px] font-medium text-gray-600">kcal</span></div>
-              <div class="text-[16px] text-gray-500 mt-1">하루 평균</div>
-            </div>
-            <div class="px-3">
-              <div id="histGoalDays" class="text-[26px] leading-tight font-extrabold text-gray-900">0<span class="text-[16px] font-medium text-gray-600">/7일</span></div>
-              <div class="text-[16px] text-gray-500 mt-1">목표 달성</div>
-            </div>
-            <div class="pl-3">
-              <div id="histWeightDelta" class="text-[26px] leading-tight font-extrabold text-gray-900">0.0<span class="text-[16px] font-medium">kg</span></div>
-              <div class="text-[16px] text-gray-500 mt-1">체중 변화</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Weekly Date Strip -->
-        <div id="histWeekStrip" class="overflow-x-auto flex gap-2 mb-5 text-center snap-x snap-mandatory pb-1" style="scrollbar-width:none;scroll-behavior:smooth"></div>
-
-        <!-- Filter Chips -->
-        <div class="mb-4">
-          <div id="histFilterChips" class="grid grid-cols-4 gap-2">
-            <button type="button" data-filter="all" class="filter-chip">전체</button>
-            <button type="button" data-filter="good" class="filter-chip">양호</button>
-            <button type="button" data-filter="caution" class="filter-chip">주의</button>
-            <button type="button" data-filter="danger" class="filter-chip">위험</button>
-          </div>
-          <button type="button" id="btnHistShowAllDays" class="hidden mt-2 min-h-[48px] text-[17px] font-bold text-emerald-700 flex items-center gap-0.5">모든 날짜 보기<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
+        <!-- Picked day title -->
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-3">
+          <h2 id="histDayTitle" class="text-[22px] font-extrabold text-gray-900 tracking-tight"></h2>
+          <span id="histDayCount" class="text-[17px] text-gray-500"></span>
         </div>
 
-        <!-- Record button (in the page flow, so it never covers a card) -->
-        <button type="button" id="btnHistRecord" class="w-full mb-4 min-h-[60px] px-6 rounded-[18px] bg-emerald-600 text-white text-[20px] font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>식단 찍기
-        </button>
+        <!-- Meal-time chips -->
+        <div id="histFilterChips" class="flex gap-2 mb-4">
+          <button type="button" data-filter="all" class="filter-chip">전체</button>
+          <button type="button" data-filter="아침" class="filter-chip">아침</button>
+          <button type="button" data-filter="점심" class="filter-chip">점심</button>
+          <button type="button" data-filter="저녁" class="filter-chip">저녁</button>
+        </div>
 
         <!-- Meal List -->
         <div id="histMealList" class="space-y-3"></div>
 
-        <!-- Week count / clear selected day -->
-        <button type="button" id="btnHistExpandWeek" class="w-full mt-4 min-h-[48px] text-[17px] font-medium text-gray-600"></button>
-        <div class="h-4"></div>
+        <!-- Record button: stays at the bottom above the menu; the list ends above it -->
+        <div class="hist-record-bar">
+          <button type="button" id="btnHistRecord" class="w-full min-h-[60px] px-6 rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>식단 찍기
+          </button>
+        </div>
 
+        <!-- Kept for older code paths (week summary now lives on the 리포트 tab) -->
+        <div class="hidden">
+          <span id="histWeekRange"></span><span id="histCountGood"></span><span id="histCountCaution"></span><span id="histCountDanger"></span>
+          <span id="histAvgCal"></span><span id="histGoalDays"></span><span id="histWeightDelta"></span>
+          <button type="button" id="btnHistShowAllDays"></button><button type="button" id="btnHistExpandWeek"></button>
+        </div>
       </main>
 
       <!-- ==================== SCREEN 4: REPORT ==================== -->
@@ -1280,9 +1230,9 @@
       }
 
       function rateBpReading(sys, dia) {
-        if (sys >= 140 || dia >= 90) return { key: 'high', text: '높음', color: 'text-rose-600', pill: 'bg-rose-50 text-rose-700', box: 'bg-rose-50 text-rose-800', dot: 'bg-rose-500', msg: '높아요 (140 / 90 이상). 자주 그러면 병원과 상담하세요' };
-        if (sys >= 130 || dia >= 85) return { key: 'caution', text: '주의', color: 'text-amber-600', pill: 'bg-amber-50 text-amber-700', box: 'bg-amber-50 text-amber-900', dot: 'bg-amber-500', msg: '조금 높아요 (130~139 / 85~89)' };
-        return { key: 'ok', text: '정상', color: 'text-emerald-600', pill: 'bg-emerald-50 text-emerald-700', box: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500', msg: '정상 범위예요 (130 / 85 미만)' };
+        if (sys >= 140 || dia >= 90) return { key: 'high', text: '높음', color: 'text-rose-600', pill: 'bg-rose-50 text-rose-700', box: 'bg-rose-50 text-rose-800', dot: 'bg-rose-500', msg: '높아요 (140/90 이상). 자주 그러면 병원과 상담하세요' };
+        if (sys >= 130 || dia >= 85) return { key: 'caution', text: '주의', color: 'text-amber-600', pill: 'bg-amber-50 text-amber-700', box: 'bg-amber-50 text-amber-900', dot: 'bg-amber-500', msg: '조금 높아요 (130~139/85~89)' };
+        return { key: 'ok', text: '정상', color: 'text-emerald-600', pill: 'bg-emerald-50 text-emerald-700', box: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500', msg: '정상 혈압 범위예요 (130/85 미만)' };
       }
 
       function calcMealTotals(items) {
@@ -1566,7 +1516,7 @@
         document.getElementById('bpInDia').value = last.dia;
         document.getElementById('bpInPulse').value = state.latestPulse || 72;
         updateBpStatus();
-        const rows = state.vitalsHistory.filter(v => v.sys && v.dia).slice(-5).reverse();
+        const rows = state.vitalsHistory.filter(v => v.sys && v.dia).slice(-3).reverse();
         document.getElementById('bpRecentList').innerHTML = rows.length ? rows.map(v => {
           const st = rateBpReading(v.sys, v.dia);
           return `<div class="flex items-center justify-between py-3 text-[17px]">
@@ -1605,11 +1555,14 @@
         const bpPill = document.getElementById('homeBpPill');
         if (state.latestBp && state.latestBp.sys) {
           const st = rateBpReading(state.latestBp.sys, state.latestBp.dia);
-          bpVal.textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia}`;
+          const lastV = state.vitalsHistory.filter(v => v.sys && v.dia).slice(-1)[0];
+          document.getElementById('homeBpLabel').textContent = lastV && lastV.date !== TODAY_ISO ? '최근 혈압' : '오늘 혈압';
+          bpVal.textContent = `${state.latestBp.sys}/${state.latestBp.dia}`;
           bpPill.textContent = st.text;
           bpPill.className = `shrink-0 px-2.5 py-0.5 rounded-full text-[15px] font-bold whitespace-nowrap ${st.pill}`;
         } else {
-          bpVal.textContent = '혈압 기록 전';
+          document.getElementById('homeBpLabel').textContent = '오늘 혈압';
+          bpVal.textContent = '기록 전';
           bpPill.className = 'hidden';
         }
         if (state.latestBp) {
@@ -2444,85 +2397,88 @@
         document.getElementById('histGoalDays').innerHTML = `${goalDays}<span class="text-[16px] font-medium text-gray-600">/${Math.max(dayKeys.length, 7)}일</span>`;
         document.getElementById('histWeightDelta').innerHTML = `${Number(wDiff) > 0 ? '+' : ''}${wDiff}<span class="text-[16px] font-medium">kg</span>`;
 
-        // Week date strip
-        const strip = document.getElementById('histWeekStrip');
-        // two weeks back to two days ahead, so the picked day can always sit in the middle
+        // Week strip: Mon–Sun of the week holding the picked day (today by default)
+        if (!histSelectedDate || histSelectedDate > TODAY_ISO) histSelectedDate = TODAY_ISO;
         const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-        const stripDates = Array.from({ length: 16 }, (_, i) => {
-          const date = isoOffset(i - 13);
-          return { date, day: DAY_NAMES[new Date(date + 'T12:00:00').getDay()], num: Number(date.split('-')[2]), future: i > 13 };
+        const pickedDate = new Date(histSelectedDate + 'T12:00:00');
+        const monday = new Date(pickedDate);
+        monday.setDate(pickedDate.getDate() - ((pickedDate.getDay() + 6) % 7));
+        const weekDays = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(monday); d.setDate(monday.getDate() + i);
+          const date = toIso(d);
+          return { date, day: DAY_NAMES[d.getDay()], num: d.getDate(), future: date > TODAY_ISO };
         });
-        strip.innerHTML = stripDates.map(w => {
+        const worstDot = date => {
+          const dayMeals = state.meals.filter(m => m.date === date);
+          if (!dayMeals.length) return 'bg-transparent';
+          const keys = dayMeals.map(m => rateMealBp(calcMealTotals(m.items).sodium, sGoal).key);
+          return keys.includes('danger') ? 'bg-rose-500' : keys.includes('caution') ? 'bg-amber-500' : 'bg-emerald-500';
+        };
+        const monthSel = document.getElementById('historyMonthSelect');
+        if (monthSel) monthSel.value = histSelectedDate.slice(0, 7);
+        const strip = document.getElementById('histWeekStrip');
+        strip.innerHTML = weekDays.map(w => {
           const active = histSelectedDate === w.date;
-          const dayMeals = state.meals.filter(m => m.date === w.date);
-          let dotColor = 'bg-transparent';
-          if (dayMeals.length) {
-            const worst = dayMeals.reduce((acc, m) => {
-              const r = rateMealBp(calcMealTotals(m.items).sodium, sGoal).key;
-              if (r === 'danger') return 'danger';
-              if (r === 'caution' && acc !== 'danger') return 'caution';
-              return acc;
-            }, 'good');
-            dotColor = worst === 'danger' ? 'bg-rose-500' : worst === 'caution' ? 'bg-amber-500' : 'bg-emerald-500';
-          }
+          const tone = active ? 'bg-emerald-700 border-emerald-700 text-white'
+            : w.date === TODAY_ISO ? 'bg-white border-emerald-500 text-gray-900'
+            : 'bg-white border-gray-200 text-gray-900';
           return `
-            <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} class="hist-day snap-center shrink-0 flex flex-col items-center gap-1.5 py-3 rounded-[20px] border transition ${w.future ? 'opacity-40 ' : ''}${active ? 'bg-emerald-800 border-emerald-800 text-white' : w.date === TODAY_ISO ? 'bg-white border-emerald-400 text-gray-900' : 'bg-white border-gray-200 text-gray-900'}">
-              <span class="text-[18px] font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.date === TODAY_ISO ? '오늘' : w.day}</span>
-              <span class="text-[30px] font-extrabold leading-none">${w.num}</span>
-              <span class="w-3 h-3 rounded-full ${dotColor}"></span>
-            </button>
-          `;
+            <div class="flex flex-col items-center gap-1.5">
+              <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full flex flex-col items-center gap-0.5 py-2.5 rounded-[16px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
+                <span class="text-[17px] font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.day}</span>
+                <span class="hist-day-num font-extrabold leading-none">${w.num}</span>
+              </button>
+              <span class="w-2.5 h-2.5 rounded-full ${worstDot(w.date)}"></span>
+            </div>`;
         }).join('');
-        // keep today (or the picked day) in the middle of the 5 visible days
-        const focus = strip.querySelector(`[data-week-date="${histSelectedDate || TODAY_ISO}"]`);
-        if (focus) {
-          const prev = strip.style.scrollBehavior;
-          strip.style.scrollBehavior = 'auto';
-          strip.scrollLeft += focus.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - focus.offsetWidth) / 2;
-          strip.style.scrollBehavior = prev;
-        }
         strip.querySelectorAll('[data-week-date]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const d = btn.dataset.weekDate;
-            histSelectedDate = histSelectedDate === d ? null : d;
+            histSelectedDate = btn.dataset.weekDate;
+            histFilter = 'all';
             renderHistory();
           });
         });
 
-        // Filter chip styling
+        // Picked day title + count
+        const pd = pickedDate;
+        document.getElementById('histDayTitle').textContent =
+          `${pd.getMonth() + 1}월 ${pd.getDate()}일 (${DAY_NAMES[pd.getDay()]})${histSelectedDate === TODAY_ISO ? ' 오늘' : ''} 식단`;
+        const dayMeals = state.meals.filter(m => m.date === histSelectedDate)
+          .sort((x, y) => String(x.time).localeCompare(String(y.time)));
+        document.getElementById('histDayCount').textContent = dayMeals.length ? `총 ${dayMeals.length}끼 기록됨` : '';
+
+        // Meal-time chips
         document.querySelectorAll('.filter-chip').forEach(btn => {
           const active = btn.dataset.filter === histFilter;
-          btn.className = `filter-chip min-h-[48px] px-2 whitespace-nowrap rounded-full text-[17px] font-bold transition ${active ? 'bg-emerald-950 text-white' : 'bg-white text-gray-700 border border-gray-200'}`;
+          const label = btn.dataset.filter === 'all' ? `전체 (${dayMeals.length})` : btn.dataset.filter;
+          btn.textContent = label;
+          btn.className = `filter-chip min-h-[48px] px-4 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 border-2 border-gray-200'}`;
         });
 
-        // Filtered meal list
-        const filtered = state.meals.filter(m => {
-          if (histSelectedDate && m.date !== histSelectedDate) return false;
-          if (histFilter !== 'all') {
-            const r = rateMealBp(calcMealTotals(m.items).sodium, sGoal).key;
-            if (r !== histFilter) return false;
-          }
-          return true;
-        });
+        const filtered = dayMeals.filter(m => histFilter === 'all' || m.mealType === histFilter);
+        const vit = state.vitalsHistory.find(v => v.date === histSelectedDate && v.sys && v.dia);
+        const TYPE_CLS = { '아침': 'bg-blue-600', '점심': 'bg-emerald-600', '저녁': 'bg-indigo-600', '간식': 'bg-amber-600' };
 
         const listEl = document.getElementById('histMealList');
         if (filtered.length === 0) {
-          listEl.innerHTML = `<div class="soft-card p-6 text-center text-[17px] text-gray-500">조건에 맞는 식단 기록이 없습니다.</div>`;
+          listEl.innerHTML = `<div class="soft-card p-6 text-center text-[18px] text-gray-600">${dayMeals.length ? '이 끼니 기록이 없어요' : '이 날은 기록이 없어요'}</div>`;
         } else {
           listEl.innerHTML = filtered.map(m => {
             const t = calcMealTotals(m.items);
             const bpR = rateMealBp(t.sodium, sGoal);
-            const dietR = rateMealDiet(t.calories, cGoal);
+            const dotCls = bpR.key === 'danger' ? 'bg-rose-500' : bpR.key === 'caution' ? 'bg-amber-500' : 'bg-emerald-500';
+            const type = m.mealType || '식사';
             return `
-              <button type="button" data-view-meal="${esc(m.id)}" class="soft-card w-full p-3.5 flex items-center gap-3.5 text-left">
+              <button type="button" data-view-meal="${esc(m.id)}" class="soft-card w-full p-3.5 flex items-start gap-3.5 text-left">
                 <div class="meal-thumb hist-thumb">${renderThumb(m)}</div>
                 <div class="flex-1 min-w-0">
-                  <div class="text-[20px] font-extrabold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
-                  <div class="text-[17px] text-gray-600 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · ${t.calories.toLocaleString()}kcal</div>
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
-                    <span class="px-3 py-1 rounded-full text-[16px] font-bold whitespace-nowrap ${bpR.cls}">${bpR.pill}</span>
-                    <span class="text-[16px] text-gray-600 whitespace-nowrap">나트륨 ${t.sodium.toLocaleString()}mg</span>
+                  <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-white text-[16px] font-bold whitespace-nowrap ${TYPE_CLS[type] || 'bg-gray-600'}">${esc(type)} · ${esc(m.time || '')}</span>
+                    <span class="text-[19px] font-extrabold text-rose-600 whitespace-nowrap">${t.calories.toLocaleString()}kcal</span>
                   </div>
+                  <div class="mt-1.5 text-[20px] font-extrabold text-gray-900 leading-snug line-clamp-2">${sampleTag(m)}${esc(m.title)}</div>
+                  <div class="mt-0.5 text-[16px] text-gray-600 flex flex-wrap gap-x-1.5"><span class="whitespace-nowrap">나트륨 ${t.sodium.toLocaleString()}mg</span>${vit ? `<span class="whitespace-nowrap">· 혈압 ${vit.sys}/${vit.dia}</span>` : ''}</div>
+                  <span class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[16px] font-bold whitespace-nowrap ${bpR.cls}"><span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>${bpR.pill}</span>
                 </div>
               </button>
             `;
@@ -2531,15 +2487,25 @@
           listEl.querySelectorAll('[data-view-meal]').forEach(btn => {
             btn.addEventListener('click', () => openSavedMeal(btn.dataset.viewMeal));
           });
-          listEl.querySelectorAll('[data-del-meal]').forEach(btn => {
-            btn.addEventListener('click', () => promptDeleteMeal(btn.dataset.delMeal));
-          });
         }
-
-        document.getElementById('btnHistShowAllDays').classList.toggle('hidden', !histSelectedDate);
-        const expandBtn = document.getElementById('btnHistExpandWeek');
-        expandBtn.textContent = histSelectedDate ? '선택 날짜 해제 · 전체 기록 보기 >' : `이번 주 총 ${state.meals.filter(m => WEEK_DATES.some(w => w.date === m.date)).length}건 기록`;
       }
+
+      // Swipe the week strip sideways to see the week before / after
+      (function setupWeekSwipe() {
+        const strip = document.getElementById('histWeekStrip');
+        let sx = 0, sy = 0;
+        strip.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        strip.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return;
+          const d = new Date((histSelectedDate || TODAY_ISO) + 'T12:00:00');
+          d.setDate(d.getDate() + (dx < 0 ? 7 : -7));
+          const iso = toIso(d);
+          histSelectedDate = iso > TODAY_ISO ? TODAY_ISO : iso;
+          histFilter = 'all';
+          renderHistory();
+        }, { passive: true });
+      })();
 
       function promptDeleteMeal(mealId) {
         const target = state.meals.find(m => m.id === mealId);
@@ -2961,7 +2927,11 @@
           renderHistory();
         });
         document.getElementById('historyMonthSelect').addEventListener('change', (e) => {
-          showToast(`${e.target.value.replace('-', '년 ')}월 기록을 확인합니다`, '📅');
+          const [yy, mm] = e.target.value.split('-').map(Number);
+          const last = toIso(new Date(yy, mm, 0, 12));
+          histSelectedDate = last > TODAY_ISO ? TODAY_ISO : last;
+          histFilter = 'all';
+          renderHistory();
         });
 
         // Goals form
