@@ -114,6 +114,20 @@
       box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
     }
     .home-hero { padding: 12px 0 20px; }
+    .rep-tab { min-height: 76px; border-radius: 18px; border: 2px solid #E5E7EB; background: #fff; color: #1F2937;
+      font-size: 18px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+    .rep-tab svg { width: 26px; height: 26px; }
+    .rep-tab[aria-selected="true"] { background: #047857; border-color: #047857; color: #fff; }
+    /* Home fills the whole height: the big photo button takes the space that is left */
+    #screen-home:not(.hidden) { display: flex; flex-direction: column; }
+    #screen-home .home-hero { flex: 1 0 auto; display: flex; flex-direction: column; }
+    #screen-home #btnTakePhoto { flex: 1 0 200px; max-height: 460px; }
+
+    /* Tall tablets (touch, 600px+ wide and 1000px+ tall, e.g. Galaxy Tab portrait): scale the whole
+       app up so it fills the screen. Phones and the unfolded Fold already fit and stay as they are. */
+    :root { --ui-zoom: 1; }
+    @media (pointer: coarse) and (min-width: 600px) and (min-height: 1000px) { :root { --ui-zoom: 1.4; } }
+    body { zoom: var(--ui-zoom); }
     /* No gap above the sticky title bar, so content never peeks out above it */
     .screen-scroll { padding-top: 0 !important; }
     /* Home greeting scrolls away with the page; only the other screens keep a fixed title */
@@ -187,8 +201,8 @@
        so the top bar and the bottom menu never move. */
     @media all {
       html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-      .app-stage { min-height: 0; height: 100vh; height: 100dvh; }
-      .phone-frame { min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+      .app-stage { min-height: 0; height: calc(100vh / var(--ui-zoom)); height: calc(100dvh / var(--ui-zoom)); }
+      .phone-frame { min-height: 0; height: calc(100vh / var(--ui-zoom)); height: calc(100dvh / var(--ui-zoom)); overflow: hidden; }
       .screen-scroll { overscroll-behavior: contain; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
       .bottom-nav {
         position: absolute;
@@ -665,99 +679,62 @@
 
       <!-- ==================== SCREEN 4: REPORT ==================== -->
       <main id="screen-report" class="screen-scroll hidden px-5 pt-2">
-        <div class="screen-header flex items-center justify-between mb-4">
-          <div>
-            <p class="text-[14px] font-bold text-emerald-600">건강 추이 분석</p>
-            <h1 class="text-[22px] font-extrabold text-gray-900 tracking-tight">리포트</h1>
+        <div class="screen-header flex items-center justify-between gap-3 mb-4">
+          <div class="min-w-0">
+            <p class="text-[16px] font-semibold text-gray-600">건강 추이 분석</p>
+            <h1 class="text-[30px] leading-tight font-extrabold text-gray-900 tracking-tight">리포트</h1>
           </div>
-          <button type="button" id="btnLogVitals" class="px-3 py-1.5 rounded-full bg-emerald-500 text-white text-[14px] font-bold shadow-sm hover:bg-emerald-600 transition">
-            + 혈압·체중 기록
+          <button type="button" id="btnLogVitals" class="shrink-0 min-h-[52px] px-4 rounded-[16px] bg-emerald-700 text-white text-[17px] font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>혈압·체중 기록
           </button>
         </div>
 
-        <!-- KPI Summary Row -->
-        <div class="grid grid-cols-3 gap-2 mb-4">
-          <div class="soft-card p-3 text-center">
-            <div class="text-[14px] font-semibold text-gray-400 mb-0.5">평균 나트륨</div>
-            <div id="repAvgSodium" class="text-[14px] font-extrabold text-gray-900">0mg</div>
-            <div id="repSodiumStatus" class="text-[14px] font-bold text-emerald-600 mt-0.5">양호</div>
+        <!-- One-line health summary -->
+        <h2 class="text-[20px] font-extrabold text-gray-900 mb-2">한 줄 건강 요약</h2>
+        <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 p-4 mb-6 flex gap-3">
+          <svg class="w-11 h-11 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          <div class="min-w-0 flex-1">
+            <p id="repSummaryLine1" class="text-[21px] leading-snug font-extrabold text-emerald-900"></p>
+            <p id="repSummaryLine2" class="text-[19px] leading-snug font-bold text-emerald-900 mt-0.5"></p>
+            <div id="repSummaryChips" class="flex flex-wrap gap-2 mt-3"></div>
           </div>
-          <div class="soft-card p-3 text-center">
-            <div class="text-[14px] font-semibold text-gray-400 mb-0.5">최근 혈압</div>
-            <div id="repLatestBp" class="text-[14px] font-extrabold text-gray-900">128/82</div>
-            <div id="repBpStatus" class="text-[14px] font-bold text-emerald-600 mt-0.5">정상</div>
-          </div>
-          <div class="soft-card p-3 text-center">
-            <div class="text-[14px] font-semibold text-gray-400 mb-0.5">현재 체중</div>
-            <div id="repLatestWeight" class="text-[14px] font-extrabold text-gray-900">71.4kg</div>
-            <div id="repWeightDiff" class="text-[14px] font-bold text-emerald-600 mt-0.5">-0.6kg</div>
-          </div>
-        </div>
+        </section>
 
-        <button type="button" id="btnOpenPrintReport" class="w-full mb-4 py-3 rounded-2xl bg-white border border-emerald-300 text-emerald-700 text-[15px] font-extrabold shadow-sm hover:bg-mint-50 transition">
-          📄 병원 제출용 보고서 만들기
+        <!-- Doctor report -->
+        <h2 class="text-[20px] font-extrabold text-gray-900 mb-2">병원 보고서 만들기</h2>
+        <button type="button" id="btnOpenPrintReport" class="w-full mb-6 min-h-[96px] px-4 py-4 rounded-[20px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 text-center">
+          <span class="flex items-center gap-2 text-[22px] font-extrabold">
+            <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v4h5v16H4V6h5V2zm2 6v3H8v2h3v3h2v-3h3v-2h-3V8h-2z"/></svg>병원 제출용 보고서 만들기
+          </span>
+          <span class="text-[16px] text-white/90">의사 선생님께 보여드릴 30일 기록을 인쇄·저장해요 ›</span>
         </button>
 
-        <!-- Sodium Chart -->
-        <section class="soft-card p-4 mb-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <h2 class="text-[14px] font-extrabold text-gray-900">주간 나트륨 섭취</h2>
-              <p class="text-[14px] text-gray-400" id="repSodiumTargetSub">일일 권장 목표 2,000mg 기준</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-full bg-mint-50 text-emerald-700 text-[14px] font-bold">mg</span>
-          </div>
-          <div class="relative h-48">
-            <canvas id="chartSodium"></canvas>
-          </div>
-        </section>
+        <!-- Big tabs -->
+        <div id="repTabs" class="grid grid-cols-4 gap-2 mb-5" role="tablist">
+          <button type="button" data-rep-tab="bp" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>혈압</button>
+          <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4z"/><path d="M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8" /></svg>나트륨</button>
+          <button type="button" data-rep-tab="calories" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.1-4.3 2.2-5.6.2 1.6.9 2.8 1.8 3.4C11 7 12 2 12 2z"/></svg>칼로리</button>
+          <button type="button" data-rep-tab="weight" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0L7 7zm10 0-3 7a3 3 0 0 0 6 0l-3-7z"/></svg>체중</button>
+        </div>
 
-        <!-- Calories Chart -->
-        <section class="soft-card p-4 mb-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <h2 class="text-[14px] font-extrabold text-gray-900">일별 칼로리 섭취</h2>
-              <p class="text-[14px] text-gray-400" id="repCalTargetSub">일일 목표 1,600kcal 기준</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[14px] font-bold">kcal</span>
+        <h2 id="repPanelHeading" class="text-[20px] font-extrabold text-gray-900 mb-2"></h2>
+        <section class="soft-card p-4 mb-4">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 id="repPanelTitle" class="text-[20px] font-extrabold text-gray-900"></h3>
+            <span id="repPanelUnit" class="text-[16px] text-gray-500 whitespace-nowrap"></span>
           </div>
-          <div class="relative h-48">
-            <canvas id="chartCalories"></canvas>
+          <p id="repPanelSub" class="text-[17px] text-gray-600 mt-0.5"></p>
+          <div class="relative h-[300px] mt-3">
+            <canvas id="chartReport"></canvas>
           </div>
-        </section>
-
-        <!-- Blood Pressure Chart -->
-        <section class="soft-card p-4 mb-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <h2 class="text-[14px] font-extrabold text-gray-900">혈압 추이</h2>
-              <p class="text-[14px] text-gray-400">수축기 · 이완기 (mmHg)</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[14px] font-bold">mmHg</span>
-          </div>
-          <div class="relative h-48">
-            <canvas id="chartBP"></canvas>
-          </div>
-        </section>
-
-        <!-- Weight Chart -->
-        <section class="soft-card p-4 mb-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <h2 class="text-[14px] font-extrabold text-gray-900">체중 변화</h2>
-              <p class="text-[14px] text-gray-400">최근 7일 기록</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[14px] font-bold">kg</span>
-          </div>
-          <div class="relative h-44">
-            <canvas id="chartWeight"></canvas>
-          </div>
+          <div id="repPanelLegend" class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-2 text-[16px] text-gray-700"></div>
+          <p id="repPanelFoot" class="mt-3 pt-3 border-t border-gray-100 text-[17px] text-gray-800"></p>
         </section>
 
         <!-- Medical Disclaimer -->
-        <div class="rounded-2xl bg-white/80 border border-gray-200/80 p-3.5 mb-2">
-          <p class="text-[14px] text-gray-500 leading-relaxed">
-            <strong>안내:</strong> 본 앱의 식단 판정 및 영양 수치는 일반적인 식단 기록·시뮬레이션 데모 목적이며 의학적 진단이나 처방을 대체하지 않습니다. 고혈압 등 건강 관리는 담당 전문의와 상담하세요.
+        <div class="rounded-2xl bg-white border border-gray-200 p-3.5 mb-2">
+          <p class="text-[15px] text-gray-600 leading-relaxed">
+            안내: 이 앱의 식단 판정과 영양 수치는 참고용이며 의학적 진단이나 처방을 대신하지 않아요. 건강 관리는 담당 의사와 상담하세요.
           </p>
         </div>
       </main>
@@ -2523,185 +2500,152 @@
         }
       }
 
+      let repTab = 'bp';
+      // Draws each point's number above it, big enough to read without zooming
+      const valueLabelPlugin = {
+        id: 'valueLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          chart.data.datasets.forEach((ds, di) => {
+            if (ds.noLabels) return;
+            const meta = chart.getDatasetMeta(di);
+            meta.data.forEach((el, i) => {
+              const v = ds.data[i];
+              if (v == null || v === 0) return;
+              ctx.save();
+              ctx.font = '800 16px "Noto Sans KR", sans-serif';
+              ctx.fillStyle = '#111827';
+              ctx.textAlign = 'center';
+              ctx.fillText(ds.fmt ? ds.fmt(v) : v, el.x, el.y - 12);
+              ctx.restore();
+            });
+          });
+        }
+      };
+      // Soft green band behind the chart for the healthy range
+      const bandPlugin = {
+        id: 'goodBand',
+        beforeDatasetsDraw(chart, _, opts) {
+          if (!opts || opts.to == null) return;
+          const { ctx, chartArea, scales } = chart;
+          const top = scales.y.getPixelForValue(opts.to), bottom = scales.y.getPixelForValue(opts.from ?? scales.y.min);
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+          ctx.fillRect(chartArea.left, top, chartArea.right - chartArea.left, bottom - top);
+          if (opts.label) {
+            ctx.font = '500 14px "Noto Sans KR", sans-serif'; ctx.fillStyle = '#047857'; ctx.textAlign = 'center';
+            ctx.fillText(opts.label, (chartArea.left + chartArea.right) / 2, bottom - 10);
+          }
+          ctx.restore();
+        }
+      };
+
       function renderReport() {
         const sGoal = state.goals.sodium;
         const cGoal = state.goals.calories;
-
-        // Aggregate daily sodium & calories across WEEK_DATES
-        const labels = WEEK_DATES.map(w => `${w.day}(${w.num})`);
-        const sodiumData = WEEK_DATES.map(w => {
-          return state.meals.filter(m => m.date === w.date).reduce((acc, m) => acc + calcMealTotals(m.items).sodium, 0);
+        const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+        const days = Array.from({ length: 7 }, (_, i) => {
+          const date = isoOffset(i - 6);
+          const d = new Date(date + 'T12:00:00');
+          return { date, label: [`${d.getDate()}일`, `(${DAY_NAMES[d.getDay()]})`], dayName: DAY_NAMES[d.getDay()] };
         });
-        const calData = WEEK_DATES.map(w => {
-          return state.meals.filter(m => m.date === w.date).reduce((acc, m) => acc + calcMealTotals(m.items).calories, 0);
+        const sumDay = (date, key) => state.meals.filter(m => m.date === date).reduce((a, m) => a + calcMealTotals(m.items)[key], 0);
+        const sodium = days.map(d => sumDay(d.date, 'sodium'));
+        const cal = days.map(d => sumDay(d.date, 'calories'));
+        const vit = days.map(d => state.vitalsHistory.find(v => v.date === d.date) || {});
+        const bpDays = vit.filter(v => v.sys && v.dia);
+        const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+        const avgSys = avg(bpDays.map(v => v.sys)), avgDia = avg(bpDays.map(v => v.dia));
+        const bpAvgSt = avgSys ? rateBpReading(avgSys, avgDia) : null;
+        const overDays = days.filter((d, i) => sodium[i] > sGoal);
+
+        // One-line summary
+        const line1 = !bpAvgSt ? '이번 주 혈압 기록이 아직 없어요.'
+          : bpAvgSt.key === 'ok' ? '이번 주 혈압은 정상이에요.'
+          : bpAvgSt.key === 'caution' ? '이번 주 혈압이 조금 높아요.' : '이번 주 혈압이 높아요. 병원과 상담하세요.';
+        const loggedDays = sodium.filter(v => v > 0).length;
+        const line2 = !loggedDays ? '식단을 찍으면 짠 정도를 알려드려요.'
+          : overDays.length === 0 ? '짠 음식을 잘 피하셨어요.'
+          : overDays.length === 1 ? `${overDays[0].dayName}요일에만 조금 짠 음식을 드셨어요.`
+          : `${overDays.length}일은 짠 음식을 많이 드셨어요.`;
+        document.getElementById('repSummaryLine1').textContent = line1;
+        document.getElementById('repSummaryLine2').textContent = line2;
+        const chip = t => `<span class="px-3 py-1.5 rounded-xl bg-white text-[16px] font-bold text-emerald-900 whitespace-nowrap">${t}</span>`;
+        document.getElementById('repSummaryChips').innerHTML =
+          (avgSys ? chip(`평균 혈압 ${avgSys}/${avgDia} (${bpAvgSt.text})`) : '') +
+          (loggedDays ? chip(overDays.length ? `나트륨 ${overDays.length}일 목표 초과` : '나트륨 매일 목표 안') : '');
+
+        // Tabs
+        document.querySelectorAll('[data-rep-tab]').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.repTab === repTab)));
+        const labels = days.map(d => d.label);
+        const setText = (id, t) => { document.getElementById(id).textContent = t; };
+        const legend = items => items.map(([c, t]) => `<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:${c}"></span>${t}</span>`).join('');
+        const legendEl = document.getElementById('repPanelLegend');
+        const lastV = state.vitalsHistory.filter(v => v.sys && v.dia).slice(-1)[0];
+
+        let config;
+        const baseOpts = (y, band) => ({
+          responsive: true, maintainAspectRatio: false, animation: false,
+          layout: { padding: { top: 26, left: 6, right: 6 } },
+          plugins: { legend: { display: false }, tooltip: { enabled: false }, goodBand: band || {} },
+          scales: {
+            y: Object.assign({ display: false, grace: '12%' }, y),
+            x: { grid: { display: false }, ticks: { font: { size: 15 }, color: '#374151', maxRotation: 0, autoSkip: false } }
+          }
         });
-
-        const activeSodiumDays = sodiumData.filter(v => v > 0);
-        const avgSodium = activeSodiumDays.length ? Math.round(activeSodiumDays.reduce((a, b) => a + b, 0) / activeSodiumDays.length) : 0;
-        const bpSt = state.latestBp ? rateBpReading(state.latestBp.sys, state.latestBp.dia) : { text: '기록 없음', color: 'text-gray-400' };
-        const wStart = state.vitalsHistory[0]?.weight ?? state.latestWeight;
-        const wDiff = state.latestWeight == null ? '0.0' : (state.latestWeight - wStart).toFixed(1);
-
-        document.getElementById('repAvgSodium').textContent = `${avgSodium.toLocaleString()}mg`;
-        const sStatus = document.getElementById('repSodiumStatus');
-        sStatus.textContent = avgSodium > sGoal ? '초과' : avgSodium > sGoal * 0.75 ? '주의' : '양호';
-        sStatus.className = `text-[14px] font-bold mt-0.5 ${avgSodium > sGoal ? 'text-rose-600' : avgSodium > sGoal * 0.75 ? 'text-amber-600' : 'text-emerald-600'}`;
-
-        document.getElementById('repLatestBp').textContent = state.latestBp ? `${state.latestBp.sys}/${state.latestBp.dia}` : '-';
-        const repBpSt = document.getElementById('repBpStatus');
-        repBpSt.textContent = bpSt.text;
-        repBpSt.className = `text-[14px] font-bold mt-0.5 ${bpSt.color}`;
-
-        document.getElementById('repLatestWeight').textContent = state.latestWeight == null ? '-' : `${Number(state.latestWeight).toFixed(1)}kg`;
-        document.getElementById('repWeightDiff').textContent = `${Number(wDiff) > 0 ? '+' : ''}${wDiff}kg`;
-
-        document.getElementById('repSodiumTargetSub').textContent = `일일 권장 목표 ${sGoal.toLocaleString()}mg 기준`;
-        document.getElementById('repCalTargetSub').textContent = `일일 목표 ${cGoal.toLocaleString()}kcal 기준`;
+        if (repTab === 'bp') {
+          setText('repPanelHeading', '혈압 추이');
+          setText('repPanelTitle', '이번 주 혈압 변화');
+          setText('repPanelUnit', '단위 mmHg');
+          setText('repPanelSub', !bpAvgSt ? '혈압을 기록하면 여기에 그려져요' : bpAvgSt.key === 'ok' ? '최고·최저 혈압 모두 정상 범위예요' : bpAvgSt.msg);
+          legendEl.innerHTML = legend([['#E11D48', '최고 혈압 (수축기)'], ['#10B981', '최저 혈압 (이완기)']]);
+          setText('repPanelFoot', lastV ? `가장 최근 혈압: ${lastV.sys} / ${lastV.dia} mmHg (${friendlyDate(lastV.date)}${lastV.time ? ' ' + lastV.time : ''} ${rateBpReading(lastV.sys, lastV.dia).text})` : '아직 혈압 기록이 없어요');
+          config = { type: 'line', data: { labels, datasets: [
+            { data: vit.map(v => v.sys ?? null), borderColor: '#E11D48', backgroundColor: '#E11D48', pointRadius: 6, borderWidth: 3, spanGaps: true },
+            { data: vit.map(v => v.dia ?? null), borderColor: '#10B981', backgroundColor: '#10B981', pointRadius: 6, borderWidth: 3, spanGaps: true }
+          ] }, options: baseOpts({ min: 40, max: 165 }, { from: 40, to: 130, label: '정상 범위 (130/85 미만)' }) };
+        } else if (repTab === 'sodium') {
+          setText('repPanelHeading', '나트륨 추이');
+          setText('repPanelTitle', '하루 나트륨');
+          setText('repPanelUnit', '단위 mg');
+          setText('repPanelSub', `목표 ${sGoal.toLocaleString()}mg · ${overDays.length ? overDays.length + '일 초과' : '모두 목표 안'}`);
+          legendEl.innerHTML = legend([['#10B981', '목표 안'], ['#F59E0B', '목표 가까움'], ['#F43F5E', '목표 넘음']]);
+          setText('repPanelFoot', `기록한 날 평균: ${(avg(sodium.filter(v => v > 0)) || 0).toLocaleString()}mg`);
+          config = { type: 'bar', data: { labels, datasets: [
+            { data: sodium, fmt: v => v.toLocaleString(), backgroundColor: sodium.map(v => v > sGoal ? '#F43F5E' : v > sGoal * 0.75 ? '#F59E0B' : '#10B981'), borderRadius: 8, barPercentage: 0.62 },
+            { type: 'line', data: labels.map(() => sGoal), noLabels: true, borderColor: '#047857', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }
+          ] }, options: baseOpts({ beginAtZero: true }) };
+        } else if (repTab === 'calories') {
+          setText('repPanelHeading', '칼로리 추이');
+          setText('repPanelTitle', '하루 칼로리');
+          setText('repPanelUnit', '단위 kcal');
+          const overC = cal.filter(v => v > cGoal).length;
+          setText('repPanelSub', `목표 ${cGoal.toLocaleString()}kcal · ${overC ? overC + '일 초과' : '모두 목표 안'}`);
+          legendEl.innerHTML = legend([['#10B981', '목표 안'], ['#F43F5E', '목표 넘음']]);
+          setText('repPanelFoot', `기록한 날 평균: ${(avg(cal.filter(v => v > 0)) || 0).toLocaleString()}kcal`);
+          config = { type: 'bar', data: { labels, datasets: [
+            { data: cal, fmt: v => v.toLocaleString(), backgroundColor: cal.map(v => v > cGoal ? '#F43F5E' : '#10B981'), borderRadius: 8, barPercentage: 0.62 },
+            { type: 'line', data: labels.map(() => cGoal), noLabels: true, borderColor: '#047857', borderDash: [6, 5], borderWidth: 2, pointRadius: 0 }
+          ] }, options: baseOpts({ beginAtZero: true }) };
+        } else {
+          const w = vit.map(v => v.weight ?? null);
+          const known = state.vitalsHistory.filter(v => v.weight != null);
+          setText('repPanelHeading', '체중 추이');
+          setText('repPanelTitle', '이번 주 체중');
+          setText('repPanelUnit', '단위 kg');
+          const diff = known.length > 1 ? (known[known.length - 1].weight - known[0].weight).toFixed(1) : null;
+          setText('repPanelSub', diff == null ? '체중을 기록하면 변화를 보여드려요' : `처음 기록보다 ${Number(diff) > 0 ? '+' : ''}${diff}kg`);
+          legendEl.innerHTML = '';
+          setText('repPanelFoot', state.latestWeight != null ? `지금 체중: ${Number(state.latestWeight).toFixed(1)}kg` : '아직 체중 기록이 없어요');
+          config = { type: 'line', data: { labels, datasets: [
+            { data: w, fmt: v => Number(v).toFixed(1), borderColor: '#0284C7', backgroundColor: '#0284C7', pointRadius: 6, borderWidth: 3, spanGaps: true }
+          ] }, options: baseOpts({ grace: '30%' }) };
+        }
 
         if (typeof Chart === 'undefined') return;
-
-        // 1. Sodium Bar Chart + Target Line
-        destroyChart('sodium');
-        chartInstances.sodium = new Chart(document.getElementById('chartSodium'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: '섭취 나트륨(mg)',
-                data: sodiumData,
-                backgroundColor: sodiumData.map(v => v > sGoal ? '#F43F5E' : v > sGoal * 0.75 ? '#F59E0B' : '#10B981'),
-                borderRadius: 6,
-                barPercentage: 0.58
-              },
-              {
-                label: '목표선',
-                data: labels.map(() => sGoal),
-                type: 'line',
-                borderColor: '#047857',
-                borderDash: [5, 4],
-                borderWidth: 2,
-                pointRadius: 0,
-                fill: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
-            scales: {
-              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
-              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
-            }
-          }
-        });
-
-        // 2. Calories Bar Chart + Target Line
-        destroyChart('calories');
-        chartInstances.calories = new Chart(document.getElementById('chartCalories'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: '섭취 칼로리(kcal)',
-                data: calData,
-                backgroundColor: calData.map(v => v > cGoal ? '#F43F5E' : '#F59E0B'),
-                borderRadius: 6,
-                barPercentage: 0.58
-              },
-              {
-                label: '목표선',
-                data: labels.map(() => cGoal),
-                type: 'line',
-                borderColor: '#D97706',
-                borderDash: [5, 4],
-                borderWidth: 2,
-                pointRadius: 0,
-                fill: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
-            scales: {
-              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
-              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
-            }
-          }
-        });
-
-        // 3. BP Line Chart
-        destroyChart('bp');
-        const bpLabels = state.vitalsHistory.map(v => v.label);
-        chartInstances.bp = new Chart(document.getElementById('chartBP'), {
-          type: 'line',
-          data: {
-            labels: bpLabels,
-            datasets: [
-              {
-                label: '수축기(mmHg)',
-                data: state.vitalsHistory.map(v => v.sys),
-                borderColor: '#E11D48',
-                backgroundColor: 'rgba(225, 29, 72, 0.08)',
-                tension: 0.35,
-                pointRadius: 3.5,
-                borderWidth: 2.2,
-                fill: false
-              },
-              {
-                label: '이완기(mmHg)',
-                data: state.vitalsHistory.map(v => v.dia),
-                borderColor: '#10B981',
-                backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                tension: 0.35,
-                pointRadius: 3.5,
-                borderWidth: 2.2,
-                fill: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
-            scales: {
-              y: { min: 65, max: 160, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
-              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
-            }
-          }
-        });
-
-        // 4. Weight Line Chart
-        destroyChart('weight');
-        chartInstances.weight = new Chart(document.getElementById('chartWeight'), {
-          type: 'line',
-          data: {
-            labels: bpLabels,
-            datasets: [{
-              label: '체중(kg)',
-              data: state.vitalsHistory.map(v => v.weight),
-              borderColor: '#0284C7',
-              backgroundColor: 'rgba(2, 132, 199, 0.12)',
-              fill: true,
-              tension: 0.35,
-              pointRadius: 4,
-              borderWidth: 2.2
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
-              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
-            }
-          }
-        });
+        config.plugins = [valueLabelPlugin, bandPlugin];
+        destroyChart('report');
+        chartInstances.report = new Chart(document.getElementById('chartReport'), config);
       }
 
       /* ==================== GOALS MODAL SYNC ==================== */
@@ -2822,6 +2766,7 @@
         });
         document.getElementById('btnExportData').addEventListener('click', exportData);
         document.getElementById('btnOpenPrintReport').addEventListener('click', openPrintReport);
+        document.querySelectorAll('[data-rep-tab]').forEach(btn => btn.addEventListener('click', () => { repTab = btn.dataset.repTab; renderReport(); }));
         document.getElementById('btnClosePrintReport').addEventListener('click', () => document.getElementById('printReport').classList.remove('open'));
         document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
         document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
