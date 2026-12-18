@@ -763,6 +763,15 @@
           <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[13px] font-extrabold hover:bg-emerald-600 transition">저장하기</button>
         </div>
       </form>
+      <div class="mt-4 pt-4 border-t border-gray-100">
+        <div class="text-[12px] font-extrabold text-gray-800 mb-1">기록 백업</div>
+        <p class="text-[10.5px] text-gray-500 mb-2.5 leading-relaxed">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 폰을 바꾸기 전에 파일로 내보내 두세요.</p>
+        <div class="flex gap-2">
+          <button type="button" id="btnExportData" class="flex-1 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-[12.5px] font-bold">내보내기</button>
+          <button type="button" id="btnImportData" class="flex-1 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 text-[12.5px] font-bold">불러오기</button>
+          <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
     </div>
   </div>
 
@@ -782,6 +791,11 @@
             <span class="text-[11px] font-bold text-gray-500 mr-1">먹은 양</span>
             <div id="servingBtns" class="flex gap-1.5"></div>
           </div>
+          <label id="brothRow" class="hidden mt-2 flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
+            <input id="brothHalfCheck" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+            <span class="text-[12px] font-bold text-sky-900">국물 반만 먹음</span>
+            <span class="text-[10.5px] text-sky-700">나트륨 약 40% 줄여 계산</span>
+          </label>
           <p class="text-[10.5px] text-gray-400 mt-1.5 leading-relaxed">1인분 기준 근사치예요. 식당·조리법에 따라 다를 수 있으니, 포장 식품은 영양성분표 값을 아래에 직접 입력하는 게 정확해요.</p>
         </div>
         <div class="border-t border-gray-100 pt-3 text-[11px] font-bold text-gray-400">선택한 음식 · 직접 입력/수정</div>
@@ -1527,14 +1541,24 @@
         return x === 1 ? '1인분' : `${x}인분`;
       }
 
+      /* Eating half the broth: most soup sodium is in the broth */
+      const BROTH_HALF_SODIUM = 0.6;
+      const BROTH_HALF_CALORIES = 0.9;
+
       function fillItemFormFromFood() {
+        const brothRow = document.getElementById('brothRow');
+        brothRow.classList.toggle('hidden', !(selectedFood && selectedFood.soup));
         if (!selectedFood) return;
         const f = selectedFood;
         const k = selectedServing;
-        document.getElementById('itemNameInput').value = k === 1 ? f.name : `${f.name} (${servingLabel(k)})`;
-        document.getElementById('itemNoteInput').value = f.note;
-        document.getElementById('itemSodiumInput').value = Math.round(f.sodium * k);
-        document.getElementById('itemCalorieInput').value = Math.round(f.calories * k);
+        const half = f.soup && document.getElementById('brothHalfCheck').checked;
+        const tags = [];
+        if (k !== 1) tags.push(servingLabel(k));
+        if (half) tags.push('국물 반');
+        document.getElementById('itemNameInput').value = tags.length ? `${f.name} (${tags.join(' · ')})` : f.name;
+        document.getElementById('itemNoteInput').value = half ? '국물 반만 먹어 나트륨 절약' : f.note;
+        document.getElementById('itemSodiumInput').value = Math.round(f.sodium * k * (half ? BROTH_HALF_SODIUM : 1));
+        document.getElementById('itemCalorieInput').value = Math.round(f.calories * k * (half ? BROTH_HALF_CALORIES : 1));
         document.getElementById('itemPotassiumInput').value = Math.round(f.potassium * k);
         document.getElementById('itemCarbInput').value = Math.round(f.carb * k);
         document.getElementById('itemProInput').value = Math.round(f.pro * k);
@@ -1600,11 +1624,49 @@
         selectedFood = null;
         selectedServing = 1;
         document.getElementById('formAddItem').reset();
+        document.getElementById('brothRow').classList.add('hidden');
         document.getElementById('foodSearchInput').value = '';
         renderServingBtns();
         renderFoodResults();
         openModal('modalAddItem');
         setTimeout(() => document.getElementById('foodSearchInput').focus(), 50);
+      }
+
+      /* ===== Backup ===== */
+      function exportData() {
+        const payload = { app: 'meal-signal', version: 1, exportedAt: new Date().toISOString(), state };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `meal-signal-backup-${TODAY_ISO}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('기록을 파일로 내보냈어요', '💾');
+      }
+
+      function importData(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const next = parsed && parsed.app === 'meal-signal' ? parsed.state : null;
+            if (!next || !Array.isArray(next.meals) || !next.goals || !Array.isArray(next.vitalsHistory)) {
+              throw new Error('bad file');
+            }
+            state = next;
+            saveState();
+            closeModal('modalGoals');
+            switchScreen('home');
+            showToast(`백업을 불러왔어요 · 식단 ${state.meals.length}건`, '📂');
+          } catch (err) {
+            showToast('식단 신호등 백업 파일이 아니에요', '⚠️');
+          }
+        };
+        reader.readAsText(file);
       }
 
       /* Shrink photos so they fit in localStorage */
@@ -2234,6 +2296,13 @@
         document.getElementById('btnResultMenu').addEventListener('click', openAddItemModal);
         document.getElementById('btnAddItemOpen').addEventListener('click', openAddItemModal);
         document.getElementById('foodSearchInput').addEventListener('input', renderFoodResults);
+        document.getElementById('brothHalfCheck').addEventListener('change', fillItemFormFromFood);
+        document.getElementById('btnExportData').addEventListener('click', exportData);
+        document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+          importData(e.target.files[0]);
+          e.target.value = '';
+        });
         document.getElementById('foodSearchInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -2306,6 +2375,7 @@
           if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
           e.target.reset();
           selectedFood = null;
+          document.getElementById('brothRow').classList.add('hidden');
           document.getElementById('itemSodiumInput').value = 250;
           document.getElementById('itemCalorieInput').value = 120;
           document.getElementById('itemPotassiumInput').value = 180;

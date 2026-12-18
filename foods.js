@@ -156,6 +156,9 @@
     ['막걸리', '음료·술', '1병 750ml', 350, 20, 150, 25, 5, 0, '술']
   ];
 
+  /* Noodles and snacks eaten with broth: '국물 반만 먹음' applies */
+  const SOUP_NOODLES = ['라면', '컵라면(큰컵)', '컵라면(작은컵)', '짬뽕', '물냉면', '칼국수', '우동', '잔치국수', '어묵꼬치(국물 포함)'];
+
   function autoNote(sodium, potassium) {
     if (sodium >= 1500) return '나트륨 매우 높음 · 국물·양념 남기기';
     if (sodium >= 800) return '나트륨 높음 · 양 조절';
@@ -175,6 +178,7 @@
     pro: r[7],
     fat: r[8],
     alias: r[9],
-    note: autoNote(r[4], r[5])
+    note: autoNote(r[4], r[5]),
+    soup: r[1] === '국·찌개' || SOUP_NOODLES.includes(r[0])
   }));
 })();
