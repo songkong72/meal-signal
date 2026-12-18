@@ -120,7 +120,16 @@
     .nav-btn { margin: 6px 14px; border-radius: 16px; }
     /* Report chart height follows the screen height, so after tapping a tab the whole chart
        (title to the line under it) fits above the bottom menu. Tune the 500px to taste. */
-    .rep-chart-box { height: clamp(160px, calc(100vh / var(--ui-zoom) - 500px), 280px); height: clamp(160px, calc(100dvh / var(--ui-zoom) - 500px), 280px); }
+    /* Report on every screen: summary, then tabs + chart, then the doctor-report button,
+       so the chart shows on the first screen. When scrolled up, the 4 tabs stay pinned at the top. */
+    #screen-report:not(.hidden) { display: flex; flex-direction: column; }
+    #screen-report > * { flex-shrink: 0; }
+    #screen-report .rep-doc-head { order: 10; margin-top: 4px; }
+    #screen-report .rep-doc-btn { order: 11; }
+    #screen-report .rep-disclaimer { order: 12; }
+    #screen-report .rep-sum-head { display: none; }
+    #repTabs { position: sticky; top: 0; z-index: 21; background: #F7FAF9; margin: 0 -20px 8px; padding: 8px 20px; }
+    .rep-chart-box { height: clamp(170px, calc(100vh / var(--ui-zoom) - 420px), 300px); height: clamp(170px, calc(100dvh / var(--ui-zoom) - 420px), 300px); }
     .phone-frame.no-nav .bottom-nav { display: none; }
     .bp-save-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: #F7FAF9; border-top: 1px solid #D1D5DB;
       padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); }
@@ -710,19 +719,19 @@
         </div>
 
         <!-- One-line health summary -->
-        <h2 class="text-[20px] font-extrabold text-gray-900 mb-2">한 줄 건강 요약</h2>
+        <h2 class="rep-sum-head text-[20px] font-extrabold text-gray-900 mb-2">한 줄 건강 요약</h2>
         <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 p-4 mb-4 flex gap-3">
-          <svg class="w-11 h-11 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
           <div class="min-w-0 flex-1">
-            <p id="repSummaryLine1" class="text-[21px] leading-snug font-extrabold text-emerald-900"></p>
-            <p id="repSummaryLine2" class="text-[19px] leading-snug font-bold text-emerald-900 mt-0.5"></p>
+            <p id="repSummaryLine1" class="text-[21px] leading-snug font-extrabold"></p>
+            <p id="repSummaryLine2" class="text-[19px] leading-snug font-bold mt-0.5"></p>
             <div id="repSummaryChips" class="flex flex-wrap gap-2 mt-3"></div>
           </div>
         </section>
 
         <!-- Doctor report -->
-        <h2 class="text-[20px] font-extrabold text-gray-900 mb-2">병원 보고서 만들기</h2>
-        <button type="button" id="btnOpenPrintReport" class="w-full mb-4 min-h-[88px] px-4 py-3 rounded-[20px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 text-center">
+        <h2 class="rep-doc-head text-[20px] font-extrabold text-gray-900 mb-2">병원 보고서 만들기</h2>
+        <button type="button" id="btnOpenPrintReport" class="rep-doc-btn w-full mb-4 min-h-[88px] px-4 py-3 rounded-[20px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 text-center">
           <span class="flex items-center gap-2 text-[22px] font-extrabold">
             <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v4h5v16H4V6h5V2zm2 6v3H8v2h3v3h2v-3h3v-2h-3V8h-2z"/></svg>병원 제출용 보고서 만들기
           </span>
@@ -730,7 +739,7 @@
         </button>
 
         <!-- Big tabs -->
-        <div id="repTabs" class="grid grid-cols-4 gap-2 mb-4" role="tablist">
+        <div id="repTabs" class="grid grid-cols-4 gap-2" role="tablist">
           <button type="button" data-rep-tab="bp" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>혈압</button>
           <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4z"/><path d="M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8" /></svg>나트륨</button>
           <button type="button" data-rep-tab="calories" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.1-4.3 2.2-5.6.2 1.6.9 2.8 1.8 3.4C11 7 12 2 12 2z"/></svg>칼로리</button>
@@ -752,7 +761,7 @@
         </section>
 
         <!-- Medical Disclaimer -->
-        <div class="rounded-2xl bg-white border border-gray-300 p-3.5 mb-2">
+        <div class="rep-disclaimer rounded-2xl bg-white border border-gray-300 p-3.5 mb-2">
           <p class="text-[15px] text-gray-600 leading-relaxed">
             안내: 이 앱의 식단 판정과 영양 수치는 참고용이며 의학적 진단이나 처방을 대신하지 않아요. 건강 관리는 담당 의사와 상담하세요.
           </p>
@@ -2795,7 +2804,7 @@
           : overDays.length === 1 ? `${overDays[0].dayName}요일에만 조금 짠 음식을 드셨어요.`
           : `${overDays.length}일은 짠 음식을 많이 드셨어요.`;
         document.getElementById('repSummaryLine1').textContent = line1;
-        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50' : 'border-rose-500 bg-rose-50';
+        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
         document.getElementById('repSummaryCard').className = `rounded-[20px] border-2 p-4 mb-4 flex gap-3 ${sumTone}`;
         document.getElementById('repSummaryLine2').textContent = line2;
         const TONE = { ok: 'text-emerald-800 border-emerald-300', caution: 'text-amber-700 border-amber-300', bad: 'text-rose-700 border-rose-300' };
@@ -3010,8 +3019,9 @@
           repTab = btn.dataset.repTab; renderReport();
           // bring the tabs + whole chart into view, just under the title bar
           const sc = document.getElementById('screen-report');
-          const head = sc.querySelector('.screen-header');
-          sc.scrollTo({ top: document.getElementById('repTabs').offsetTop - (head ? head.offsetHeight : 0) - 8, behavior: 'smooth' });
+          const tabs = document.getElementById('repTabs');
+          const top = sc.scrollTop + tabs.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+          sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         }));
         document.getElementById('btnClosePrintReport').addEventListener('click', () => document.getElementById('printReport').classList.remove('open'));
         document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
