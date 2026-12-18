@@ -289,7 +289,9 @@
     }
 
     /* Food art container */
-    .hist-thumb { width: 76px !important; height: 76px !important; border-radius: 16px !important; }
+    .hist-day { width: calc((100% - 24px) / 4); }
+    #histWeekStrip::-webkit-scrollbar { display: none; }
+    .hist-thumb { width: 72px !important; height: 72px !important; border-radius: 16px !important; }
     .hist-fab { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 30; }
     .meal-thumb {
       width: 52px;
@@ -654,17 +656,17 @@
           <p class="text-[16px] text-gray-500 mt-1 mb-3.5">혈압 식단 판정</p>
 
           <div class="grid grid-cols-3 gap-2.5 mb-4">
-            <div class="rounded-2xl bg-emerald-50 px-3 py-3 flex items-center justify-between">
-              <span class="flex items-baseline gap-1.5"><strong id="histCountGood" class="text-[30px] leading-none font-extrabold text-emerald-700">0</strong><span class="text-[17px] font-bold text-emerald-700">양호</span></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <div class="rounded-2xl bg-emerald-50 py-4 flex flex-col items-center justify-center gap-1">
+              <strong id="histCountGood" class="text-[44px] leading-none font-extrabold text-emerald-700">0</strong>
+              <span class="text-[20px] font-bold text-emerald-800">양호</span>
             </div>
-            <div class="rounded-2xl bg-amber-50 px-3 py-3 flex items-center justify-between">
-              <span class="flex items-baseline gap-1.5"><strong id="histCountCaution" class="text-[30px] leading-none font-extrabold text-amber-700">0</strong><span class="text-[17px] font-bold text-amber-700">주의</span></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <div class="rounded-2xl bg-amber-50 py-4 flex flex-col items-center justify-center gap-1">
+              <strong id="histCountCaution" class="text-[44px] leading-none font-extrabold text-amber-700">0</strong>
+              <span class="text-[20px] font-bold text-amber-800">주의</span>
             </div>
-            <div class="rounded-2xl bg-rose-50 px-3 py-3 flex items-center justify-between">
-              <span class="flex items-baseline gap-1.5"><strong id="histCountDanger" class="text-[30px] leading-none font-extrabold text-rose-700">0</strong><span class="text-[17px] font-bold text-rose-700">위험</span></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <div class="rounded-2xl bg-rose-50 py-4 flex flex-col items-center justify-center gap-1">
+              <strong id="histCountDanger" class="text-[44px] leading-none font-extrabold text-rose-700">0</strong>
+              <span class="text-[20px] font-bold text-rose-800">위험</span>
             </div>
           </div>
 
@@ -685,7 +687,7 @@
         </section>
 
         <!-- Weekly Date Strip -->
-        <div id="histWeekStrip" class="grid grid-cols-7 gap-1 mb-5 text-center"></div>
+        <div id="histWeekStrip" class="overflow-x-auto flex gap-2 mb-5 text-center snap-x snap-mandatory -mx-1 px-1 pb-1" style="scrollbar-width:none"></div>
 
         <!-- Filter Chips -->
         <div class="mb-4">
@@ -2458,15 +2460,16 @@
             dotColor = worst === 'danger' ? 'bg-rose-500' : worst === 'caution' ? 'bg-amber-500' : 'bg-emerald-500';
           }
           return `
-            <button type="button" data-week-date="${w.date}" class="flex flex-col items-center gap-2 pt-1">
-              <span class="w-full max-w-[52px] flex flex-col items-center gap-1 py-2.5 rounded-full transition ${active ? 'bg-emerald-800 text-white' : 'text-gray-900'}">
-                <span class="text-[16px] font-medium ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.day}</span>
-                <span class="text-[21px] font-extrabold leading-none">${w.num}</span>
-              </span>
-              <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+            <button type="button" data-week-date="${w.date}" class="hist-day snap-start shrink-0 flex flex-col items-center gap-1.5 py-3 rounded-[20px] border transition ${active ? 'bg-emerald-800 border-emerald-800 text-white' : w.date === TODAY_ISO ? 'bg-white border-emerald-400 text-gray-900' : 'bg-white border-gray-200 text-gray-900'}">
+              <span class="text-[18px] font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.date === TODAY_ISO ? '오늘' : w.day}</span>
+              <span class="text-[30px] font-extrabold leading-none">${w.num}</span>
+              <span class="w-3 h-3 rounded-full ${dotColor}"></span>
             </button>
           `;
         }).join('');
+        // show today (or the picked day) in view; only about 4 days fit at once
+        const focus = strip.querySelector(`[data-week-date="${histSelectedDate || TODAY_ISO}"]`);
+        if (focus) strip.scrollLeft = Math.max(0, focus.offsetLeft - strip.clientWidth + focus.offsetWidth + 4);
         strip.querySelectorAll('[data-week-date]').forEach(btn => {
           btn.addEventListener('click', () => {
             const d = btn.dataset.weekDate;
@@ -2500,21 +2503,14 @@
             const bpR = rateMealBp(t.sodium, sGoal);
             const dietR = rateMealDiet(t.calories, cGoal);
             return `
-              <button type="button" data-view-meal="${esc(m.id)}" class="soft-card w-full p-4 flex items-start gap-3 text-left">
+              <button type="button" data-view-meal="${esc(m.id)}" class="soft-card w-full p-3.5 flex items-center gap-3.5 text-left">
                 <div class="meal-thumb hist-thumb">${renderThumb(m)}</div>
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="text-[19px] font-extrabold text-gray-900 leading-snug">${sampleTag(m)}${esc(m.title)}</div>
-                    <span class="text-[18px] font-extrabold text-rose-600 shrink-0">${t.calories.toLocaleString()}kcal</span>
-                  </div>
-                  <div class="text-[16px] text-gray-500 mt-1">${friendlyDate(m.date)} ${esc(m.time)}</div>
-                  <div class="flex flex-wrap gap-1.5 mt-2.5">
-                    <span class="px-3 py-1 rounded-full bg-gray-100 text-[15px] font-medium text-gray-700">나트륨 ${t.sodium.toLocaleString()}mg</span>
-                    ${m.bpReading ? `<span class="px-3 py-1 rounded-full bg-gray-100 text-[15px] font-medium text-gray-700">혈압 ${esc(m.bpReading)}</span>` : ''}
-                  </div>
-                  <div class="flex flex-wrap gap-1.5 mt-2">
-                    <span class="px-3 py-1 rounded-full text-[15px] font-bold ${bpR.cls}">${bpR.pill}</span>
-                    <span class="px-3 py-1 rounded-full text-[15px] font-bold ${dietR.cls}">${dietR.pill}</span>
+                  <div class="text-[20px] font-extrabold text-gray-900 truncate">${sampleTag(m)}${esc(m.title)}</div>
+                  <div class="text-[17px] text-gray-600 mt-0.5">${friendlyDate(m.date)} ${esc(m.time)} · ${t.calories.toLocaleString()}kcal</div>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="px-3 py-1 rounded-full text-[16px] font-bold ${bpR.cls}">${bpR.pill}</span>
+                    <span class="text-[16px] text-gray-600">나트륨 ${t.sodium.toLocaleString()}mg</span>
                   </div>
                 </div>
               </button>
