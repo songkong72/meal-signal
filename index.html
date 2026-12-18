@@ -118,6 +118,21 @@
       width: min(66vw, 280px); height: min(66vw, 280px); border-radius: 9999px;
       background: #059669;
       box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.12), 0 0 0 30px rgba(16, 185, 129, 0.06);
+      position: relative;
+    }
+    /* Slow "breathing" ripple around the record button: two rings spread out and fade */
+    .hero-ring::before, .hero-ring::after {
+      content: ''; position: absolute; inset: 0; border-radius: 9999px;
+      border: 3px solid rgba(16, 185, 129, 0.45);
+      animation: heroRipple 3.2s ease-out infinite; pointer-events: none;
+    }
+    .hero-ring::after { animation-delay: 1.6s; }
+    @keyframes heroRipple {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-ring::before, .hero-ring::after { animation: none; display: none; }
     }
     /* No gap above the sticky title bar, so content never peeks out above it */
     .screen-scroll { padding-top: 0 !important; }
