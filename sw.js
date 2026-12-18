@@ -1,5 +1,5 @@
 /* 식단 신호등 service worker: app opens offline after the first visit */
-const CACHE = 'meal-signal-v3';
+const CACHE = 'meal-signal-v4';
 const APP_SHELL = ['./', './index.html', './foods.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -23,9 +23,10 @@ self.addEventListener('fetch', event => {
   if (!sameOrigin && !cdn) return; // e.g. the AI analysis server: always live
 
   if (sameOrigin) {
-    // Network first so updates show up right away; cache when offline
+    // Network first so updates show up right away; cache when offline.
+    // 'no-cache' skips the browser's 10-minute HTTP cache so a new version shows on the next open.
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));

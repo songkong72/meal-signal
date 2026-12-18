@@ -2813,7 +2813,17 @@
 
       /* Installable web app: cache for offline use */
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+          .then(reg => reg.update())
+          .catch(() => {});
+        // When a new version takes over, reload once so the new screen shows right away
+        let reloadedForUpdate = false;
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || reloadedForUpdate) return;
+          reloadedForUpdate = true;
+          location.reload();
+        });
       }
       /* One-tap install button where the browser supports it (Android Chrome, desktop) */
       let installPrompt = null;
