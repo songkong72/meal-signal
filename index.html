@@ -154,6 +154,7 @@
     .bp-save-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: #F7FAF9; border-top: 1px solid #D1D5DB;
       padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); }
     #screen-bp { padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
+    #screen-med { padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important; }
     .nav-btn.nav-active { background: #DDF3E8; }
     .nav-btn svg { width: 24px !important; height: 24px !important; }
     .rep-tab[aria-selected="true"] { background: #047857; border-color: #047857; color: #fff; }
@@ -522,6 +523,19 @@
           <div id="bpStatusBox" class="mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2"></div>
         </section>
 
+        <!-- Blood pressure medicine: once a day -->
+        <section class="soft-card p-4 mb-3">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-[20px] font-extrabold text-gray-900 whitespace-nowrap">오늘 혈압약 드셨어요?</h2>
+            <button type="button" id="btnMedCalendar" class="shrink-0 min-h-[48px] px-3 rounded-[14px] bg-gray-100 text-[16px] font-bold text-gray-800 flex items-center gap-1"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>달력</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnMedYes" class="min-h-[60px] rounded-[14px] border-2 text-[19px] font-extrabold flex items-center justify-center gap-1.5"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>먹었어요</button>
+            <button type="button" id="btnMedNo" class="min-h-[60px] rounded-[14px] border-2 text-[19px] font-extrabold">아직이요</button>
+          </div>
+          <div id="medTodayNote" class="hidden mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold"></div>
+        </section>
+
         <section class="soft-card p-4 mb-4">
           <div class="flex flex-wrap items-baseline gap-x-3 mb-1">
             <h2 class="text-[20px] font-extrabold text-gray-900">최근 측정</h2>
@@ -530,6 +544,42 @@
           <div id="bpRecentList" class="divide-y divide-gray-100"></div>
         </section>
 
+      </main>
+
+      <!-- ==================== SCREEN: BP MEDICINE CALENDAR ==================== -->
+      <main id="screen-med" class="screen-scroll hidden px-5 pt-2">
+        <div class="screen-header flex items-center gap-3 mb-3">
+          <button type="button" id="btnMedBack" aria-label="혈압 기록으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>이전
+          </button>
+          <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight whitespace-nowrap">혈압약 기록</h1>
+        </div>
+
+        <section class="soft-card px-4 py-3.5 mb-3 flex items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <div id="medSumLabel" class="text-[17px] font-semibold text-gray-600"></div>
+            <div id="medSumValue" class="text-[26px] leading-tight font-extrabold text-gray-900 whitespace-nowrap"></div>
+          </div>
+          <div id="medSumMissed" class="shrink-0 px-3.5 py-2 rounded-[14px] text-[18px] font-extrabold whitespace-nowrap"></div>
+        </section>
+
+        <section class="soft-card px-3 pt-2 pb-3 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <button type="button" id="btnMedPrevMonth" aria-label="지난달" class="w-12 h-12 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center disabled:text-gray-300"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+            <div id="medMonthTitle" class="text-[22px] font-extrabold text-gray-900"></div>
+            <button type="button" id="btnMedNextMonth" aria-label="다음달" class="w-12 h-12 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center disabled:text-gray-300"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center mb-1">
+            <div class="text-[16px] font-bold text-gray-600">월</div><div class="text-[16px] font-bold text-gray-600">화</div><div class="text-[16px] font-bold text-gray-600">수</div><div class="text-[16px] font-bold text-gray-600">목</div><div class="text-[16px] font-bold text-gray-600">금</div><div class="text-[16px] font-bold text-gray-600">토</div><div class="text-[16px] font-bold text-rose-600">일</div>
+          </div>
+          <div id="medCalGrid" data-no-swipe class="grid grid-cols-7 gap-1 text-center"></div>
+          <div class="flex items-center justify-center gap-5 mt-3 text-[16px] font-semibold text-gray-700">
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded-full bg-emerald-600"></span>먹음</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-[3px] border-amber-400 bg-amber-50"></span>안 먹음</span>
+          </div>
+        </section>
+
+        <section id="medDayCard" class="soft-card px-4 py-3.5 mb-4"></section>
       </main>
 
       <!-- ==================== SCREEN 2: ANALYSIS RESULT ==================== -->
@@ -1513,7 +1563,7 @@
       /* Navigation */
       function switchScreen(name) {
         activeTab = name;
-        const screens = ['home', 'result', 'history', 'report', 'bp'];
+        const screens = ['home', 'result', 'history', 'report', 'bp', 'med'];
         screens.forEach(s => {
           const el = document.getElementById('screen-' + s);
           el.classList.toggle('hidden', s !== name);
@@ -1526,12 +1576,12 @@
         });
 
         // The BP screen hides the menu and pins its save button to the bottom
-        document.getElementById('appRoot').classList.toggle('no-nav', name === 'bp');
+        document.getElementById('appRoot').classList.toggle('no-nav', name === 'bp' || name === 'med');
         document.getElementById('bpSaveBar').classList.toggle('hidden', name !== 'bp');
         const navBtns = document.querySelectorAll('.nav-btn');
         navBtns.forEach(btn => {
           const tab = btn.dataset.tab;
-          const isActive = (name === tab) || ((name === 'result' || name === 'bp') && tab === 'home');
+          const isActive = (name === tab) || ((name === 'result' || name === 'bp' || name === 'med') && tab === 'home');
           btn.classList.toggle('text-emerald-700', isActive);
           btn.classList.toggle('nav-active', isActive);
           btn.classList.toggle('text-gray-500', !isActive);
@@ -1543,7 +1593,9 @@
         if (name === 'result') renderResult();
         if (name === 'history') renderHistory();
         if (name === 'report') renderReport();
+        if (name === 'med') renderMedCalendar();
         if (name === 'bp') renderBp();
+        else if (name === 'med') { /* calendar is opened from the BP screen: keep its photo */ }
         else if (typeof pendingBpPhoto !== 'undefined') pendingBpPhoto = null; // leaving without saving drops the photo
       }
 
@@ -1557,9 +1609,10 @@
         box.className = `mt-4 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2 ${st.box}`;
         box.innerHTML = `<span class="w-3 h-3 rounded-full shrink-0 ${st.dot}"></span><span>${st.msg}</span>`;
       }
+      let bpKeepInputs = false; // back from the medicine calendar: keep the numbers being typed
       function renderBp() {
-        const now = new Date();
         document.getElementById('bpNowLabel').textContent = `오늘 ${getCurrentHHMM()}`;
+        if (bpKeepInputs) { bpKeepInputs = false; renderMedToday(); return; }
         const last = state.latestBp && state.latestBp.sys ? state.latestBp : { sys: 120, dia: 80 };
         document.getElementById('bpInSys').value = last.sys;
         document.getElementById('bpInDia').value = last.dia;
@@ -1589,6 +1642,117 @@
         }).join('') : '<p class="py-3 text-[17px] text-gray-500">아직 기록이 없어요</p>';
         document.querySelectorAll('#bpRecentList [data-bp-photo]').forEach(btn => btn.addEventListener('click', () => openPhotoViewer(btn.dataset.bpPhoto)));
         renderBpPhotoNote();
+        medNoToday = false;
+        renderMedToday();
+      }
+
+      /* ===== Blood pressure medicine (once a day) =====
+         state.medLog = { 'YYYY-MM-DD': { time: 'HH:MM' } } — a day in the log means the pill was taken.
+         Days before the first record are left blank, so starting to use this doesn't fill the past with "missed". */
+      let medNoToday = false;   // "아직이요" tapped on this visit
+      let medMonth = null;      // 'YYYY-MM' shown on the calendar
+      let medPicked = null;     // date picked on the calendar
+      function medLog() { if (!state.medLog || typeof state.medLog !== 'object') state.medLog = {}; return state.medLog; }
+      function medStartIso() { const ks = Object.keys(medLog()).sort(); return ks.length ? ks[0] : null; }
+      function medTimeText(t) {
+        if (!t) return '';
+        const [h, m] = t.split(':').map(Number);
+        return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')}`;
+      }
+      function setMedTaken(iso, taken) {
+        const log = medLog();
+        if (taken) log[iso] = { time: iso === TODAY_ISO ? getCurrentHHMM() : null };
+        else delete log[iso];
+        saveState();
+      }
+      function renderMedToday() {
+        const rec = medLog()[TODAY_ISO];
+        const yes = document.getElementById('btnMedYes');
+        const no = document.getElementById('btnMedNo');
+        const note = document.getElementById('medTodayNote');
+        yes.className = `min-h-[60px] rounded-[14px] border-2 text-[19px] font-extrabold flex items-center justify-center gap-1.5 ${rec ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-white border-emerald-700 text-emerald-700'}`;
+        no.className = `min-h-[60px] rounded-[14px] border-2 text-[19px] font-extrabold ${!rec && medNoToday ? 'bg-gray-700 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-700'}`;
+        if (rec) {
+          note.className = 'mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold bg-emerald-50 text-emerald-800';
+          note.textContent = rec.time ? `${medTimeText(rec.time)}에 먹은 걸로 기록했어요` : '오늘 먹은 걸로 기록했어요';
+        } else if (medNoToday) {
+          note.className = 'mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold bg-amber-50 text-amber-800';
+          note.textContent = '드신 뒤에 ‘먹었어요’를 눌러 주세요';
+        } else {
+          note.className = 'hidden';
+        }
+      }
+      function renderMedCalendar() {
+        const log = medLog();
+        const [y, m] = medMonth.split('-').map(Number);
+        const first = new Date(y, m - 1, 1);
+        const days = new Date(y, m, 0).getDate();
+        const lead = (first.getDay() + 6) % 7; // Monday first, like 식단 이력
+        const start = medStartIso();
+        const status = iso => {
+          if (iso > TODAY_ISO) return 'future';
+          if (log[iso]) return 'yes';
+          if (start && iso >= start && iso < TODAY_ISO) return 'no';
+          return 'none';
+        };
+        const cells = [];
+        for (let i = 0; i < lead; i++) cells.push('<div></div>');
+        let taken = 0, missed = 0;
+        for (let d = 1; d <= days; d++) {
+          const iso = `${medMonth}-${String(d).padStart(2, '0')}`;
+          const st = status(iso);
+          if (st === 'yes') taken++;
+          if (st === 'no') missed++;
+          const mark = st === 'yes'
+            ? '<span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'
+            : st === 'no' ? '<span class="w-9 h-9 rounded-full border-[3px] border-amber-400 bg-amber-50"></span>'
+            : '<span class="w-9 h-9"></span>';
+          const picked = iso === medPicked ? ' ring-[3px] ring-emerald-700 bg-emerald-50' : '';
+          const label = `${m}월 ${d}일 ${st === 'yes' ? '먹음' : st === 'no' ? '안 먹음' : ''}`;
+          cells.push(st === 'future'
+            ? `<div class="flex flex-col items-center gap-1 py-1.5"><span class="text-[17px] font-bold text-gray-400">${d}</span>${mark}</div>`
+            : `<button type="button" data-med-day="${iso}" aria-label="${label}" class="flex flex-col items-center gap-1 py-1.5 rounded-[14px]${picked}"><span class="text-[17px] font-bold text-gray-800">${d}</span>${mark}</button>`);
+        }
+        document.getElementById('medCalGrid').innerHTML = cells.join('');
+        document.querySelectorAll('#medCalGrid [data-med-day]').forEach(b => b.addEventListener('click', () => { medPicked = b.dataset.medDay; renderMedCalendar(); }));
+        document.getElementById('medMonthTitle').textContent = `${y}년 ${m}월`;
+        document.getElementById('btnMedNextMonth').disabled = medMonth >= TODAY_ISO.slice(0, 7);
+        document.getElementById('btnMedPrevMonth').disabled = medMonth <= (start || TODAY_ISO).slice(0, 7);
+        document.getElementById('medSumLabel').textContent = `${m}월에 먹은 날`;
+        const counted = taken + missed;
+        document.getElementById('medSumValue').innerHTML = `${taken}일${counted ? ` <span class="text-[18px] font-bold text-gray-500">/ ${counted}일</span>` : ''}`;
+        const ms = document.getElementById('medSumMissed');
+        ms.textContent = missed ? `빠진 날 ${missed}일` : (taken ? '빠진 날 없음' : '');
+        ms.className = `shrink-0 px-3.5 py-2 rounded-[14px] text-[18px] font-extrabold whitespace-nowrap ${missed ? 'bg-amber-50 text-amber-700' : taken ? 'bg-emerald-50 text-emerald-700' : 'hidden'}`;
+        // the picked day: what happened, and a button to fix it
+        const card = document.getElementById('medDayCard');
+        if (!medPicked || medPicked.slice(0, 7) !== medMonth) { card.className = 'hidden'; return; }
+        const pd = new Date(medPicked + 'T12:00:00');
+        const dayName = ['일', '월', '화', '수', '목', '금', '토'][pd.getDay()];
+        const rec = log[medPicked];
+        const isToday = medPicked === TODAY_ISO;
+        card.className = 'soft-card px-4 py-3.5 mb-4';
+        card.innerHTML = `<div class="text-[18px] font-bold text-gray-600">${pd.getMonth() + 1}월 ${pd.getDate()}일 ${dayName}요일${isToday ? ' (오늘)' : ''}</div>` + (rec
+          ? `<div class="mt-1 flex items-center gap-1.5 text-[24px] font-extrabold text-emerald-700"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${rec.time ? `${medTimeText(rec.time)}에 ` : ''}먹었어요</div>
+             <button type="button" id="btnMedDayToggle" class="mt-3 w-full min-h-[52px] rounded-[14px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-700">잘못 눌렀어요 (안 먹음으로 바꾸기)</button>`
+          : `<div class="mt-1 text-[24px] font-extrabold text-amber-600">${isToday ? '아직 안 드셨어요' : '기록이 없어요'}</div>
+             <button type="button" id="btnMedDayToggle" class="mt-3 w-full min-h-[56px] rounded-[14px] bg-emerald-700 text-white text-[18px] font-extrabold flex items-center justify-center gap-1.5"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${isToday ? '먹었어요' : '이날도 먹었어요'}</button>`);
+        document.getElementById('btnMedDayToggle').addEventListener('click', () => {
+          setMedTaken(medPicked, !rec);
+          showToast(rec ? '안 먹은 걸로 바꿨어요' : '먹은 걸로 기록했어요', rec ? '↩️' : '💊');
+          renderMedCalendar();
+        });
+      }
+      function openMedCalendar() {
+        medMonth = TODAY_ISO.slice(0, 7);
+        medPicked = TODAY_ISO;
+        switchScreen('med');
+      }
+      function shiftMedMonth(delta) {
+        const [y, m] = medMonth.split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        medMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        renderMedCalendar();
       }
 
       /* ===== Blood pressure photos: kept in the phone's IndexedDB (more room than localStorage) ===== */
@@ -2356,6 +2520,10 @@
           }
           if (activeTab === 'bp') {
             if (dx > 0) switchScreen('home');
+            return;
+          }
+          if (activeTab === 'med') {
+            if (dx > 0) { bpKeepInputs = true; switchScreen('bp'); }
             return;
           }
           const i = TAB_ORDER.indexOf(activeTab);
@@ -3145,6 +3313,21 @@
         document.getElementById('btnBpAlbum').addEventListener('click', () => document.getElementById('bpGalleryInput').click());
         document.getElementById('bpGalleryInput').addEventListener('change', (e) => { analyzeBpPhoto(e.target.files[0]); e.target.value = ''; });
         document.getElementById('btnBpSave').addEventListener('click', saveBp);
+        document.getElementById('btnMedYes').addEventListener('click', () => {
+          if (medLog()[TODAY_ISO]) return;
+          setMedTaken(TODAY_ISO, true);
+          renderMedToday();
+          showToast('오늘 혈압약 먹은 걸로 기록했어요', '💊');
+        });
+        document.getElementById('btnMedNo').addEventListener('click', () => {
+          if (medLog()[TODAY_ISO]) { setMedTaken(TODAY_ISO, false); showToast('안 먹은 걸로 바꿨어요', '↩️'); }
+          medNoToday = true;
+          renderMedToday();
+        });
+        document.getElementById('btnMedCalendar').addEventListener('click', openMedCalendar);
+        document.getElementById('btnMedBack').addEventListener('click', () => { bpKeepInputs = true; switchScreen('bp'); });
+        document.getElementById('btnMedPrevMonth').addEventListener('click', () => shiftMedMonth(-1));
+        document.getElementById('btnMedNextMonth').addEventListener('click', () => shiftMedMonth(1));
         document.getElementById('btnBpPhotoDrop').addEventListener('click', () => { pendingBpPhoto = null; renderBpPhotoNote(); });
         document.getElementById('homeNutriCard').addEventListener('click', openGoalsModal);
         ['bpInSys', 'bpInDia', 'bpInPulse'].forEach(id => document.getElementById(id).addEventListener('input', updateBpStatus));
