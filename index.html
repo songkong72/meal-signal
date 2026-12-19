@@ -331,7 +331,7 @@
       font-size: 16px; font-weight: 800; color: #1F2937; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
     .hist-wk-btn:disabled { opacity: 0.35; }
     .hist-wk-today { border-color: #10B981; background: #ECFDF5; color: #047857; padding: 0 10px; }
-    .hist-day-num { font-size: clamp(19px, 5.6vw, 28px); }
+    .hist-day-num { font-size: clamp(22px, 6.6vw, 34px); }
     .hist-day-dow { font-size: clamp(15px, 4.4vw, 17px); }
     .meal-thumb {
       width: 52px;
@@ -2747,8 +2747,8 @@
             : 'bg-white border-gray-300 text-gray-900';
           return `
             <div class="flex flex-col items-center gap-1.5">
-              <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full flex flex-col items-center gap-1 py-2.5 rounded-[14px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
-                <span class="hist-day-dow font-semibold ${active ? 'text-emerald-50' : 'text-gray-600'}">${w.day}</span>
+              <span class="hist-day-dow leading-none ${active ? 'font-extrabold text-emerald-700' : 'font-semibold text-gray-600'} ${w.future ? 'opacity-40' : ''}">${w.day}</span>
+              <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full aspect-square flex items-center justify-center rounded-[14px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
                 <span class="hist-day-num font-extrabold leading-none">${w.num}</span>
               </button>
               <span class="w-2.5 h-2.5 rounded-full ${worstDot(w.date)}"></span>
