@@ -161,8 +161,10 @@
     #screen-med > * { flex-shrink: 0; }
     #screen-med .med-cal-card { flex: 1 1 0; min-height: 300px; display: flex; flex-direction: column; }
     #medCalGrid { flex: 1 1 0; min-height: 0; grid-auto-rows: 1fr; }
-    #medCalGrid > * { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-    .med-mark { height: min(40px, 58%); aspect-ratio: 1; flex-shrink: 1; min-height: 20px; }
+    #medCalGrid > * { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      /* keep each day close to a square (the picked-day box must not turn into a tall bar on narrow phones) */
+      width: 100%; max-height: 100%; aspect-ratio: 1 / 1.25; align-self: center; justify-self: center; }
+    .med-mark { height: min(40px, 60%); aspect-ratio: 1; flex-shrink: 1; min-height: 20px; }
     .nav-btn.nav-active { background: #DDF3E8; }
     .nav-btn svg { width: 24px !important; height: 24px !important; }
     .rep-tab[aria-selected="true"] { background: #047857; border-color: #047857; color: #fff; }
