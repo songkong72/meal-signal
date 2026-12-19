@@ -1647,9 +1647,8 @@
       }
 
       /* Phone back button: step back inside the app instead of closing it.
-         One spare history entry catches the back press; each press closes the
-         top layer (photo, report, sheet) or goes back a screen, ending at home.
-         On home, the next press closes the app as usual. */
+         Each press closes the top layer (photo, report, sheet) or goes back a
+         screen, ending at home. On home, the next press closes the app as usual. */
       function closeTopLayer() {
         const viewer = document.getElementById('photoViewer');
         if (!viewer.classList.contains('hidden')) { closePhotoViewer(); return true; }
@@ -1668,21 +1667,38 @@
         return false;
       }
       function setupBackButton() {
-        let armed = false;
+        const onHome = () => showToast('한 번 더 누르면 앱이 닫혀요', '👋');
+        // Android Chrome / Samsung Internet: the system back button asks a
+        // CloseWatcher first, so the app is never closed by mistake.
+        if ('CloseWatcher' in window) {
+          let watcher = null;
+          const watch = () => {
+            if (watcher) return;
+            try { watcher = new CloseWatcher(); } catch (e) { return; }
+            watcher.addEventListener('close', () => {
+              watcher = null;
+              if (stepBack()) watch();
+              else onHome(); // nothing to catch the next press: it closes the app
+            });
+          };
+          watch();
+          document.addEventListener('click', watch, true); // a tap re-arms it on home
+          return;
+        }
+        // Other browsers: one spare history entry catches the back press
+        let armed = history.state && history.state.ms === 'guard'; // page was reloaded
         const arm = () => {
           if (armed) return;
           history.pushState({ ms: 'guard' }, '');
           armed = true;
         };
-        if (history.state && history.state.ms === 'guard') armed = true; // page was reloaded
-        else arm();
+        arm();
         window.addEventListener('popstate', () => {
           armed = false;
           if (stepBack()) arm();
-          else showToast('한 번 더 누르면 앱이 닫혀요', '👋');
+          else onHome();
         });
-        // a tap re-arms it (also lets Chrome honor the entry)
-        document.addEventListener('pointerdown', arm, true);
+        document.addEventListener('click', arm, true);
         document.addEventListener('keydown', arm, true);
       }
 
