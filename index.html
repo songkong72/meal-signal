@@ -1813,11 +1813,13 @@
             ? '<span class="med-mark rounded-full bg-emerald-600 text-white flex items-center justify-center"><svg class="w-[55%] h-[55%]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'
             : st === 'no' ? '<span class="med-mark rounded-full border-[3px] border-amber-400 bg-amber-50"></span>'
             : '<span class="med-mark"></span>';
-          const picked = iso === medPicked ? ' ring-[3px] ring-emerald-700 bg-emerald-50' : '';
+          // no box: today's date sits on a green pill, another picked day on a grey one
+          const numCls = iso === TODAY_ISO ? 'bg-emerald-700 text-white'
+            : iso === medPicked ? 'bg-gray-200 text-gray-900' : 'text-gray-800';
           const label = `${m}월 ${d}일 ${st === 'yes' ? '먹음' : st === 'no' ? '안 먹음' : ''}`;
           cells.push(st === 'future'
-            ? `<div class="py-1"><span class="text-[17px] leading-none font-bold text-gray-400">${d}</span>${mark}</div>`
-            : `<button type="button" data-med-day="${iso}" aria-label="${label}" class="py-1 rounded-[14px]${picked}"><span class="text-[17px] leading-none font-bold text-gray-800">${d}</span>${mark}</button>`);
+            ? `<div class="py-1"><span class="px-1.5 py-1 text-[17px] leading-none font-bold text-gray-400">${d}</span>${mark}</div>`
+            : `<button type="button" data-med-day="${iso}" aria-label="${label}" class="py-1"><span class="min-w-[34px] px-1.5 py-1 rounded-full text-[17px] leading-none font-bold ${numCls}">${d}</span>${mark}</button>`);
         }
         document.getElementById('medCalGrid').innerHTML = cells.join('');
         document.querySelectorAll('#medCalGrid [data-med-day]').forEach(b => b.addEventListener('click', () => { medPicked = b.dataset.medDay; renderMedCalendar(); }));
