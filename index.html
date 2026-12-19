@@ -1831,10 +1831,10 @@
         const isToday = medPicked === TODAY_ISO;
         card.className = 'soft-card px-4 py-3.5 mb-4';
         card.innerHTML = `<div class="text-[18px] font-bold text-gray-600">${pd.getMonth() + 1}월 ${pd.getDate()}일 ${dayName}요일${isToday ? ' (오늘)' : ''}</div>` + (rec
-          ? `<div class="mt-1 flex items-center gap-1.5 text-[24px] font-extrabold text-emerald-700"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${rec.time ? `${medTimeText(rec.time)}에 ` : ''}먹었어요</div>
-             <button type="button" id="btnMedDayToggle" class="mt-3 w-full min-h-[52px] rounded-[14px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-700">잘못 눌렀어요 (안 먹음으로 바꾸기)</button>`
+          ? `<div class="mt-1 flex items-center gap-1.5 text-[24px] font-extrabold text-emerald-700"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${rec.time ? `${medTimeText(rec.time)}에 ` : ''}먹었어요</div>`
           : `<div class="mt-1 text-[24px] font-extrabold text-amber-600">${isToday ? '아직 안 드셨어요' : '기록이 없어요'}</div>
              <button type="button" id="btnMedDayToggle" class="mt-3 w-full min-h-[56px] rounded-[14px] bg-emerald-700 text-white text-[18px] font-extrabold flex items-center justify-center gap-1.5"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${isToday ? '먹었어요' : '이날도 먹었어요'}</button>`);
+        if (rec) return; // a taken day has no button: today's is cancelled on the BP screen
         document.getElementById('btnMedDayToggle').addEventListener('click', () => {
           setMedTaken(medPicked, !rec);
           showToast(rec ? '안 먹은 걸로 바꿨어요' : '먹은 걸로 기록했어요', rec ? '↩️' : '💊');
