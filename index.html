@@ -1547,6 +1547,46 @@
         else if (typeof pendingBpPhoto !== 'undefined') pendingBpPhoto = null; // leaving without saving drops the photo
       }
 
+      /* Phone back button: step back inside the app instead of closing it.
+         One spare history entry catches the back press; each press closes the
+         top layer (photo, report, sheet) or goes back a screen, ending at home.
+         On home, the next press closes the app as usual. */
+      function closeTopLayer() {
+        const viewer = document.getElementById('photoViewer');
+        if (!viewer.classList.contains('hidden')) { closePhotoViewer(); return true; }
+        const report = document.getElementById('printReport');
+        if (report.classList.contains('open')) { report.classList.remove('open'); return true; }
+        const sheets = document.querySelectorAll('.modal-backdrop.open');
+        if (sheets.length) { closeModal(sheets[sheets.length - 1].id); return true; }
+        return false;
+      }
+      function stepBack() { // returns false when already on home with nothing open
+        if (closeTopLayer()) return true;
+        if (activeTab === 'result') { document.getElementById('btnResultBack').click(); return true; }
+        const screenBack = document.querySelector(`#screen-${activeTab} [data-back]`);
+        if (screenBack) { screenBack.click(); return true; }
+        if (activeTab !== 'home') { switchScreen('home'); return true; }
+        return false;
+      }
+      function setupBackButton() {
+        let armed = false;
+        const arm = () => {
+          if (armed) return;
+          history.pushState({ ms: 'guard' }, '');
+          armed = true;
+        };
+        if (history.state && history.state.ms === 'guard') armed = true; // page was reloaded
+        else arm();
+        window.addEventListener('popstate', () => {
+          armed = false;
+          if (stepBack()) arm();
+          else showToast('한 번 더 누르면 앱이 닫혀요', '👋');
+        });
+        // a tap re-arms it (also lets Chrome honor the entry)
+        document.addEventListener('pointerdown', arm, true);
+        document.addEventListener('keydown', arm, true);
+      }
+
       /* ==================== BLOOD PRESSURE SCREEN ==================== */
       function updateBpStatus() {
         const sys = Number(document.getElementById('bpInSys').value);
@@ -3389,6 +3429,7 @@
       initPhotoSheet();
       bindEvents();
       setupGestures();
+      setupBackButton();
       tickClock();
       setInterval(tickClock, 30000);
       renderHome();
