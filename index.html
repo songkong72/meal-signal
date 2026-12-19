@@ -397,7 +397,7 @@
             <h1 id="homeGreeting" class="break-keep text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
           </div>
           <div class="flex items-center shrink-0 gap-2 ml-2">
-          <button type="button" id="btnInstallApp" class="hidden min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-emerald-50 text-emerald-800 text-[17px] font-bold flex items-center gap-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>앱 설치</button>
+          <button type="button" id="btnInstallApp" class="hidden min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-emerald-700 text-white text-[17px] font-bold flex items-center gap-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>앱 설치</button>
           <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-3.5 whitespace-nowrap rounded-[14px] bg-white border-2 border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
             <span class="relative">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -891,6 +891,53 @@
           <button type="submit" class="flex-[2] min-h-[56px] rounded-2xl bg-emerald-600 text-white text-[17px] font-extrabold">시작하기</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- How to install: shown where the browser has no one-tap install (iPhone, or Android after "취소") -->
+  <div id="modalInstall" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalInstallTitle">
+    <div class="modal-sheet">
+      <h3 id="modalInstallTitle" class="text-[24px] font-extrabold text-gray-900">휴대폰에 설치하는 방법</h3>
+      <p id="installSub" class="text-[17px] text-gray-600 mt-1">이렇게 3번만 누르세요</p>
+      <ol id="installStepsIos" class="hidden mt-4 space-y-3">
+        <li class="flex items-center gap-4 rounded-[18px] bg-gray-50 px-4 py-3">
+          <span class="shrink-0 w-9 h-9 rounded-full bg-emerald-700 text-white text-[20px] font-extrabold flex items-center justify-center">1</span>
+          <div class="flex-1 min-w-0 text-[19px] font-bold text-gray-900 leading-snug">화면 아래 <span class="text-blue-600">공유</span> 버튼<div class="text-[15px] font-medium text-gray-600">안 보이면 <b>…</b> 를 먼저 눌러요</div></div>
+          <span class="shrink-0 text-blue-600"><svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/></svg></span>
+        </li>
+        <li class="flex items-center gap-4 rounded-[18px] bg-gray-50 px-4 py-3">
+          <span class="shrink-0 w-9 h-9 rounded-full bg-emerald-700 text-white text-[20px] font-extrabold flex items-center justify-center">2</span>
+          <div class="flex-1 min-w-0 text-[19px] font-bold text-gray-900 leading-snug">아래로 내려서<br><span class="text-blue-600">홈 화면에 추가</span></div>
+          <span class="shrink-0 text-gray-800"><svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></span>
+        </li>
+        <li class="flex items-center gap-4 rounded-[18px] bg-gray-50 px-4 py-3">
+          <span class="shrink-0 w-9 h-9 rounded-full bg-emerald-700 text-white text-[20px] font-extrabold flex items-center justify-center">3</span>
+          <div class="flex-1 min-w-0 text-[19px] font-bold text-gray-900 leading-snug">오른쪽 위 <span class="text-blue-600">추가</span></div>
+          <span class="shrink-0 min-w-[64px] h-10 px-3 rounded-full bg-blue-50 text-blue-600 text-[18px] font-extrabold flex items-center justify-center">추가</span>
+        </li>
+      </ol>
+      <ol id="installStepsAndroid" class="hidden mt-4 space-y-3">
+        <li class="flex items-center gap-4 rounded-[18px] bg-gray-50 px-4 py-3">
+          <span class="shrink-0 w-9 h-9 rounded-full bg-emerald-700 text-white text-[20px] font-extrabold flex items-center justify-center">1</span>
+          <div class="flex-1 min-w-0 text-[19px] font-bold text-gray-900 leading-snug">브라우저 <span class="text-blue-600">메뉴</span> 버튼<div class="text-[15px] font-medium text-gray-600">점 3개(⋮)나 줄 3개(≡) 모양</div></div>
+          <span class="shrink-0 text-gray-800"><svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>
+        </li>
+        <li class="flex items-center gap-4 rounded-[18px] bg-gray-50 px-4 py-3">
+          <span class="shrink-0 w-9 h-9 rounded-full bg-emerald-700 text-white text-[20px] font-extrabold flex items-center justify-center">2</span>
+          <div class="flex-1 min-w-0 text-[19px] font-bold text-gray-900 leading-snug"><span class="text-blue-600">앱 설치</span> 또는<br><span class="text-blue-600">홈 화면에 추가</span><div class="text-[15px] font-medium text-gray-600">삼성은 ‘현재 페이지 추가’</div></div>
+          <span class="shrink-0 text-gray-800"><svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></span>
+        </li>
+        <li class="flex items-center gap-4 rounded-[18px] bg-gray-50 px-4 py-3">
+          <span class="shrink-0 w-9 h-9 rounded-full bg-emerald-700 text-white text-[20px] font-extrabold flex items-center justify-center">3</span>
+          <div class="flex-1 min-w-0 text-[19px] font-bold text-gray-900 leading-snug"><span class="text-blue-600">설치</span> 또는 <span class="text-blue-600">추가</span></div>
+          <span class="shrink-0 min-w-[64px] h-10 px-3 rounded-full bg-blue-600 text-white text-[18px] font-extrabold flex items-center justify-center">설치</span>
+        </li>
+      </ol>
+      <button type="button" id="btnInstallClose" class="mt-5 w-full min-h-[56px] rounded-[14px] bg-emerald-700 text-white text-[20px] font-extrabold">알겠어요</button>
+      <div id="installArrow" class="hidden mt-3 flex-col items-center text-emerald-700">
+        <svg class="w-8 h-8 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg>
+        <span class="text-[15px] font-bold">공유 버튼은 화면 맨 아래에 있어요</span>
+      </div>
     </div>
   </div>
 
@@ -3632,21 +3679,42 @@
           location.reload();
         });
       }
-      /* One-tap install button where the browser supports it (Android Chrome, desktop) */
+      /* Install button: always shown unless the app is already opened as an installed app.
+         Android Chrome/Samsung Internet: one tap opens the browser's install window.
+         iPhone (no install window), or when the browser gives none: a picture guide. */
+      const installBtn = document.getElementById('btnInstallApp');
+      const isInstalledApp = () => window.matchMedia('(display-mode: standalone)').matches
+        || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
+      const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       let installPrompt = null;
+      if (!isInstalledApp()) installBtn.classList.remove('hidden');
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         installPrompt = e;
-        document.getElementById('btnInstallApp').classList.remove('hidden');
       });
-      document.getElementById('btnInstallApp').addEventListener('click', async () => {
-        if (!installPrompt) return;
-        installPrompt.prompt();
-        await installPrompt.userChoice.catch(() => null);
-        installPrompt = null;
-        document.getElementById('btnInstallApp').classList.add('hidden');
+      function showInstallGuide() {
+        document.getElementById('installStepsIos').classList.toggle('hidden', !isIos);
+        document.getElementById('installStepsAndroid').classList.toggle('hidden', isIos);
+        const arrow = document.getElementById('installArrow');
+        arrow.classList.toggle('hidden', !isIos);
+        arrow.classList.toggle('flex', isIos);
+        document.getElementById('installSub').textContent = isIos ? '사파리에서 이렇게 3번만 누르세요' : '이렇게 3번만 누르세요';
+        openModal('modalInstall');
+      }
+      installBtn.addEventListener('click', async () => {
+        if (!installPrompt) { showInstallGuide(); return; }
+        const p = installPrompt;
+        installPrompt = null; // the browser allows one use per event
+        p.prompt();
+        const choice = await p.userChoice.catch(() => null);
+        if (choice && choice.outcome === 'accepted') installBtn.classList.add('hidden');
       });
-      window.addEventListener('appinstalled', () => showToast('홈 화면에 설치됐어요', '📱'));
+      document.getElementById('btnInstallClose').addEventListener('click', () => closeModal('modalInstall'));
+      window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+        showToast('홈 화면에 설치됐어요', '📱');
+      });
 
       /* Ask iOS/Android to keep our data instead of clearing it */
       if (navigator.storage && navigator.storage.persist) {
