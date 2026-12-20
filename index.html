@@ -1624,6 +1624,7 @@
         if (name === 'bp') renderBp();
         else if (name === 'med') { /* calendar is opened from the BP screen: keep its photo */ }
         else if (typeof pendingBpPhoto !== 'undefined') pendingBpPhoto = null; // leaving without saving drops the photo
+        if (name !== 'home') rearmBack(); // off home, back must always step back, never close the app
       }
 
       /* Phone back button: step back inside the app instead of closing it.
@@ -1646,6 +1647,7 @@
         if (activeTab !== 'home') { switchScreen('home'); return true; }
         return false;
       }
+      let rearmBack = () => {}; // set by setupBackButton; called whenever the screen changes
       function setupBackButton() {
         const onHome = () => showToast('한 번 더 누르면 앱이 닫혀요', '👋');
         // Android Chrome / Samsung Internet: the system back button asks a
@@ -1662,7 +1664,9 @@
             });
           };
           watch();
-          document.addEventListener('click', watch, true); // a tap re-arms it on home
+          rearmBack = watch;
+          // any tap or swipe re-arms it (a swipe to another tab has no click)
+          ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, watch, true));
           return;
         }
         // Other browsers: one spare history entry catches the back press
@@ -1678,8 +1682,8 @@
           if (stepBack()) arm();
           else onHome();
         });
-        document.addEventListener('click', arm, true);
-        document.addEventListener('keydown', arm, true);
+        rearmBack = arm;
+        ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, arm, true));
       }
 
       /* ==================== BLOOD PRESSURE SCREEN ==================== */
