@@ -306,13 +306,10 @@
     }
     .modal-sheet.dragging { transition: none; }
     @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 16px;
-      }
-      .modal-sheet {
-        border-radius: 24px;
-      }
+      #modalGoals.modal-backdrop { align-items: flex-end; padding: 0; }
+      #modalGoals .modal-sheet { max-width: 560px; border-radius: 26px 26px 0 0; }
+      .modal-backdrop:not(#modalGoals) { align-items: center; padding: 16px; }
+      .modal-backdrop:not(#modalGoals) .modal-sheet { border-radius: 24px; }
     }
 
     /* Toast */
@@ -415,6 +412,9 @@
               </svg>
               <span id="notifDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
             </span>알림
+          </button>
+          <button type="button" id="btnSettings" aria-label="내 설정" class="min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-white border-2 border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>설정
           </button>
           </div>
         </div>
@@ -3380,6 +3380,7 @@
         document.getElementById('btnMedNextMonth').addEventListener('click', () => shiftMedMonth(1));
         document.getElementById('btnBpPhotoDrop').addEventListener('click', () => { pendingBpPhoto = null; renderBpPhotoNote(); });
         document.getElementById('homeNutriCard').addEventListener('click', openGoalsModal);
+        document.getElementById('btnSettings').addEventListener('click', openGoalsModal);
         ['bpInSys', 'bpInDia', 'bpInPulse'].forEach(id => document.getElementById(id).addEventListener('input', updateBpStatus));
         document.querySelectorAll('[data-bp-step]').forEach(btn => btn.addEventListener('click', () => {
           const el = document.getElementById('bpIn' + btn.dataset.bpStep);
