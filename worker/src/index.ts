@@ -38,10 +38,10 @@ const MEAL_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-              required: ["food", "name", "servings", "brothHalf", "calories", "sodium", "potassium", "carb", "pro", "fat"],
+        required: ["name", "food", "servings", "brothHalf", "calories", "sodium", "potassium", "carb", "pro", "fat"],
         properties: {
-          food: { type: "string", description: "Exact name from the provided food list, or empty string if none fits" },
-          name: { type: "string", description: "Korean dish name as seen" },
+          name: { type: "string", description: "Specific Korean name of the dish actually seen" },
+          food: { type: "string", description: "Exact name from the provided food list only if it is the same dish, otherwise empty string" },
           servings: { type: "number", enum: [0.5, 1, 1.5, 2] },
           brothHalf: { type: "boolean" },
           calories: { type: "integer" },
@@ -140,14 +140,18 @@ async function generateOnce(
 
 function mealInstruction(foods: string[]): string {
   return [
-    "이 사진은 한국 사용자의 한 끼 식사입니다. 사진 속 음식을 모두 찾아 주세요.",
+    "이 사진은 한국 사용자의 한 끼 식사입니다. 사진 속 음식을 하나도 빠짐없이 찾아 주세요.",
+    "먼저 사진 속 그릇·접시·반찬통·칸을 하나씩 모두 세고, 그릇마다 무엇이 담겼는지 봅니다.",
+    "칸이 나뉜 반찬통은 칸마다 따로, 사진 가장자리에 걸친 그릇이나 뚜껑 덮인 통도 놓치지 마세요.",
+    "",
     "각 음식마다:",
-    "- food: 아래 목록에 같은 음식이 있으면 목록의 이름을 그대로, 없으면 빈 문자열",
-    "- name: 보이는 음식의 한국어 이름",
+    "- name: 실제로 보이는 음식의 구체적인 한국어 이름 (예: 풋고추, 진미채볶음, 소고기볶음, 고추장아찌). 목록과 상관없이 보이는 그대로",
+    "- food: 아래 목록에 '같은 음식'이 있을 때만 목록의 이름을 그대로. 비슷해 보이거나 같은 종류일 뿐이면 빈 문자열",
+    "  (틀린 예: 풋고추를 쌈채소로, 진미채를 무생채로, 장아찌·조림을 배추김치로, 다진 고기 볶음을 장조림으로 고르지 마세요)",
     "- servings: 목록의 1인분 기준으로 본 양 (0.5, 1, 1.5, 2 중 하나). 그릇 크기와 남은 양을 보고 판단",
     "- brothHalf: 국물 음식인데 국물이 절반 이하로 남아 있거나 덜어 낸 것이 보이면 true, 아니면 false",
     "- calories, sodium(mg), potassium(mg), carb(g), pro(g), fat(g): 그 양 기준 추정치 (목록에 있는 음식도 채움)",
-    "음식이 아닌 것은 넣지 마세요. 음식이 없으면 items를 빈 배열로.",
+    "음식이 아닌 것(식탁보, 수저, 컵 등)은 넣지 마세요. 음식이 없으면 items를 빈 배열로.",
     "",
     "음식 목록: " + foods.join(", "),
   ].join("\n");

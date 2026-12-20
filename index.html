@@ -2272,6 +2272,23 @@
         return `${x}인분`;
       }
 
+      /* Name shown on a card: amount is in the picker under it, so drop "(0.5인분)" (older records still have it) */
+      function displayName(name) {
+        return String(name || '').replace(/\s*\(([^)]*)\)$/, (m, inner) => {
+          const rest = inner.split('·').map(t => t.trim()).filter(t => t && !/^[\d.]+인분$/.test(t));
+          return rest.length ? ` (${rest.join(' · ')})` : '';
+        });
+      }
+
+      /* AI said "this is list food X": trust it only when the dish it saw really is X, not just something similar */
+      function aiNameFits(seen, food) {
+        const norm = t => String(t || '').replace(/\s+/g, '').replace(/프라이/g, '후라이').replace(/달걀/g, '계란');
+        const a = norm(seen);
+        if (!a) return true;
+        const keys = [food.name, ...String(food.alias || '').split(/\s+/)].map(norm).filter(k => k.length >= 2);
+        return keys.some(k => a.includes(k) || k.includes(a));
+      }
+
       function findFood(name) {
         return (window.FOOD_DB || []).find(f => f.name === name) || null;
       }
@@ -2280,7 +2297,6 @@
       function makeItem(food, servings = 1, brothHalf = false) {
         const half = food.soup && brothHalf;
         const tags = [];
-        if (servings !== 1) tags.push(servingLabel(servings));
         if (half) tags.push('국물 반');
         return {
           name: tags.length ? `${food.name} (${tags.join(' · ')})` : food.name,
@@ -2533,7 +2549,8 @@
         try {
           const result = await callAi('/analyze/meal', photo, { foods: (window.FOOD_DB || []).map(f => f.name) });
           const items = (Array.isArray(result.items) ? result.items : []).map(it => {
-            const food = findFood(it.food);
+            const listed = findFood(it.food);
+            const food = listed && aiNameFits(it.name, listed) ? listed : null;
             const servings = SERVING_OPTIONS.includes(Number(it.servings)) ? Number(it.servings) : 1;
             if (food) return makeItem(food, servings, !!it.brothHalf);
             const n = v => Math.max(0, Math.round(Number(v) || 0));
@@ -2797,7 +2814,7 @@
             <div class="rounded-[18px] px-4 py-3.5 border flex items-center gap-3" style="background:${r.bg}; border-color:${r.border}55">
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[20px] font-extrabold text-gray-900">${esc(it.name)}</span>
+                  <span class="text-[20px] font-extrabold text-gray-900">${esc(displayName(it.name))}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-[15px] font-bold ${r.cls}">${r.label}</span>
                 </div>
                 <div class="mt-1 text-[17px] font-bold text-gray-700">나트륨 ${Number(it.sodium).toLocaleString()}mg · ${Number(it.calories)}kcal</div>
@@ -2810,7 +2827,7 @@
                   ${findFood(it.food).soup ? `<button type="button" data-broth-idx="${idx}" class="min-h-[44px] px-3 rounded-xl border text-[16px] font-bold ${it.brothHalf ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'}">국물 반</button>` : ''}
                 </div>` : ''}
               </div>
-              <button type="button" data-remove-item="${idx}" aria-label="${esc(it.name)} 빼기" class="shrink-0 w-12 h-12 rounded-full bg-white/80 text-gray-500 hover:text-rose-500 flex items-center justify-center">
+              <button type="button" data-remove-item="${idx}" aria-label="${esc(displayName(it.name))} 빼기" class="shrink-0 w-12 h-12 rounded-full bg-white/80 text-gray-500 hover:text-rose-500 flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
@@ -3349,10 +3366,11 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function (ev) {
-          shrinkPhoto(ev.target.result).then(small => {
+          shrinkPhoto(ev.target.result).then(async small => {
             if (aiEnabled() && small) {
               startBlankMeal(small, sourceLabel, false);
-              analyzeMealPhoto(small);
+              // Side dishes are small in the frame: the AI gets a sharper copy than the one we save
+              analyzeMealPhoto((await shrinkPhoto(ev.target.result, 1280)) || small);
             } else {
               startBlankMeal(small, sourceLabel);
               showToast('사진을 저장했어요. 먹은 음식을 골라 주세요', '📸');
