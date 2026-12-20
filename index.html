@@ -759,7 +759,7 @@
         <!-- One-line health summary -->
         <h2 class="rep-sum-head text-[20px] font-extrabold text-gray-900 mb-2">한 줄 건강 요약</h2>
         <section id="repSummaryCard" class="rounded-[20px] border-2 border-emerald-600 bg-emerald-50 px-3.5 py-3 mb-2 flex gap-2.5">
-          <svg class="w-9 h-9 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          <svg id="repSummaryIcon" class="w-9 h-9 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
           <div class="min-w-0 flex-1">
             <p id="repSummaryLine1" class="text-[20px] leading-snug font-extrabold"></p>
             <p id="repSummaryLine2" class="text-[17px] leading-snug font-bold mt-0.5"></p>
@@ -3118,6 +3118,27 @@
           ctx.restore();
         }
       };
+      // Dashed "healthy limit" lines, one per measurement (e.g. 최고 130, 최저 85), number shown at the left end
+      const limitLinePlugin = {
+        id: 'limitLines',
+        beforeDatasetsDraw(chart, _, opts) {
+          if (!opts || !opts.lines) return;
+          const { ctx, chartArea, scales } = chart;
+          opts.lines.forEach(l => {
+            const y = scales.y.getPixelForValue(l.v);
+            ctx.save();
+            ctx.strokeStyle = l.line; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+            ctx.beginPath(); ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y); ctx.stroke();
+            ctx.setLineDash([]);
+            // number sits on the line at the left end, on a white chip so the dashes don't cut through it
+            ctx.font = '800 15px "Noto Sans KR", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            const w = ctx.measureText(String(l.v)).width + 10;
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(chartArea.left - 4, y - 10, w, 20);
+            ctx.fillStyle = l.text; ctx.fillText(String(l.v), chartArea.left + 1, y);
+            ctx.restore();
+          });
+        }
+      };
 
       function renderReport() {
         const sGoal = state.goals.sodium;
@@ -3151,6 +3172,19 @@
         const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
         document.getElementById('repSummaryCard').className = `rounded-[20px] border-2 p-4 mb-4 flex gap-3 ${sumTone}`;
         document.getElementById('repSummaryLine2').textContent = line2;
+        // Icon matches the card: green heart with a check only when it's really fine
+        const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/>';
+        const sumIcon = document.getElementById('repSummaryIcon');
+        if (!bpAvgSt || bpAvgSt.key === 'ok') {
+          sumIcon.innerHTML = HEART + (bpAvgSt ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
+          sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-emerald-700');
+        } else if (bpAvgSt.key === 'caution') {
+          sumIcon.innerHTML = '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/>';
+          sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-amber-600');
+        } else {
+          sumIcon.innerHTML = '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.2"/>';
+          sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-rose-600');
+        }
         const TONE = { ok: 'text-emerald-800 border-emerald-300', caution: 'text-amber-700 border-amber-300', bad: 'text-rose-700 border-rose-300' };
         const chip = (t, tone) => `<span class="px-3 py-1.5 rounded-xl bg-white border-2 text-[16px] font-extrabold whitespace-nowrap ${TONE[tone]}">${t}</span>`;
         const bpTone = !bpAvgSt ? 'ok' : bpAvgSt.key === 'ok' ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
@@ -3182,11 +3216,16 @@
           setText('repPanelUnit', '단위 mmHg');
           setText('repPanelSub', !bpAvgSt ? '혈압을 기록하면 여기에 그려져요' : bpAvgSt.key === 'ok' ? '최고·최저 혈압 모두 정상 범위예요' : bpAvgSt.msg);
           legendEl.innerHTML = legend([['#E11D48', '최고 혈압 (수축기)'], ['#10B981', '최저 혈압 (이완기)']]);
+          legendEl.insertAdjacentHTML('beforeend', '<span class="w-full text-center text-[16px] text-gray-600">점선 = 정상 기준 (최고 130 · 최저 85 미만)</span>');
           setText('repPanelFoot', lastV ? `가장 최근 혈압: ${lastV.sys} / ${lastV.dia} mmHg (${friendlyDate(lastV.date)}${lastV.time ? ' ' + lastV.time : ''} ${rateBpReading(lastV.sys, lastV.dia).text})` : '아직 혈압 기록이 없어요');
           config = { type: 'line', data: { labels, datasets: [
             { data: vit.map(v => v.sys ?? null), borderColor: '#E11D48', backgroundColor: '#E11D48', pointRadius: 6, borderWidth: 3, spanGaps: true },
             { data: vit.map(v => v.dia ?? null), borderColor: '#10B981', backgroundColor: '#10B981', pointRadius: 6, borderWidth: 3, spanGaps: true }
-          ] }, options: baseOpts({ min: 40, max: 165 }, { from: 40, to: 130, label: '정상 범위 (130/85 미만)' }) };
+          ] }, options: baseOpts({ min: 50, max: 165 }) };
+          config.options.plugins.limitLines = { lines: [
+            { v: 130, line: '#FDA4AF', text: '#BE123C' },
+            { v: 85, line: '#6EE7B7', text: '#047857' }
+          ] };
         } else if (repTab === 'sodium') {
           setText('repPanelHeading', '나트륨 추이');
           setText('repPanelTitle', '하루 나트륨');
@@ -3236,7 +3275,7 @@
 
         fitRepChart();
         if (typeof Chart === 'undefined') return;
-        config.plugins = [valueLabelPlugin, bandPlugin];
+        config.plugins = [valueLabelPlugin, bandPlugin, limitLinePlugin];
         destroyChart('report');
         chartInstances.report = new Chart(document.getElementById('chartReport'), config);
       }
