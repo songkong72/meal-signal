@@ -1649,41 +1649,49 @@
       }
       let rearmBack = () => {}; // set by setupBackButton; called whenever the screen changes
       function setupBackButton() {
-        const onHome = () => showToast('한 번 더 누르면 앱이 닫혀요', '👋');
-        // Android Chrome / Samsung Internet: the system back button asks a
-        // CloseWatcher first, so the app is never closed by mistake.
-        if ('CloseWatcher' in window) {
-          let watcher = null;
-          const watch = () => {
-            if (watcher) return;
-            try { watcher = new CloseWatcher(); } catch (e) { return; }
-            watcher.addEventListener('close', () => {
-              watcher = null;
-              if (stepBack()) watch();
-              else onHome(); // nothing to catch the next press: it closes the app
-            });
-          };
-          watch();
-          rearmBack = watch;
-          // any tap or swipe re-arms it (a swipe to another tab has no click)
-          ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, watch, true));
-          return;
-        }
-        // Other browsers: one spare history entry catches the back press
-        let armed = history.state && history.state.ms === 'guard'; // page was reloaded
+        // Two catchers work together, because phones differ:
+        //  1) CloseWatcher (newer Chrome): the system back press asks it first.
+        //  2) A spare history entry (all browsers, incl. Samsung Internet apps):
+        //     back pops it and we step back inside the app instead of closing.
+        // Whichever one gets the press, it is handled once.
+        let lastBack = 0, unwinding = 0;
+        const depth = () => (history.state && history.state.ms === 'guard' && history.state.d) || 0;
+        const activeNow = () => !navigator.userActivation || navigator.userActivation.isActive;
+        let weakGuard = false; // the spare entry was added without a tap (browsers may skip it)
         const arm = () => {
-          if (armed) return;
-          history.pushState({ ms: 'guard' }, '');
-          armed = true;
+          const d = depth();
+          if (d > 0 && !(weakGuard && activeNow() && d < 2)) return;
+          history.pushState({ ms: 'guard', d: d + 1 }, '');
+          weakGuard = !activeNow();
         };
-        arm();
-        window.addEventListener('popstate', () => {
-          armed = false;
-          if (stepBack()) arm();
+        let watcher = null;
+        const watch = () => {
+          if (watcher || !('CloseWatcher' in window)) return;
+          try { watcher = new CloseWatcher(); } catch (e) { watcher = null; return; }
+          watcher.addEventListener('close', () => { watcher = null; handle(); });
+        };
+        const rearm = () => { watch(); arm(); };
+        const onHome = () => {
+          showToast('한 번 더 누르면 앱이 닫혀요', '👋');
+          // let the next press close the app: drop our spare history entries
+          const d = depth();
+          if (d > 0) { unwinding = d; history.go(-d); }
+        };
+        const handle = () => {
+          const now = Date.now();
+          if (now - lastBack < 400) { rearm(); return; } // same press seen by both catchers
+          lastBack = now;
+          if (stepBack()) rearm();
           else onHome();
+        };
+        window.addEventListener('popstate', () => {
+          if (unwinding) { unwinding = 0; return; } // our own jump back to the first entry
+          handle();
         });
-        rearmBack = arm;
-        ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, arm, true));
+        rearmBack = rearm;
+        rearm();
+        // any tap, swipe or key re-arms both catchers (a swipe to another tab has no click)
+        ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, rearm, true));
       }
 
       /* ==================== BLOOD PRESSURE SCREEN ==================== */
