@@ -1624,7 +1624,7 @@
         if (name === 'bp') renderBp();
         else if (name === 'med') { /* calendar is opened from the BP screen: keep its photo */ }
         else if (typeof pendingBpPhoto !== 'undefined') pendingBpPhoto = null; // leaving without saving drops the photo
-        if (name !== 'home') rearmBack(); // off home, back must always step back, never close the app
+        rearmBack(); // keep one history entry per open layer
       }
 
       /* Phone back button: step back inside the app instead of closing it.
@@ -1647,51 +1647,46 @@
         if (activeTab !== 'home') { switchScreen('home'); return true; }
         return false;
       }
+      /* How many back presses it takes to get home with nothing open */
+      function backDepth() {
+        let n = 0;
+        if (!document.getElementById('photoViewer').classList.contains('hidden')) n++;
+        if (document.getElementById('printReport').classList.contains('open')) n++;
+        n += document.querySelectorAll('.modal-backdrop.open').length;
+        if (activeTab === 'med') n += 2;
+        else if (activeTab === 'result') n += viewingSavedId ? 2 : 1;
+        else if (activeTab !== 'home') n += 1;
+        return n;
+      }
       let rearmBack = () => {}; // set by setupBackButton; called whenever the screen changes
       function setupBackButton() {
-        // Two catchers work together, because phones differ:
-        //  1) CloseWatcher (newer Chrome): the system back press asks it first.
-        //  2) A spare history entry (all browsers, incl. Samsung Internet apps):
-        //     back pops it and we step back inside the app instead of closing.
-        // Whichever one gets the press, it is handled once.
-        let lastBack = 0, unwinding = 0;
-        const depth = () => (history.state && history.state.ms === 'guard' && history.state.d) || 0;
-        const activeNow = () => !navigator.userActivation || navigator.userActivation.isActive;
-        let weakGuard = false; // the spare entry was added without a tap (browsers may skip it)
-        const arm = () => {
-          const d = depth();
-          if (d > 0 && !(weakGuard && activeNow() && d < 2)) return;
-          history.pushState({ ms: 'guard', d: d + 1 }, '');
-          weakGuard = !activeNow();
-        };
-        let watcher = null;
-        const watch = () => {
-          if (watcher || !('CloseWatcher' in window)) return;
-          try { watcher = new CloseWatcher(); } catch (e) { watcher = null; return; }
-          watcher.addEventListener('close', () => { watcher = null; handle(); });
-        };
-        const rearm = () => { watch(); arm(); };
-        const onHome = () => {
-          showToast('한 번 더 누르면 앱이 닫혀요', '👋');
-          // let the next press close the app: drop our spare history entries
-          const d = depth();
-          if (d > 0) { unwinding = d; history.go(-d); }
-        };
-        const handle = () => {
-          const now = Date.now();
-          if (now - lastBack < 400) { rearm(); return; } // same press seen by both catchers
-          lastBack = now;
-          if (stepBack()) rearm();
-          else onHome();
+        // One history entry for each layer that is open (screen, popup, photo), so the
+        // phone's back button pops one entry = closes one layer. Entries are only added
+        // right after a tap: Chrome and Samsung Internet skip entries added without one,
+        // which is what made the back button close the app before. On home with nothing
+        // open there is no entry left, so back closes the app as usual.
+        const entryDepth = () => (history.state && history.state.ms === 'step' && history.state.n) || 0;
+        const tapped = () => !navigator.userActivation || navigator.userActivation.isActive;
+        let skipPop = false; // our own history.go() below, not the user's back press
+        const sync = () => {
+          const want = backDepth(), have = entryDepth();
+          if (want > have && tapped()) {
+            for (let n = have + 1; n <= want; n++) history.pushState({ ms: 'step', n }, '');
+          } else if (want < have && !skipPop) {
+            // closed with an on-screen button: drop the extra entries so no back press is wasted
+            skipPop = true;
+            history.go(want - have);
+          }
         };
         window.addEventListener('popstate', () => {
-          if (unwinding) { unwinding = 0; return; } // our own jump back to the first entry
-          handle();
+          if (skipPop) { skipPop = false; sync(); return; }
+          const have = entryDepth();
+          for (let i = 0; i < 6 && backDepth() > have; i++) if (!stepBack()) break;
         });
-        rearmBack = rearm;
-        rearm();
-        // any tap, swipe or key re-arms both catchers (a swipe to another tab has no click)
-        ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, rearm, true));
+        rearmBack = sync;
+        const later = () => setTimeout(sync, 0);
+        ['click', 'touchend', 'pointerup', 'keydown', 'change'].forEach(ev => document.addEventListener(ev, later, true));
+        if (entryDepth() > backDepth()) { skipPop = true; history.go(backDepth() - entryDepth()); } // after a reload
       }
 
       /* ==================== BLOOD PRESSURE SCREEN ==================== */
