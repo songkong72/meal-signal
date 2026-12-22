@@ -176,7 +176,42 @@
     /* Home fills the whole height: the big photo button takes the space that is left */
     #screen-home:not(.hidden) { display: flex; flex-direction: column; }
     #screen-home .home-hero { flex: 1 0 auto; display: flex; flex-direction: column; }
-    #screen-home #btnTakePhoto { flex: 1 0 180px; max-height: 260px; }
+    #screen-home #btnTakePhoto { flex: 1 0 180px; max-height: 260px; container-type: size; }
+    /* Home must fit without scrolling. When it doesn't (a linked parent's row, a short phone), fitHome()
+       adds .home-tight: the photo button may get lower, and the nutrition card drops its title. */
+    .home-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .home-photo-text { display: flex; flex-direction: column; align-items: center; }
+    @container (max-height: 149px) {
+      .home-photo { flex-direction: row; gap: 14px; }
+      .home-photo svg { width: 48px; height: 48px; margin-bottom: 0; }
+      .home-photo-text { align-items: flex-start; }
+      .home-photo-text > :first-child { font-size: 26px; line-height: 1.25; }
+    }
+    @container (max-height: 89px) { .home-photo-text > :last-child { display: none; } }
+    .home-tight-only { display: none; }
+    #screen-home.home-tight #btnTakePhoto { flex-basis: 76px; min-height: 76px; padding-top: 0; padding-bottom: 0; }
+    #screen-home.home-tight .screen-header { margin-bottom: 4px; }
+    #screen-home.home-tight .home-hero { padding: 8px 0 8px; }
+    #screen-home.home-tight #homeNutriCard { padding-top: 10px; padding-bottom: 12px; }
+    #screen-home.home-tight #homeNutriCard h2 { display: none; }
+    #screen-home.home-tight #homeNutriCard > div { margin-top: 0; }
+    #screen-home.home-tight #homeNutriCard > div + div { margin-top: 6px; }
+    #screen-home.home-tight #homeNutriCard > div > div:last-child { margin-top: 4px; }
+    #screen-home.home-tight .home-tight-only { display: inline; }
+    @media (min-width: 600px) { /* unfolded Fold: the two bars side by side */
+      #screen-home.home-tight #homeNutriCard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+      #screen-home.home-tight #homeNutriCard > div + div { margin-top: 0; }
+    }
+    /* Second step, only if the first was not enough */
+    #screen-home.home-tighter .screen-header { padding-top: 10px; padding-bottom: 6px; }
+    #screen-home.home-tighter .home-greet-hi:not(:only-child) { display: none; }
+    #screen-home.home-tighter .home-bp-card { padding-top: 6px; padding-bottom: 6px; }
+    #screen-home.home-tighter #homeFamily button { min-height: 56px; }
+    #screen-home.home-tighter .home-hero { padding-bottom: 0; }
+    #screen-home.home-tighter { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+    #screen-home.home-tighter .home-hero > .grid { margin-top: 8px; }
+    #screen-home.home-tighter .home-hero > .grid > button { min-height: 52px; }
+    #screen-home.home-tighter #homeNutriCard { margin-top: 8px; }
 
     /* Tall tablets (touch, 600px+ wide and 1000px+ tall, e.g. Galaxy Tab portrait): scale the whole
        app up so it fills the screen. Phones and the unfolded Fold already fit and stay as they are. */
@@ -437,10 +472,10 @@
 
         <!-- Main action: one big card button -->
         <section class="home-hero">
-          <button type="button" id="btnTakePhoto" class="w-full min-h-[180px] rounded-[24px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 px-4 py-4 active:scale-[0.98] transition">
-            <svg class="w-16 h-16 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            <span class="text-[28px] font-extrabold tracking-tight">식단 사진 찍기</span>
-            <span class="text-[18px] text-white/90">음식을 찍어 기록해요</span>
+          <button type="button" id="btnTakePhoto" class="w-full min-h-[180px] rounded-[24px] bg-emerald-700 text-white px-4 py-4 active:scale-[0.98] transition">
+            <span class="home-photo"><svg class="w-16 h-16 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span class="home-photo-text"><span class="text-[28px] font-extrabold tracking-tight">식단 사진 찍기</span>
+            <span class="text-[18px] text-white/90">음식을 찍어 기록해요</span></span></span>
           </button>
 
           <div class="mt-3 grid grid-cols-2 gap-3">
@@ -454,14 +489,14 @@
             <h2 class="text-[20px] font-extrabold text-gray-900">오늘 먹은 영양성분</h2>
             <div>
               <div class="flex items-baseline justify-between text-[18px] text-gray-800">
-                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span>나트륨</span>
+                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span><span><span class="home-tight-only">오늘 </span>나트륨</span></span>
                 <span class="whitespace-nowrap"><strong id="heroSodium" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroSodiumGoal" class="text-[16px] text-gray-500">/ 2,000mg</span></span>
               </div>
               <div class="mt-2 h-3.5 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroSodiumBar" class="h-full rounded-full bg-amber-500" style="width:0%"></div></div>
             </div>
             <div>
               <div class="flex items-baseline justify-between text-[18px] text-gray-800">
-                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>칼로리</span>
+                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span><span><span class="home-tight-only">오늘 </span>칼로리</span></span>
                 <span class="whitespace-nowrap"><strong id="heroCalorie" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroCalorieGoal" class="text-[16px] text-gray-500">/ 1,600kcal</span></span>
               </div>
               <div class="mt-2 h-3.5 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroCalorieBar" class="h-full rounded-full bg-emerald-500" style="width:0%"></div></div>
@@ -1945,6 +1980,19 @@
       const famPill = (st) => `<span class="px-3 py-1 rounded-full text-[18px] font-extrabold whitespace-nowrap ${st.pill}">${st.text}</span>`;
 
       let homeFamilyHtml = '';
+      /* Home fits one screen: tighten it only when something would be pushed off the bottom */
+      function fitHome() {
+        const home = document.getElementById('screen-home');
+        const over = () => home.scrollHeight > home.clientHeight + 1;
+        home.classList.remove('home-tight', 'home-tighter');
+        if (over()) home.classList.add('home-tight');
+        if (over()) home.classList.add('home-tighter');
+      }
+      if (window.ResizeObserver) {
+        const watch = new ResizeObserver(fitHome);
+        document.querySelectorAll('#screen-home, #screen-home > .screen-header, #screen-home > .home-bp-card, #homeFamily').forEach(el => watch.observe(el));
+      }
+
       function renderHomeFamily() {
         const box = document.getElementById('homeFamily');
         const rows = familyServerUrl() ? fam.watching.filter(w => w.status === 'ok') : [];
