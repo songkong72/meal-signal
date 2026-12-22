@@ -14,3 +14,12 @@ ALLOWED_ORIGINS = "https://songkong72.github.io"
 # Run the worker near a US region so Gemini sees a supported location.
 [placement]
 region = "aws:us-east-1"
+
+# 가족 혈압 보기: 연결과 최근 혈압을 보관하는 저장소 (src/family.ts)
+[[durable_objects.bindings]]
+name = "FAMILY"
+class_name = "FamilyHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FamilyHub"]

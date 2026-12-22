@@ -6,6 +6,7 @@
  *
  *   POST /analyze/meal  { image, mediaType, foods: string[] } -> { items: [...] }
  *   POST /analyze/bp    { image, mediaType }                  -> { found, sys, dia, pulse }
+ *   POST /family/*      family blood pressure sharing, see family.ts
  *
  * Secrets / vars (set with wrangler):
  *   GEMINI_API_KEY     secret, the Gemini API key (Google AI Studio)
@@ -13,8 +14,10 @@
  *   GEMINI_MODEL       optional, overrides the default model
  */
 import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { handleFamily, type FamilyEnv } from "./family";
+export { FamilyHub } from "./family";
 
-export interface Env {
+export interface Env extends FamilyEnv {
   GEMINI_API_KEY: string;
   ALLOWED_ORIGINS: string;
   GEMINI_MODEL?: string;
@@ -73,7 +76,7 @@ function corsHeaders(origin: string | null, env: Env): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": ok ? origin : "null",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -182,6 +185,16 @@ export default {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405, cors);
 
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/family/")) {
+      try {
+        const res = await handleFamily(request, env);
+        for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+        return res;
+      } catch (err) {
+        console.error("family failed", String(err).slice(0, 200)); // never log what was sent
+        return json({ error: "family failed" }, 500, cors);
+      }
+    }
     const input = readBody(await request.json().catch(() => null));
     if (!input) return json({ error: "bad request" }, 400, cors);
 

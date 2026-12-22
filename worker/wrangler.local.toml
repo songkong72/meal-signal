@@ -1,0 +1,15 @@
+# PC 시험용 설정. 실제 서버 설정은 wrangler.toml 이며, 이 파일로는 배포하지 않습니다.
+name = "meal-signal-local"
+main = "src/local.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = ".local-app"
+
+[[durable_objects.bindings]]
+name = "FAMILY"
+class_name = "FamilyHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FamilyHub"]

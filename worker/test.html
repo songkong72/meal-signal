@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>가족 혈압 보기 시험</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #E5EBE8; color: #111827; font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+    h1 { margin: 0 0 12px; font-size: 26px; }
+    .phones { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 12px; }
+    h2 { margin: 0 0 8px; font-size: 20px; text-align: center; }
+    iframe { width: 380px; height: min(800px, calc(100vh - 130px)); border: 1px solid #9CA3AF; border-radius: 24px; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>가족 혈압 보기 시험</h1>
+  <div class="phones" id="phones"></div>
+  <script>
+    // Each address keeps its own records, so every frame acts like a separate phone
+    for (const [host, name] of [['mother', '어머니 폰'], ['sejun', '세준 님 폰'], ['minji', '민지 님 폰']]) {
+      const box = document.createElement('div');
+      const title = document.createElement('h2');
+      title.textContent = name;
+      const frame = document.createElement('iframe');
+      frame.title = name;
+      frame.src = `http://${host}.localhost:${location.port}/index.html`;
+      box.append(title, frame);
+      document.getElementById('phones').append(box);
+    }
+  </script>
+</body>
+</html>
