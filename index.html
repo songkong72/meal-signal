@@ -895,6 +895,7 @@
           <button type="button" id="btnSkipName" class="flex-1 min-h-[56px] rounded-2xl bg-gray-100 text-gray-700 text-[17px] font-bold">건너뛰기</button>
           <button type="submit" class="flex-[2] min-h-[56px] rounded-2xl bg-emerald-600 text-white text-[17px] font-extrabold">시작하기</button>
         </div>
+        <button type="button" id="btnNameRestore" class="hidden w-full min-h-[52px] mt-2 text-[18px] font-bold text-emerald-700">전에 쓰던 기록 되살리기</button>
       </form>
     </div>
   </div>
@@ -1004,15 +1005,19 @@
           <span class="flex items-center gap-2"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>가족 연결</span>
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
         </button>
+        <button type="button" id="btnBackupOpen" class="hidden w-full min-h-[56px] mb-3 rounded-[16px] border border-gray-300 bg-white px-4 flex items-center justify-between gap-2 text-[18px] font-bold text-gray-800">
+          <span class="flex items-center gap-2"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6.5 6.5 0 0 0-12.6 1.6A3.8 3.8 0 0 0 6 19z"/></svg>자동 백업</span>
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
         <details id="backupDetails">
           <summary class="min-h-[56px] rounded-[16px] border border-gray-300 bg-white px-4 flex items-center justify-between gap-2 text-[18px] font-bold text-gray-800">
             <span class="flex items-center gap-2">
               <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              기록 백업 · 불러오기
+              파일로 백업 · 불러오기
             </span>
             <svg class="res-chev w-5 h-5 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
-          <p class="mt-3 text-[16px] text-gray-600 leading-relaxed">기록은 이 폰에만 저장돼요. 폰을 바꾸기 전에 파일로 내보내 두세요.</p>
+          <p class="mt-3 text-[16px] text-gray-600 leading-relaxed">기록을 파일 하나로 내보내고, 그 파일을 다시 불러올 수 있어요.</p>
           <div class="flex gap-2.5 mt-3">
             <button type="button" id="btnExportData" class="flex-1 min-h-[56px] rounded-[16px] bg-white border-2 border-emerald-700 text-emerald-700 text-[17px] font-bold">내보내기</button>
             <button type="button" id="btnImportData" class="flex-1 min-h-[56px] rounded-[16px] bg-white border-2 border-gray-300 text-gray-700 text-[17px] font-bold">불러오기</button>
@@ -1143,6 +1148,19 @@
       <p class="text-[17px] text-gray-700 mt-2 mb-4 leading-relaxed">식단과 사진은 보이지 않아요. 최근 기록은 가족에게 보여주려고 서버에 저장되고, 언제든 그만둘 수 있어요.</p>
       <button type="button" id="btnFamilyAllow" class="w-full min-h-[72px] rounded-[18px] bg-emerald-700 text-white text-[22px] font-extrabold">허락하기</button>
       <button type="button" id="btnFamilyDeny" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-gray-100 text-gray-800 text-[19px] font-bold">안 할래요</button>
+    </div>
+  </div>
+
+  <!-- Automatic backup: one sheet, its content is drawn by renderBackup() -->
+  <div id="modalBackup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalBackupTitle">
+    <div class="modal-sheet">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 id="modalBackupTitle" class="text-[24px] font-extrabold text-gray-900">자동 백업</h3>
+        <button type="button" data-close="modalBackup" aria-label="닫기" class="w-12 h-12 shrink-0 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="backupBody"></div>
     </div>
   </div>
 
@@ -1595,16 +1613,14 @@
         saveState();
       }
 
+      let stateLost = false; // no readable records on this phone (first open, or they were wiped)
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return buildDefaultState();
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.meals) || !parsed.goals) return buildDefaultState();
-          return parsed;
-        } catch (e) {
-          return buildDefaultState();
-        }
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (parsed && Array.isArray(parsed.meals) && parsed.goals) return parsed;
+        } catch (e) { /* unreadable: start over */ }
+        stateLost = true;
+        return buildDefaultState();
       }
 
       function saveState() {
@@ -1614,6 +1630,7 @@
           /* ignore storage quota errors */
         }
         familyChanged(); // linked family sees the new reading
+        backupChanged();
       }
 
       (function fillMonthSelect() {
@@ -3277,7 +3294,291 @@
         });
       }
 
-      /* ===== Backup ===== */
+      /* ==================== AUTOMATIC BACKUP ====================
+         Off until the person turns it on. The phone saves first; a moment later the
+         records go to the server, photos one by one and only new ones. A 12-digit
+         recovery number brings everything back on any phone (no login).
+         Server: worker/src/backup.ts. Same switch as the family trial for now. */
+      const BACKUP_KEY = 'meal_signal_backup';
+      /* This phone only: device = this phone's id, sent = what the server already has,
+         stop = 'moved' (another phone took over), 'gone' (the server has no such backup)
+         or 'lost' (this phone's records were wiped: do not send that over the backup) */
+      const BK_EMPTY = { code: '', device: '', sent: '', at: 0, stop: '', full: false };
+      let bk = (() => {
+        try { return { ...BK_EMPTY, ...JSON.parse(localStorage.getItem(BACKUP_KEY) || '{}') }; } catch (e) { return { ...BK_EMPTY }; }
+      })();
+      function saveBk() { try { localStorage.setItem(BACKUP_KEY, JSON.stringify(bk)); } catch (e) {} }
+      const bkActive = () => !!familyServerUrl() && !!bk.code && !bk.stop;
+      const bkShow = code => code.replace(/(\d{4})(?=\d)/g, '$1 ');
+
+      async function bkCall(action, body = {}, code = bk.code) {
+        if (!bk.device) {
+          bk.device = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+          saveBk();
+        }
+        const res = await fetch(`${familyServerUrl()}/backup/${action}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(code ? { Authorization: `Bearer ${code}` } : {}) },
+          body: JSON.stringify({ device: bk.device, ...body }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { const err = new Error(data.error || 'failed'); err.status = res.status; throw err; }
+        return data;
+      }
+
+      const bkIds = new Map(); // photo -> its id, so each photo is hashed once
+      async function bkHash(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return [...new Uint8Array(buf)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      /* The records without the example ones, with photos taken out:
+         a photo becomes "<field>Ref", and photos lists every id the backup must keep */
+      async function bkPack() {
+        const copy = { ...state,
+          meals: state.meals.filter(m => !isSampleMeal(m)).map(m => ({ ...m })),
+          vitalsHistory: state.vitalsHistory.filter(v => !isSampleVital(v)).map(v => ({ ...v })) };
+        if (hasSampleData()) {
+          const last = copy.vitalsHistory[copy.vitalsHistory.length - 1];
+          copy.latestBp = last ? { sys: last.sys, dia: last.dia } : null;
+          copy.latestWeight = last ? last.weight : null;
+        }
+        const photos = new Map(); // id -> picture, or null when only the server / PhotoStore has it
+        const takeOut = async (rec, field) => {
+          const pic = rec[field];
+          if (typeof pic === 'string' && pic.startsWith('data:image/')) {
+            if (!bkIds.has(pic)) bkIds.set(pic, 'p-' + await bkHash(pic));
+            rec[field + 'Ref'] = bkIds.get(pic);
+            rec[field] = null;
+            photos.set(rec[field + 'Ref'], pic);
+          } else if (rec[field + 'Ref'] && !photos.has(rec[field + 'Ref'])) photos.set(rec[field + 'Ref'], null);
+        };
+        for (const m of copy.meals) await takeOut(m, 'photoDataUrl');
+        for (const v of copy.vitalsHistory) {
+          await takeOut(v, 'photoThumb');
+          if (v.photoId) photos.set(v.photoId, null);
+        }
+        return { text: JSON.stringify(copy), photos };
+      }
+
+      let bkBusy = false, bkAgain = false, bkTimer = 0, bkNote = '';
+      function backupChanged(wait = 1000) {
+        if (!bkActive()) return;
+        clearTimeout(bkTimer);
+        bkTimer = setTimeout(bkPush, wait);
+      }
+      async function bkPush() {
+        if (!bkActive()) return;
+        if (bkBusy) { bkAgain = true; return; }
+        bkBusy = true; bkAgain = false;
+        const code = bk.code;
+        try {
+          const { text, photos } = await bkPack();
+          const mark = await bkHash(text);
+          if (mark !== bk.sent) {
+            const { at, need } = await bkCall('save', { state: text, photos: [...photos.keys()] });
+            bk.full = false;
+            let done = 0;
+            for (const id of need) {
+              if (bk.code !== code) return; // turned off meanwhile
+              bkNote = `사진 올리는 중 ${++done}/${need.length}`;
+              bkRefresh();
+              const data = photos.get(id) || await PhotoStore.get(id).catch(() => null);
+              if (!data) continue;
+              try { await bkCall('photo', { id, data }); }
+              catch (e) {
+                if (e.message === 'full') { bk.full = true; break; }
+                if (e.status !== 413 && e.status !== 400) throw e;
+              }
+            }
+            if (bk.code !== code) return;
+            bk.sent = mark; bk.at = at; saveBk();
+          }
+          bkNote = '';
+          bkFill();
+        } catch (e) {
+          bkNote = '';
+          if (bk.code === code && (e.message === 'moved' || e.message === 'wrong code')) {
+            bk.stop = e.message === 'moved' ? 'moved' : 'gone';
+            saveBk();
+            showToast('자동 백업이 멈췄어요. 설정에서 확인해 주세요', '⚠️');
+          } else if (bkActive()) {
+            bkNote = 'wait';
+            backupChanged(60000); // offline or busy: again later, or as soon as the phone is online
+          }
+        } finally {
+          bkBusy = false;
+          bkRefresh();
+          if (bkAgain) backupChanged();
+        }
+      }
+
+      /* After a restore the numbers are there at once and photos follow, also after the app was closed halfway */
+      let bkFilling = false;
+      async function bkFill() {
+        if (!bkActive() || bkFilling) return;
+        bkFilling = true;
+        const spots = () => [...state.meals.map(m => [m, 'photoDataUrl']), ...state.vitalsHistory.map(v => [v, 'photoThumb'])]
+          .filter(([rec, f]) => rec[f + 'Ref']);
+        const fetchPhoto = async id => {
+          try { return (await bkCall('get', { id })).data; }
+          catch (e) { if (e.message === 'no photo') return ''; throw e; }
+        };
+        try {
+          const refs = [...new Set(spots().map(([rec, f]) => rec[f + 'Ref']))];
+          for (const [i, id] of refs.entries()) {
+            const pic = await fetchPhoto(id);
+            spots().filter(([rec, f]) => rec[f + 'Ref'] === id).forEach(([rec, f]) => {
+              if (pic && !rec[f]) rec[f] = pic;
+              delete rec[f + 'Ref'];
+            });
+            if (i % 5 === 4 || i === refs.length - 1) saveState();
+          }
+          if (refs.length && ['home', 'history'].includes(activeTab)) switchScreen(activeTab);
+          if (bk.pull) {
+            for (const v of state.vitalsHistory.filter(x => x.photoId)) {
+              if (await PhotoStore.get(v.photoId)) continue;
+              const pic = await fetchPhoto(v.photoId);
+              if (pic) await PhotoStore.put(v.photoId, pic);
+            }
+            delete bk.pull; saveBk();
+          }
+        } catch (e) { /* offline: the rest comes next time */ }
+        bkFilling = false;
+      }
+
+      /* --- the sheet --- */
+      let bkView = 'main'; // main | code | restore | off
+      let bkWorking = false;
+      const bkBig = (act, text, cls = 'bg-emerald-700 text-white') =>
+        `<button type="button" data-bk="${act}" class="w-full min-h-[60px] mt-3 px-4 rounded-[18px] text-[20px] font-extrabold ${cls}">${text}</button>`;
+      const BK_PLAIN = 'bg-gray-100 text-gray-800';
+      const bkText = (t, cls = 'text-gray-700') => `<p class="text-[18px] leading-relaxed ${cls}">${t}</p>`;
+      const bkNumber = () => `<p id="backupCode" class="mt-3 py-4 rounded-[18px] bg-emerald-50 border-2 border-emerald-700 text-center text-[32px] font-extrabold text-gray-900 whitespace-nowrap">${bkShow(bk.code)}</p>`;
+      function hasOwnRecords() {
+        return state.meals.some(m => !isSampleMeal(m)) || state.vitalsHistory.some(v => !isSampleVital(v)) || Object.keys(medLog()).length > 0;
+      }
+      function bkWhen(at) {
+        const d = new Date(at), p = n => String(n).padStart(2, '0');
+        const iso = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        return `${iso === isoOffset(0) ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`} ${medTimeText(`${p(d.getHours())}:${p(d.getMinutes())}`)}`;
+      }
+      function renderBackup() {
+        const box = document.getElementById('backupBody');
+        const title = document.getElementById('modalBackupTitle');
+        title.textContent = { code: '복구 번호', restore: '기록 되살리기', off: '백업을 끌까요?' }[bkView] || '자동 백업';
+        if (bkView === 'code') {
+          box.innerHTML = bkText('백업을 켰어요. 폰을 바꾸거나 기록이 지워졌을 때 <strong>이 번호로 되살려요.</strong>') + bkNumber()
+            + bkText('종이에 적거나 사진으로 찍어 두세요. 번호를 잃어버리면 되살릴 수 없고, 번호를 아는 사람은 기록을 볼 수 있어요.', 'mt-3 text-gray-700')
+            + bkBig('noted', '적어 뒀어요');
+        } else if (bkView === 'restore') {
+          box.innerHTML = bkText('적어 둔 복구 번호 12자리를 넣어 주세요.')
+            + `<input id="inputBackupCode" type="text" inputmode="numeric" autocomplete="off" aria-label="복구 번호 12자리" placeholder="0000 0000 0000" class="w-full min-h-[68px] mt-3 px-2 rounded-[18px] border-2 border-gray-400 text-center text-[28px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />`
+            + (hasOwnRecords() ? bkText('이 폰에 지금 있는 기록은 지워지고, 불러온 기록으로 바뀌어요.', 'mt-3 font-bold text-rose-700') : '')
+            + bkBig('open', '되살리기');
+        } else if (bkView === 'off') {
+          box.innerHTML = bkText('서버에 있는 백업이 <strong>모두 지워져요.</strong> 이 폰의 기록은 그대로 남아요.')
+            + bkBig('main', '계속 백업하기') + bkBig('drop', '끄고 지우기', 'bg-white border-2 border-rose-600 text-rose-700');
+        } else if (bk.stop) {
+          box.innerHTML = bk.stop === 'lost'
+            ? bkText('이 폰의 기록이 지워졌어요. 서버에 있는 백업으로 되살릴 수 있어요.') + bkBig('back', '되살리기') + bkBig('reset', '새로 시작하기', BK_PLAIN)
+            : bkText(bk.stop === 'moved'
+            ? '다른 폰에서 기록을 되살려서, 이 폰의 백업은 멈췄어요. 이제 그 폰의 기록이 백업돼요.'
+            : '서버에 이 폰의 백업이 없어요. 다시 켜면 새로 백업해요.') + bkBig('reset', '이 폰도 새로 백업하기');
+        } else if (bk.code) {
+          const vitals = state.vitalsHistory.filter(v => !isSampleVital(v)), meals = state.meals.filter(m => !isSampleMeal(m));
+          const late = bkNote === 'wait';
+          const head = late ? '인터넷이 연결되면 백업해요' : bkNote || (bk.sent ? '모두 백업됐어요' : '백업하는 중이에요');
+          const row = (name, val) => `<div class="flex justify-between gap-3 py-2.5 border-t border-gray-200 text-[18px]"><span class="text-gray-600">${name}</span><strong class="text-gray-900">${val}</strong></div>`;
+          box.innerHTML = `<p id="backupState" role="status" class="mb-3 px-4 py-4 rounded-[18px] text-[20px] font-extrabold ${late ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-800'}">${head}</p>`
+            + (bk.at ? row('마지막 백업', bkWhen(bk.at)) : '')
+            + row('혈압 · 체중', `${vitals.length}일`) + row('식단', `${meals.length}번`)
+            + (bk.full ? bkText('보관할 수 있는 사진이 가득 찼어요. 숫자 기록은 계속 백업돼요.', 'mt-2 font-bold text-amber-900') : '')
+            + bkBig('code', '복구 번호 보기', 'bg-white border-2 border-emerald-700 text-emerald-700')
+            + '<button type="button" data-bk="off" class="w-full min-h-[52px] mt-2 text-[18px] font-bold text-gray-600">백업 끄기</button>';
+        } else {
+          box.innerHTML = bkText('한 번만 켜면 기록이 저절로 보관돼요. 폰을 바꾸거나 기록이 지워져도 되살릴 수 있어요.')
+            + `<div class="mt-3 p-4 rounded-[18px] bg-gray-100 text-[17px] leading-relaxed text-gray-800"><strong>서버에 보관하는 것</strong><br>이름, 혈압, 맥박, 체중, 혈압약, 식단, 하루 목표, 음식·혈압계 사진<br>끄면 바로 지워요. <a href="privacy.html" target="_blank" rel="noopener" class="font-bold text-emerald-700 underline">자세히</a></div>`
+            + bkBig('on', '동의하고 켜기')
+            + bkBig('restore', '전에 쓰던 기록 되살리기', BK_PLAIN);
+        }
+      }
+      /* Background progress: never redraw a sheet somebody is typing in */
+      function bkRefresh() {
+        if (document.getElementById('modalBackup').classList.contains('open') && (bkView === 'main')) renderBackup();
+      }
+      function openBackup(view = 'main') {
+        bkView = view;
+        renderBackup();
+        openModal('modalBackup');
+      }
+      function bkFail(e) {
+        if (e.status === 429) showToast('여러 번 틀렸어요. 10분 뒤에 다시 해 주세요', '⚠️');
+        else if (e.status === 404) showToast('번호가 맞지 않아요. 다시 확인해 주세요', '⚠️');
+        else if (e.message === 'empty') showToast('이 번호에는 백업된 기록이 없어요', '⚠️');
+        else famNoNet();
+      }
+      async function bkOpen() {
+        const code = document.getElementById('inputBackupCode').value.replace(/\D/g, '');
+        if (code.length !== 12) { showToast('숫자 12자리를 모두 넣어 주세요', '⚠️'); return; }
+        const got = await bkCall('open', {}, code);
+        const next = JSON.parse(got.state);
+        if (!next || !Array.isArray(next.meals) || !next.goals || !Array.isArray(next.vitalsHistory)) throw new Error('bad backup');
+        state = next;
+        state.nameAsked = true;
+        bk = { ...bk, code, stop: '', sent: '', at: got.at, full: false, pull: true };
+        saveBk();
+        saveState();
+        closeModal('modalBackup'); closeModal('modalName'); closeModal('modalGoals');
+        switchScreen('home');
+        showToast(got.photos.length ? '기록을 되살렸어요. 사진도 곧 나와요' : '기록을 되살렸어요', '✅');
+        bkFill();
+      }
+      function setupBackup() {
+        if (!familyServerUrl()) return;
+        document.getElementById('btnBackupOpen').classList.remove('hidden');
+        document.getElementById('btnBackupOpen').addEventListener('click', () => { closeModal('modalGoals'); openBackup(); });
+        document.getElementById('btnNameRestore').classList.remove('hidden');
+        document.getElementById('btnNameRestore').addEventListener('click', () => openBackup('restore'));
+        const box = document.getElementById('backupBody');
+        box.addEventListener('input', e => { // 4 digits at a time while typing
+          if (e.target.id === 'inputBackupCode') e.target.value = bkShow(e.target.value.replace(/\D/g, '').slice(0, 12));
+        });
+        const go = view => () => { bkView = view; renderBackup(); };
+        const acts = {
+          main: go('main'), code: go('code'), noted: go('main'), restore: go('restore'), off: go('off'),
+          on: async () => {
+            const { code } = await bkCall('create', {}, '');
+            bk = { ...BK_EMPTY, device: bk.device, code };
+            saveBk();
+            go('code')();
+            backupChanged(0);
+          },
+          open: bkOpen,
+          drop: async () => {
+            try { await bkCall('drop'); }
+            catch (e) { if (e.message !== 'wrong code' && e.message !== 'moved') throw e; }
+            bk = { ...BK_EMPTY, device: bk.device };
+            saveBk();
+            go('main')();
+            showToast('백업을 끄고 서버 기록을 지웠어요', '✅');
+          },
+          back: () => { go('restore')(); document.getElementById('inputBackupCode').value = bkShow(bk.code); },
+          reset: () => { bk = { ...BK_EMPTY, device: bk.device }; saveBk(); go('main')(); },
+        };
+        box.addEventListener('click', async e => {
+          const b = e.target.closest('[data-bk]');
+          if (!b || bkWorking) return;
+          bkWorking = true;
+          try { await acts[b.dataset.bk](); } catch (err) { bkFail(err); }
+          bkWorking = false;
+        });
+        if (stateLost && bkActive()) { bk.stop = 'lost'; saveBk(); openBackup(); }
+        window.addEventListener('online', () => backupChanged(0));
+        document.addEventListener('visibilitychange', () => backupChanged(0)); // leaving: send now; back again: catch up
+        backupChanged();
+      }
+
+      /* ===== Backup file ===== */
       async function exportData() {
         let photos = {};
         try { photos = await PhotoStore.all(); } catch (e) { /* no photos */ }
@@ -4282,6 +4583,7 @@
       tickClock();
       setInterval(tickClock, 30000);
       setupFamily();
+      setupBackup();
       renderHome();
       setupNameAsk();
 

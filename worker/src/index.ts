@@ -7,6 +7,7 @@
  *   POST /analyze/meal  { image, mediaType, foods: string[] } -> { items: [...] }
  *   POST /analyze/bp    { image, mediaType }                  -> { found, sys, dia, pulse }
  *   POST /family/*      family blood pressure sharing, see family.ts
+ *   POST /backup/*      automatic backup, see backup.ts
  *
  * Secrets / vars (set with wrangler):
  *   GEMINI_API_KEY     secret, the Gemini API key (Google AI Studio)
@@ -16,8 +17,10 @@
 import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { handleFamily, type FamilyEnv } from "./family";
 export { FamilyHub } from "./family";
+import { handleBackup, type BackupEnv } from "./backup";
+export { BackupVault } from "./backup";
 
-export interface Env extends FamilyEnv {
+export interface Env extends FamilyEnv, BackupEnv {
   GEMINI_API_KEY: string;
   ALLOWED_ORIGINS: string;
   GEMINI_MODEL?: string;
@@ -185,14 +188,15 @@ export default {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405, cors);
 
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/family/")) {
+    if (path.startsWith("/family/") || path.startsWith("/backup/")) {
+      const family = path.startsWith("/family/");
       try {
-        const res = await handleFamily(request, env);
+        const res = await (family ? handleFamily(request, env) : handleBackup(request, env));
         for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
         return res;
       } catch (err) {
-        console.error("family failed", String(err).slice(0, 200)); // never log what was sent
-        return json({ error: "family failed" }, 500, cors);
+        console.error(family ? "family failed" : "backup failed", String(err).slice(0, 200)); // never log what was sent
+        return json({ error: "server failed" }, 500, cors);
       }
     }
     const input = readBody(await request.json().catch(() => null));
