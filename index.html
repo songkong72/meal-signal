@@ -398,11 +398,11 @@
       <!-- ==================== SCREEN 1: HOME ==================== -->
       <main id="screen-home" class="screen-scroll px-5 pt-2">
         <!-- Header -->
-        <div class="screen-header flex items-start justify-between mb-4">
-          <div class="min-w-0">
-            <h1 id="homeGreeting" class="break-keep text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
+        <div class="screen-header flex flex-wrap items-start justify-between gap-y-2 mb-4">
+          <div class="shrink-0 max-w-full">
+            <h1 id="homeGreeting" class="whitespace-nowrap text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
           </div>
-          <div class="flex items-center shrink-0 gap-2 ml-2">
+          <div class="flex items-center shrink-0 gap-2 ml-auto pl-2">
           <button type="button" id="btnInstallApp" class="hidden min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-emerald-700 text-white text-[17px] font-bold flex items-center gap-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>앱 설치</button>
           <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-3.5 whitespace-nowrap rounded-[14px] bg-white border-2 border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
             <span class="relative">
@@ -1073,6 +1073,19 @@
 
   <!-- Delete Confirmation Modal -->
   <!-- Undo today's BP medicine: asked once so a stray tap doesn't erase it -->
+  <!-- After saving a reading: send it to family through the phone's own share menu (nothing goes to our server) -->
+  <div id="modalBpShare" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalBpShareTitle">
+    <div class="modal-sheet">
+      <h3 id="modalBpShareTitle" class="text-[24px] font-extrabold text-gray-900">혈압을 저장했어요</h3>
+      <div class="flex items-center gap-3 mt-1 mb-4">
+        <strong id="bpShareValue" class="text-[40px] leading-tight font-extrabold text-gray-900 whitespace-nowrap"></strong>
+        <span id="bpSharePill"></span>
+      </div>
+      <button type="button" id="btnBpShare" class="w-full min-h-[72px] rounded-[18px] bg-emerald-700 text-white text-[22px] font-extrabold flex items-center justify-center gap-2.5 whitespace-nowrap"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>가족에게 보내기</button>
+      <button type="button" data-close="modalBpShare" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-gray-100 text-gray-800 text-[19px] font-bold">닫기</button>
+    </div>
+  </div>
+
   <div id="modalMedUndo" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMedUndoTitle">
     <div class="modal-sheet">
       <h3 id="modalMedUndoTitle" class="text-[24px] font-extrabold text-gray-900 mb-1">혈압약 기록을 취소할까요?</h3>
@@ -2047,8 +2060,40 @@
         }
         if (oldPhoto && oldPhoto !== today.photoId) PhotoStore.del(oldPhoto).catch(() => {});
         saveState();
-        showToast(weight !== null ? `혈압 ${sys}/${dia} · 체중 ${weight}kg 저장했어요` : `혈압 ${sys}/${dia} 저장했어요`, '🩺');
         switchScreen('home');
+        if (navigator.share) openBpShare(today);
+        else showToast(weight !== null ? `혈압 ${sys}/${dia} · 체중 ${weight}kg 저장했어요` : `혈압 ${sys}/${dia} 저장했어요`, '🩺');
+      }
+
+      /* ===== Send a reading to family =====
+         Uses the phone's share menu, so the user picks the app and the person each time. */
+      let bpShareRec = null;
+      function bpShareText(v) {
+        const [, m, d] = v.date.split('-').map(Number);
+        const lines = ['오늘 혈압이에요', `${v.sys}/${v.dia} ${rateBpReading(v.sys, v.dia).text}`];
+        if (v.pulse) lines.push(`맥박 ${v.pulse}`);
+        if (medLog()[v.date]) lines.push('혈압약 먹었어요');
+        lines.push(`${m}월 ${d}일 ${medTimeText(v.time)}`, '식단 신호등에서 보냄');
+        return lines.join('\n');
+      }
+      function openBpShare(rec) {
+        bpShareRec = { ...rec };
+        const st = rateBpReading(rec.sys, rec.dia);
+        document.getElementById('bpShareValue').textContent = `${rec.sys}/${rec.dia}`;
+        const pill = document.getElementById('bpSharePill');
+        pill.className = `px-3 py-1 rounded-full text-[18px] font-extrabold whitespace-nowrap ${st.pill}`;
+        pill.textContent = st.text;
+        openModal('modalBpShare');
+      }
+      async function shareBp() {
+        if (!bpShareRec) return;
+        try {
+          await navigator.share({ text: bpShareText(bpShareRec) });
+          closeModal('modalBpShare');
+        } catch (e) {
+          // AbortError = the user backed out of the share menu; leave the sheet open so they can try again
+          if (e.name !== 'AbortError') showToast('보내지 못했어요. 다시 눌러 주세요', '⚠️');
+        }
       }
 
       /* ==================== RENDER HOME ==================== */
@@ -3450,6 +3495,7 @@
         document.getElementById('btnBpAlbum').addEventListener('click', () => document.getElementById('bpGalleryInput').click());
         document.getElementById('bpGalleryInput').addEventListener('change', (e) => { analyzeBpPhoto(e.target.files[0]); e.target.value = ''; });
         document.getElementById('btnBpSave').addEventListener('click', saveBp);
+        document.getElementById('btnBpShare').addEventListener('click', shareBp);
         document.getElementById('btnMedYes').addEventListener('click', () => {
           if (medLog()[TODAY_ISO]) return;
           setMedTaken(TODAY_ISO, true);
