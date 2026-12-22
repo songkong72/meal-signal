@@ -57,6 +57,8 @@ https://songkong72.github.io/meal-signal/privacy.html
 1. play.google.com/console 에서 개발자 등록 (25달러, 본인 확인)
 2. PWABuilder(pwabuilder.com)에 https://songkong72.github.io/meal-signal/ 을 넣고 안드로이드 패키지를 내려받음
 3. 패키지와 함께 받은 assetlinks.json 내용을 전달 → 사이트 주소 맨 앞자리에 올림(별도 저장소 필요)
+   - 플레이에 올린 뒤에는 콘솔의 '앱 서명 키 인증서' SHA-256 값도 assetlinks.json에 추가해야 주소창 없이 열림
+   - signing.keystore와 signing-key-info.txt는 본인만 보관 (저장소·채팅에 올리지 않음)
 4. 플레이 콘솔에서 앱 만들기 → 위 1~8번 내용 입력
 5. 비공개 테스트 트랙에 패키지 올리기 → 검토 통과 후 참여 링크 생성
 6. 테스터 이메일 등록 후 링크 전달
