@@ -3675,20 +3675,43 @@
           location.reload();
         });
       }
-      /* Install button: always shown unless the app is already opened as an installed app.
-         Android Chrome/Samsung Internet: one tap opens the browser's install window.
-         iPhone (no install window), or when the browser gives none: a picture guide. */
+      /* Install button: hidden once the app is installed.
+         It appears only when the browser actually offers an install (Android),
+         or on iPhone, where the browser never offers one and a picture guide is needed. */
       const installBtn = document.getElementById('btnInstallApp');
+      const INSTALLED_KEY = 'mealSignalInstalled';
+      const rememberInstalled = () => { try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {} };
+      const wasInstalled = () => { try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch (e) { return false; } };
       const isInstalledApp = () => window.matchMedia('(display-mode: standalone)').matches
         || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
       const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       let installPrompt = null;
-      if (!isInstalledApp()) installBtn.classList.remove('hidden');
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        installPrompt = e;
-      });
+      let installDecided = false;
+      const hideInstallBtn = () => { installDecided = true; installBtn.classList.add('hidden'); };
+      const showInstallBtn = () => { if (installDecided) return; installDecided = true; installBtn.classList.remove('hidden'); };
+
+      if (isInstalledApp()) { rememberInstalled(); hideInstallBtn(); }
+      else if (wasInstalled()) hideInstallBtn();
+      else if (isIos) showInstallBtn();
+      else {
+        /* Android: the browser fires this only when the app is NOT installed yet. */
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          installPrompt = e;
+          showInstallBtn();
+        });
+        setTimeout(async () => {
+          if (installDecided) return;
+          try {
+            if (navigator.getInstalledRelatedApps) {
+              const apps = await navigator.getInstalledRelatedApps();
+              if (apps && apps.length) { rememberInstalled(); hideInstallBtn(); return; }
+            }
+          } catch (e) {}
+          showInstallBtn();
+        }, 2500);
+      }
       function showInstallGuide() {
         document.getElementById('installStepsIos').classList.toggle('hidden', !isIos);
         document.getElementById('installStepsAndroid').classList.toggle('hidden', isIos);
@@ -3704,11 +3727,12 @@
         installPrompt = null; // the browser allows one use per event
         p.prompt();
         const choice = await p.userChoice.catch(() => null);
-        if (choice && choice.outcome === 'accepted') installBtn.classList.add('hidden');
+        if (choice && choice.outcome === 'accepted') { rememberInstalled(); hideInstallBtn(); }
       });
       document.getElementById('btnInstallClose').addEventListener('click', () => closeModal('modalInstall'));
       window.addEventListener('appinstalled', () => {
-        installBtn.classList.add('hidden');
+        rememberInstalled();
+        hideInstallBtn();
         showToast('홈 화면에 설치됐어요', '📱');
       });
 
