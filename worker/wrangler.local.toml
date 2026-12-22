@@ -10,6 +10,15 @@ directory = ".local-app"
 name = "FAMILY"
 class_name = "FamilyHub"
 
+# 자동 백업: 복구 번호마다 저장소 하나 (src/backup.ts)
+[[durable_objects.bindings]]
+name = "BACKUP"
+class_name = "BackupVault"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FamilyHub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["BackupVault"]
