@@ -181,7 +181,10 @@
     /* Home fills the whole height: the big photo button takes the space that is left */
     #screen-home:not(.hidden) { display: flex; flex-direction: column; }
     #screen-home .home-hero { flex: 1 0 auto; display: flex; flex-direction: column; }
-    #screen-home #btnTakePhoto { flex: 1 0 180px; max-height: 260px; container-type: size; }
+    #screen-home #btnTakePhoto { flex: 1 0 180px; max-height: 420px; container-type: size; }
+    /* ...down to just above the menu */
+    #screen-home { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    #screen-home .home-hero { padding-bottom: 0; }
     /* Home must fit without scrolling. When it doesn't (a short phone, the browser's address bar), fitHome()
        first only lowers the photo button (.home-low), then drops the nutrition card's title (.home-tight).
        세준: keep 나트륨 above 칼로리, never side by side. */
@@ -193,11 +196,12 @@
       .home-photo-text { align-items: flex-start; }
       .home-photo-text > :first-child { font-size: 26px; line-height: 1.25; }
     }
+    @container (min-height: 230px) { .home-photo svg { width: 84px; height: 84px; } }
     @container (max-height: 89px) { .home-photo-text > :last-child { display: none; } }
     .home-tight-only { display: none; }
     #screen-home.home-low #btnTakePhoto { flex-basis: 76px; min-height: 76px; padding-top: 0; padding-bottom: 0; }
     #screen-home.home-low .screen-header { margin-bottom: 10px; }
-    #screen-home.home-low .home-hero { padding: 8px 0 8px; }
+    #screen-home.home-low .home-hero { padding-top: 8px; }
     #screen-home.home-tight #homeNutriCard { padding-top: 10px; padding-bottom: 12px; }
     #screen-home.home-tight #homeNutriCard h2 { display: none; }
     #screen-home.home-tight #homeNutriCard > div { margin-top: 0; }
@@ -208,7 +212,6 @@
     #screen-home.home-tighter .screen-header { padding-top: 8px; padding-bottom: 4px; margin-bottom: 8px; row-gap: 2px; }
     #screen-home.home-tighter .home-greet-hi:not(:only-child) { display: none; }
     #screen-home.home-tighter .home-bp-card { padding-top: 6px; padding-bottom: 6px; }
-    #screen-home.home-tighter .home-hero { padding-bottom: 0; }
     #screen-home.home-tighter { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
     #screen-home.home-tighter .home-hero > .grid { margin-top: 8px; }
     #screen-home.home-tighter .home-hero > .grid > button { min-height: 52px; }
