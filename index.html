@@ -3718,42 +3718,55 @@
           location.reload();
         });
       }
-      /* Install button: hidden once the app is installed.
-         It appears only when the browser actually offers an install (Android),
-         or on iPhone, where the browser never offers one and a picture guide is needed. */
+      /* Install button: hidden while the app is installed, back again once it is removed.
+         The saved mark outlives the app (removing the app keeps the browser's storage),
+         so on Android it is checked against the phone on every open. */
       const installBtn = document.getElementById('btnInstallApp');
       const INSTALLED_KEY = 'mealSignalInstalled';
       const rememberInstalled = () => { try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {} };
       const wasInstalled = () => { try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch (e) { return false; } };
+      const forgetInstalled = () => { try { localStorage.removeItem(INSTALLED_KEY); } catch (e) {} };
       const isInstalledApp = () => window.matchMedia('(display-mode: standalone)').matches
         || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
       const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/.test(navigator.userAgent);
       let installPrompt = null;
-      let installDecided = false;
-      const hideInstallBtn = () => { installDecided = true; installBtn.classList.add('hidden'); };
-      const showInstallBtn = () => { if (installDecided) return; installDecided = true; installBtn.classList.remove('hidden'); };
+      let installedNow = false; // installed from this page: the phone may take a while to list it
+      const hideInstallBtn = () => installBtn.classList.add('hidden');
+      const showInstallBtn = () => installBtn.classList.remove('hidden');
+      const markInstalled = () => { installedNow = true; rememberInstalled(); hideInstallBtn(); };
+
+      /* true / false from the phone itself, or null when the browser cannot tell */
+      async function askPhoneInstalled() {
+        try {
+          if (!navigator.getInstalledRelatedApps) return null;
+          const apps = await navigator.getInstalledRelatedApps();
+          if (apps && apps.length) return true;
+          return isAndroid ? false : null; // PC browsers may not list web apps
+        } catch (e) { return null; }
+      }
+      async function updateInstallBtn() {
+        const installed = await askPhoneInstalled();
+        if (installedNow) return;
+        if (installed === true) { rememberInstalled(); hideInstallBtn(); return; }
+        // An install offer also means the app is not there
+        if (installed === false || installPrompt) forgetInstalled();
+        if (wasInstalled()) hideInstallBtn(); else showInstallBtn();
+      }
 
       if (isInstalledApp()) { rememberInstalled(); hideInstallBtn(); }
-      else if (wasInstalled()) hideInstallBtn();
-      else if (isIos) showInstallBtn();
+      else if (isIos) { if (!wasInstalled()) showInstallBtn(); }
       else {
-        /* Android: the browser fires this only when the app is NOT installed yet. */
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           installPrompt = e;
-          showInstallBtn();
+          updateInstallBtn();
         });
-        setTimeout(async () => {
-          if (installDecided) return;
-          try {
-            if (navigator.getInstalledRelatedApps) {
-              const apps = await navigator.getInstalledRelatedApps();
-              if (apps && apps.length) { rememberInstalled(); hideInstallBtn(); return; }
-            }
-          } catch (e) {}
-          showInstallBtn();
-        }, 2500);
+        // Samsung Internet may never send the offer, so check without it too
+        setTimeout(updateInstallBtn, 2500);
+        // Coming back to an open tab after removing the app
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) updateInstallBtn(); });
       }
       function showInstallGuide() {
         document.getElementById('installStepsIos').classList.toggle('hidden', !isIos);
@@ -3770,12 +3783,11 @@
         installPrompt = null; // the browser allows one use per event
         p.prompt();
         const choice = await p.userChoice.catch(() => null);
-        if (choice && choice.outcome === 'accepted') { rememberInstalled(); hideInstallBtn(); }
+        if (choice && choice.outcome === 'accepted') markInstalled();
       });
       document.getElementById('btnInstallClose').addEventListener('click', () => closeModal('modalInstall'));
       window.addEventListener('appinstalled', () => {
-        rememberInstalled();
-        hideInstallBtn();
+        markInstalled();
         showToast('홈 화면에 설치됐어요', '📱');
       });
 
