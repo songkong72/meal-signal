@@ -1,5 +1,5 @@
 /**
- * 가족 혈압 보기 서버 (시험판, 지금은 PC에서만 실행: npm run local)
+ * 가족 혈압 보기 서버 (시험판). PC에서 시험: npm run local
  *
  * No accounts: each phone makes a random secret and sends it as a Bearer token;
  * only its SHA-256 hash is stored. A parent's phone shows a 6-digit code, a child
@@ -20,6 +20,7 @@ export interface FamilyEnv {
 
 const CODE_MS = 10 * 60_000;
 const PENDING_MS = 3 * 24 * 60 * 60_000;
+const KEEP_MS = 90 * 24 * 60 * 60_000; // readings nobody has updated for this long are deleted
 const MAX_FAILS = 10; // wrong codes per phone or address within CODE_MS
 const MAX_VIEWERS = 8;
 const MAX_DAYS = 14;
@@ -85,6 +86,7 @@ export class FamilyHub extends DurableObject<FamilyEnv> {
     this.sql.exec("DELETE FROM codes WHERE expires <= ?", now);
     this.sql.exec("DELETE FROM fails WHERE at <= ?", now - CODE_MS);
     this.sql.exec("DELETE FROM links WHERE status = 'pending' AND at <= ?", now - PENDING_MS);
+    this.sql.exec("DELETE FROM vitals WHERE at <= ?", now - KEEP_MS);
   }
 
   private link(id: unknown): LinkRow | undefined {
@@ -216,7 +218,7 @@ export async function handleFamily(request: Request, env: FamilyEnv): Promise<Re
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return send(fail(400, "bad request"));
   const action = new URL(request.url).pathname.slice("/family/".length);
-  const hub = env.FAMILY.get(env.FAMILY.idFromName("hub"));
+  const hub = env.FAMILY.get(env.FAMILY.idFromName("hub"), { locationHint: "apac" });
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   return send(await hub.handle(action, await hashSecret(secret), ip, body as Record<string, unknown>));
 }

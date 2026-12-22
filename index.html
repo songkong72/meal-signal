@@ -1794,14 +1794,18 @@
       /* ==================== FAMILY BLOOD PRESSURE (시험판) ====================
          A parent's phone shows 6 digits, a child types them, the parent allows it.
          After that the parent only saves readings as usual.
-         Server: worker/src/family.ts. FAMILY_SERVER_URL stays empty until the server is
-         really deployed, so the live app shows none of this; it only runs on a PC test server. */
-      const FAMILY_SERVER_URL = '';
+         Server: worker/src/family.ts. Only shown on phones that opened the invite link
+         (?family=1); everyone else sees none of it. Always on with the PC test server. */
+      const FAMILY_SERVER_URL = 'https://meal-signal-ai.sejun-song.workers.dev';
       const FAMILY_KEY = 'meal_signal_family';
+      const FAMILY_ON_KEY = 'meal_signal_family_on';
+      const familyInvited = new URLSearchParams(location.search).get('family') === '1';
+      if (familyInvited) { try { localStorage.setItem(FAMILY_ON_KEY, '1'); } catch (e) {} }
+      function familyOn() { try { return localStorage.getItem(FAMILY_ON_KEY) === '1'; } catch (e) { return false; } }
       function familyServerUrl() {
         const h = location.hostname;
         const local = location.protocol === 'http:' && (h === 'localhost' || h.endsWith('.localhost') || h === '127.0.0.1');
-        return local ? location.origin : FAMILY_SERVER_URL;
+        return local ? location.origin : familyOn() ? FAMILY_SERVER_URL : '';
       }
       /* This phone only: secret = this phone's key, info = { linkId: { label, phone } },
          viewers / watching = the last answer from the server (shown while offline) */
@@ -2186,6 +2190,10 @@
         document.addEventListener('visibilitychange', () => { if (!document.hidden) famSync(); else clearTimeout(famTimer); });
         window.addEventListener('online', famSync);
         if (fam.secret) famSync();
+        if (familyInvited) { // straight to the linking screen, and drop the mark from the address
+          history.replaceState(history.state, '', location.pathname);
+          if (!familyUsed()) famGo({ name: 'menu' });
+        }
       }
 
       /* ==================== BLOOD PRESSURE SCREEN ==================== */
