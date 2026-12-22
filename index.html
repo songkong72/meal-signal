@@ -1137,7 +1137,7 @@
   <!-- A family member typed the code: the parent decides -->
   <div id="modalFamilyAsk" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalFamilyAskTitle">
     <div class="modal-sheet">
-      <h3 id="modalFamilyAskTitle" class="text-[25px] font-extrabold text-gray-900 leading-snug mb-3"><span id="familyAskName" class="text-emerald-700"></span> 님이 내 혈압을<br>보게 할까요?</h3>
+      <h3 id="modalFamilyAskTitle" class="text-[25px] font-extrabold text-gray-900 leading-snug mb-3"><span id="familyAskName" class="text-emerald-700"></span>이 내 혈압을<br>보게 할까요?</h3>
       <p class="flex items-center gap-2.5 py-1.5 text-[20px] font-bold text-gray-900"><svg class="w-7 h-7 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>혈압과 맥박</p>
       <p class="flex items-center gap-2.5 py-1.5 text-[20px] font-bold text-gray-900"><svg class="w-7 h-7 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>혈압약 먹은 날</p>
       <p class="text-[17px] text-gray-700 mt-2 mb-4 leading-relaxed">식단과 사진은 보이지 않아요. 최근 기록은 가족에게 보여주려고 서버에 저장되고, 언제든 그만둘 수 있어요.</p>
@@ -1663,6 +1663,9 @@
         }[s]));
       }
 
+      /* 세준 -> 세준님, 부모님 -> 부모님 (never 부모님님) */
+      function withNim(name, gap = '') { return name.endsWith('님') ? name : `${name}${gap}님`; }
+
       /* Format friendly date label */
       function friendlyDate(isoDate) {
         if (isoDate === TODAY_ISO) return '오늘';
@@ -1949,7 +1952,7 @@
         const next = fam.viewers.find(v => v.status === 'pending');
         if (!next || modal.classList.contains('open') || document.getElementById('modalName').classList.contains('open')) return;
         famAsking = next.link;
-        document.getElementById('familyAskName').textContent = next.name;
+        document.getElementById('familyAskName').textContent = withNim(next.name, ' ');
         openModal(modal.id);
       }
       async function famAnswer(allow) {
@@ -2088,7 +2091,7 @@
       function famAskStop(id, asParent) {
         famStopId = id;
         const v = asParent && fam.viewers.find(x => x.link === id);
-        document.getElementById('modalFamilyStopTitle').textContent = asParent ? `${v ? v.name : ''} 님에게 그만 보여줄까요?` : `${famLabel(id)} 혈압을 그만 볼까요?`;
+        document.getElementById('modalFamilyStopTitle').textContent = asParent ? `${withNim(v ? v.name : '가족', ' ')}에게 그만 보여줄까요?` : `${famLabel(id)} 혈압을 그만 볼까요?`;
         document.getElementById('familyStopText').textContent = asParent ? '이 가족은 더 이상 내 혈압을 볼 수 없어요.' : '다시 보려면 숫자로 새로 연결해야 해요.';
         document.getElementById('btnFamilyStop').textContent = asParent ? '그만 보여주기' : '그만 보기';
         openModal('modalFamilyStop');
@@ -2721,9 +2724,9 @@
         gEl.textContent = '';
         const hi = document.createElement('span'); hi.className = 'home-greet-hi'; hi.textContent = nm ? '안녕하세요, ' : '안녕하세요';
         gEl.appendChild(hi);
-        if (nm) { const nmEl = document.createElement('span'); nmEl.textContent = `${nm}님`; gEl.appendChild(nmEl); }
+        if (nm) { const nmEl = document.createElement('span'); nmEl.textContent = withNim(nm); gEl.appendChild(nmEl); }
         const adv = document.getElementById('resAdviceTitle');
-        if (adv) adv.textContent = nm ? `${nm}님을 위한 한 끼 조언` : '나를 위한 한 끼 조언';
+        if (adv) adv.textContent = nm ? `${withNim(nm)}을 위한 한 끼 조언` : '나를 위한 한 끼 조언';
         const bpVal = document.getElementById('homeBpValue');
         const bpPill = document.getElementById('homeBpPill');
         if (state.latestBp && state.latestBp.sys) {
@@ -3501,7 +3504,7 @@
         document.getElementById('resDietScore').textContent = `${scoreInfo.score}점 · ${scoreInfo.grade}`;
 
         // Advice
-        document.getElementById('resAdviceTitle').textContent = state.userName ? `${state.userName}님을 위한 조언` : '나를 위한 한 끼 조언';
+        document.getElementById('resAdviceTitle').textContent = state.userName ? `${withNim(state.userName)}을 위한 조언` : '나를 위한 한 끼 조언';
         const bpAdvice = bpR.key === 'good'
           ? `혈압은 양호 — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
           : `혈압은 ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 국물은 남기고 건더기 위주로 드세요.`;
