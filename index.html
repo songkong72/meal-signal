@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>고혈압 · 다이어트 식단 앱 (식단 신호등)</title>
+  <title>식단 · 혈압 기록 앱 (식단 신호등)</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#10B981" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -26,6 +26,21 @@
         document.documentElement.style.setProperty('--ui-zoom', String(Math.round(z * 1000) / 1000));
       }
       fit(); window.addEventListener('resize', fit);
+    })();
+  </script>
+  <script>
+    /* The Google Play app opens this same page. Play lets a personal developer account publish it only
+       without the blood pressure pill check, so that app leaves the pill check out completely.
+       It is recognised by the Android package that opened the page, or by ?store=1 in its start address. */
+    window.STORE_APP = (function () {
+      var on = document.referrer.indexOf('android-app://io.github.songkong72.mealsignal') === 0
+        || new URLSearchParams(location.search).get('store') === '1';
+      try {
+        if (on) sessionStorage.setItem('meal_signal_store_app', '1'); // survives reloads of this window
+        else on = sessionStorage.getItem('meal_signal_store_app') === '1';
+      } catch (e) { /* storage blocked: rely on the address and referrer */ }
+      if (on) document.documentElement.classList.add('store-app');
+      return on;
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,6 +70,7 @@
     };
   </script>
   <style>
+    .store-app .med-only { display: none !important; }
     #printReport { display: none; }
     #printReport.open { display: block; }
     .rp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -417,7 +433,7 @@
           </svg>
         </div>
         <div>
-          <div class="text-sm font-extrabold text-gray-900 leading-tight">고혈압 · 다이어트 식단 앱</div>
+          <div class="text-sm font-extrabold text-gray-900 leading-tight">식단 · 혈압 기록 앱</div>
           <div class="text-[14px] text-emerald-700 font-medium">식단 신호등 · 로컬 데모 웹앱</div>
         </div>
       </div>
@@ -581,7 +597,7 @@
         </section>
 
         <!-- Blood pressure medicine: once a day. One big button; mistakes are fixed on the calendar -->
-        <div class="flex gap-2.5 mb-3">
+        <div class="med-only flex gap-2.5 mb-3">
           <button type="button" id="btnMedYes" class="flex-1 min-w-0 min-h-[68px] rounded-[18px] bg-white border-2 border-emerald-700 text-emerald-700 text-[20px] font-extrabold flex items-center justify-center gap-2 whitespace-nowrap"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>혈압약 먹었어요</button>
           <button type="button" id="btnMedDone" aria-label="오늘 혈압약 먹었어요 · 눌러서 취소" class="hidden flex-1 min-w-0 min-h-[68px] rounded-[18px] bg-emerald-50 border-2 border-emerald-200 text-emerald-800 px-4 items-center gap-2 text-left"><span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="flex flex-col min-w-0 leading-tight"><span class="text-[19px] font-extrabold whitespace-nowrap">오늘 혈압약 먹었어요</span><span id="medDoneTime" class="text-[16px] font-semibold text-emerald-700"></span></span></button>
           <button type="button" id="btnMedCalendar" aria-label="혈압약 달력" class="w-[68px] shrink-0 min-h-[68px] rounded-[18px] bg-white border-2 border-gray-300 text-gray-700 flex flex-col items-center justify-center gap-0.5 text-[15px] font-bold"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>달력</button>
@@ -598,7 +614,7 @@
       </main>
 
       <!-- ==================== SCREEN: BP MEDICINE CALENDAR ==================== -->
-      <main id="screen-med" class="screen-scroll hidden px-5 pt-2">
+      <main id="screen-med" class="med-only screen-scroll hidden px-5 pt-2">
         <div class="screen-header flex items-center gap-3 mb-3">
           <button type="button" id="btnMedBack" data-back aria-label="혈압 기록으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>이전
@@ -810,12 +826,12 @@
         </section>
 
         <!-- Doctor report -->
-        <h2 class="rep-doc-head text-[20px] font-extrabold text-gray-900 mb-2">병원 보고서 만들기</h2>
+        <h2 class="rep-doc-head text-[20px] font-extrabold text-gray-900 mb-2">내 기록 보고서</h2>
         <button type="button" id="btnOpenPrintReport" class="rep-doc-btn w-full mb-4 min-h-[88px] px-4 py-3 rounded-[20px] bg-emerald-700 text-white flex flex-col items-center justify-center gap-1 text-center">
           <span class="flex items-center gap-2 text-[22px] font-extrabold">
-            <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v4h5v16H4V6h5V2zm2 6v3H8v2h3v3h2v-3h3v-2h-3V8h-2z"/></svg>병원 제출용 보고서 만들기
+            <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M9.5 12h7M9.5 16.5h7"/></svg>30일 기록 보고서 만들기
           </span>
-          <span class="text-[16px] text-white/90">의사 선생님께 보여드릴 30일 기록을 인쇄·저장해요 ›</span>
+          <span class="text-[16px] text-white/90">식단과 혈압 기록을 인쇄하거나 저장해요 ›</span>
         </button>
 
         <!-- Big tabs -->
@@ -843,7 +859,7 @@
         <!-- Medical Disclaimer -->
         <div class="rep-disclaimer rounded-2xl bg-white border border-gray-300 p-3.5 mb-2">
           <p class="text-[15px] text-gray-600 leading-relaxed">
-            안내: 이 앱의 식단 판정과 영양 수치는 참고용이며 의학적 진단이나 처방을 대신하지 않아요. 건강 관리는 담당 의사와 상담하세요.
+            안내: 이 앱은 의료기기가 아니며 질병을 진단, 치료, 예방하지 않아요. 식단 판정과 영양 수치, 혈압 표시는 참고용이에요. 건강에 관한 판단은 의사 등 전문가와 상담하세요.
           </p>
         </div>
       </main>
@@ -891,7 +907,7 @@
   <div id="modalName" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalNameTitle">
     <div class="modal-sheet">
       <h3 id="modalNameTitle" class="text-[24px] font-extrabold text-gray-900 mb-1">이름을 알려주세요</h3>
-      <p class="text-[16px] text-gray-500 mb-4">인사말과 병원에 가져갈 보고서에 나와요. 나중에 '목표 수정'에서 바꿀 수 있어요.</p>
+      <p class="text-[16px] text-gray-500 mb-4">인사말과 기록 보고서에 나와요. 나중에 '목표 수정'에서 바꿀 수 있어요.</p>
       <form id="formName">
         <input id="inputFirstName" type="text" maxlength="12" autocomplete="nickname" placeholder="이름" class="w-full px-4 py-4 rounded-2xl border border-gray-300 text-[20px] font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         <div class="flex gap-2.5 mt-4">
@@ -1147,7 +1163,7 @@
     <div class="modal-sheet">
       <h3 id="modalFamilyAskTitle" class="text-[25px] font-extrabold text-gray-900 leading-snug mb-3"><span id="familyAskName" class="text-emerald-700"></span>이 내 혈압을<br>보게 할까요?</h3>
       <p class="flex items-center gap-2.5 py-1.5 text-[20px] font-bold text-gray-900"><svg class="w-7 h-7 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>혈압과 맥박</p>
-      <p class="flex items-center gap-2.5 py-1.5 text-[20px] font-bold text-gray-900"><svg class="w-7 h-7 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>혈압약 먹은 날</p>
+      <p class="med-only flex items-center gap-2.5 py-1.5 text-[20px] font-bold text-gray-900"><svg class="w-7 h-7 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>혈압약 먹은 날</p>
       <p class="text-[17px] text-gray-700 mt-2 mb-4 leading-relaxed">식단과 사진은 보이지 않아요. 최근 기록은 가족에게 보여주려고 서버에 저장되고, 언제든 그만둘 수 있어요.</p>
       <button type="button" id="btnFamilyAllow" class="w-full min-h-[72px] rounded-[18px] bg-emerald-700 text-white text-[22px] font-extrabold">허락하기</button>
       <button type="button" id="btnFamilyDeny" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-gray-100 text-gray-800 text-[19px] font-bold">안 할래요</button>
@@ -1187,7 +1203,7 @@
     </div>
   </div>
 
-  <div id="modalMedUndo" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMedUndoTitle">
+  <div id="modalMedUndo" class="med-only modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMedUndoTitle">
     <div class="modal-sheet">
       <h3 id="modalMedUndoTitle" class="text-[24px] font-extrabold text-gray-900 mb-1">혈압약 기록을 취소할까요?</h3>
       <p class="text-[17px] text-gray-600 mb-4">오늘 ‘먹었어요’ 기록이 지워져요.</p>
@@ -1904,7 +1920,7 @@
         state.vitalsHistory.filter(v => v.sys && v.dia && !isSampleVital(v)).forEach(v => {
           byDate[v.date] = { date: v.date, sys: v.sys, dia: v.dia, ...(v.pulse ? { pulse: v.pulse } : {}), ...(v.time ? { time: v.time } : {}) };
         });
-        Object.keys(medLog()).forEach(d => { byDate[d] = { ...(byDate[d] || { date: d }), med: true }; });
+        if (!STORE_APP) Object.keys(medLog()).forEach(d => { byDate[d] = { ...(byDate[d] || { date: d }), med: true }; });
         return Object.values(byDate).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-14);
       }
       let famSending = false;
@@ -2182,7 +2198,7 @@
         } else if (famView.name === 'list') {
           html = head('가족 혈압') + famRows().map(w => {
             const { last, gap, rate, today } = famStatus(w), id = esc(w.link);
-            const med = w.days.some(d => d.date === today && d.med) ? ' · 혈압약 드셨어요' : '';
+            const med = !STORE_APP && w.days.some(d => d.date === today && d.med) ? ' · 혈압약 드셨어요' : '';
             const pill = !last ? '' : gap >= 2 ? `<span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-[18px] font-extrabold whitespace-nowrap">${gap}일째 없음</span>` : gap === 1 ? '<span class="px-3 py-1 rounded-full bg-gray-100 text-gray-800 text-[18px] font-extrabold whitespace-nowrap">오늘 기록 전</span>' : famPill(rate);
             const value = !last || gap >= 2 ? `<p class="text-[26px] leading-snug font-extrabold text-gray-900 mt-2">${last ? `${gap}일째 기록이 없어요` : '아직 기록이 없어요'}</p>` : `<p class="text-[46px] leading-tight font-extrabold text-gray-900 mt-1">${last.sys}/${last.dia}</p>`;
             const when = !last ? '혈압을 저장하시면 여기에 나와요' : gap >= 2 ? `마지막 ${famKoDate(last.date)} · ${last.sys}/${last.dia}` : `${gap <= 0 ? '오늘' : '어제'} ${medTimeText(last.time)}${med}`;
@@ -2197,8 +2213,8 @@
           const w = fam.watching.find(x => x.link === link) || { days: [] };
           const { last, gap, rate, today } = famStatus(w);
           const callBtn = big('call', `${famTo(label)} 전화하기`, famSvg(FAM_ICON.phone));
-          const todayMed = w.days.some(d => d.date === today && d.med);
-          const usesMed = w.days.some(d => d.med);
+          const todayMed = !STORE_APP && w.days.some(d => d.date === today && d.med);
+          const usesMed = !STORE_APP && w.days.some(d => d.med);
           const week = [-6, -5, -4, -3, -2, -1, 0].map(n => {
             const iso = isoOffset(n), d = w.days.find(x => x.date === iso && x.sys);
             const st = d && rateBpReading(d.sys, d.dia);
@@ -2626,7 +2642,7 @@
         const [, m, d] = v.date.split('-').map(Number);
         const lines = ['오늘 혈압이에요', `${v.sys}/${v.dia} ${rateBpReading(v.sys, v.dia).text}`];
         if (v.pulse) lines.push(`맥박 ${v.pulse}`);
-        if (medLog()[v.date]) lines.push('혈압약 먹었어요');
+        if (!STORE_APP && medLog()[v.date]) lines.push('혈압약 먹었어요');
         lines.push(`${m}월 ${d}일 ${medTimeText(v.time)}`, '식단 신호등에서 보냄');
         return lines.join('\n');
       }
@@ -3089,7 +3105,7 @@
         document.getElementById('printReportBody').innerHTML = `
           <header class="mb-5 pb-3 border-b-2 border-emerald-500">
             <div class="text-[12px] font-bold text-emerald-600">식단 신호등</div>
-            <h1 class="text-[22px] font-extrabold">식단·혈압 관리 보고서</h1>
+            <h1 class="text-[22px] font-extrabold">식단·혈압 기록 보고서</h1>
             <p class="text-[12px] text-gray-600 mt-1">${state.userName ? esc(state.userName) + ' · ' : ''}작성일 ${fmtD(TODAY_ISO)} · 최근 ${days}일</p>
             ${sampleNote}
           </header>
@@ -3118,7 +3134,7 @@
             </tbody></table>` : '<p class="text-[12px] text-gray-500">기록이 없습니다.</p>'}
           </section>
           <p class="text-[10.5px] text-gray-500 leading-relaxed border-t border-gray-300 pt-3">
-            이 보고서는 앱에 직접 입력한 기록을 정리한 참고 자료이며 진단 목적이 아닙니다.
+            이 보고서는 앱에 직접 입력한 기록을 정리한 참고 자료이며 진단 목적이 아닙니다. 식단 신호등은 의료기기가 아닙니다.
             음식 영양값은 1인분 기준 근사치로, 실제 섭취량과 다를 수 있습니다.
           </p>`;
 
@@ -3500,7 +3516,7 @@
             + '<button type="button" data-bk="off" class="w-full min-h-[52px] mt-2 text-[18px] font-bold text-gray-600">백업 끄기</button>';
         } else {
           box.innerHTML = bkText('한 번만 켜면 기록이 저절로 보관돼요. 폰을 바꾸거나 기록이 지워져도 되살릴 수 있어요.')
-            + `<div class="mt-3 p-4 rounded-[18px] bg-gray-100 text-[17px] leading-relaxed text-gray-800"><strong>서버에 보관하는 것</strong><br>이름, 혈압, 맥박, 체중, 혈압약, 식단, 하루 목표, 음식·혈압계 사진<br>끄면 바로 지워요. <a href="privacy.html" target="_blank" rel="noopener" class="font-bold text-emerald-700 underline">자세히</a></div>`
+            + `<div class="mt-3 p-4 rounded-[18px] bg-gray-100 text-[17px] leading-relaxed text-gray-800"><strong>서버에 보관하는 것</strong><br>이름, 혈압, 맥박, 체중, ${STORE_APP && !Object.keys(medLog()).length ? '' : '혈압약, '}식단, 하루 목표, 음식·혈압계 사진<br>끄면 바로 지워요. <a href="privacy.html" target="_blank" rel="noopener" class="font-bold text-emerald-700 underline">자세히</a></div>`
             + bkBig('on', '동의하고 켜기')
             + bkBig('restore', '전에 쓰던 기록 되살리기', BK_PLAIN);
         }
