@@ -17,11 +17,11 @@ API 키를 공개 페이지에 두지 않도록 `worker/`의 작은 서버(Cloud
 4. `npx wrangler deploy` → 나오는 주소(`https://meal-signal-ai.<이름>.workers.dev`)를
    `index.html`의 `AI_SERVER_URL`에 넣습니다.
 
-서버 주소가 비어 있으면 앱은 지금처럼 음식 검색으로만 동작하고, 카메라 버튼(혈압 찍기)은 숨겨집니다.
+서버 주소가 비어 있으면 앱은 지금처럼 음식 검색으로만 동작하고, 사진 버튼(혈압계 화면 찍기)은 숨겨집니다.
 
 ## 가족 혈압 보기 (시험판)
 
-부모님 폰의 혈압을 자녀 폰에서 보는 기능입니다. 주소 끝에 `?family=1`을 붙인 초대 링크를 연 폰에서만 보입니다. 서버는 `worker/src/family.ts`이고 `npx wrangler deploy`로 사진 분석 서버와 함께 올라갑니다.
+부모님 폰의 혈압을 자녀 폰에서 보는 기능입니다. 주소 끝에 `?family=1`을 붙인 초대 링크를 연 폰에서만 보입니다. 연결된 자녀 폰에는 하단에 "가족" 메뉴가 생깁니다. 서버는 `worker/src/family.ts`이고 `npx wrangler deploy`로 사진 분석 서버와 함께 올라갑니다.
 
 PC에서 시험하기:
 

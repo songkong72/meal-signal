@@ -171,18 +171,23 @@
       width: 100%; max-height: 100%; aspect-ratio: 1 / 1.25; align-self: center; justify-self: center; }
     .med-mark { height: min(40px, 60%); aspect-ratio: 1; flex-shrink: 1; min-height: 20px; }
     .nav-btn.nav-active { background: #DDF3E8; }
+    /* 4th menu "가족": only on phones that see a relative's blood pressure */
+    .bottom-nav.has-family { grid-template-columns: repeat(4, 1fr); }
+    .bottom-nav.has-family .nav-btn { margin: 6px 4px; }
+    #navFamily { position: relative; }
+    #navFamilyDot { position: absolute; top: 3px; left: calc(50% + 7px); width: 14px; height: 14px; border-radius: 99px; background: #E11D48; border: 2px solid #fff; }
     .nav-btn svg { width: 24px !important; height: 24px !important; }
     .rep-tab[aria-selected="true"] { background: #047857; border-color: #047857; color: #fff; }
     /* Home fills the whole height: the big photo button takes the space that is left */
     #screen-home:not(.hidden) { display: flex; flex-direction: column; }
     #screen-home .home-hero { flex: 1 0 auto; display: flex; flex-direction: column; }
     #screen-home #btnTakePhoto { flex: 1 0 180px; max-height: 260px; container-type: size; }
-    /* Home must fit without scrolling. When it doesn't (a linked parent's row, a short phone), fitHome()
+    /* Home must fit without scrolling. When it doesn't (a short phone, the browser's address bar), fitHome()
        first only lowers the photo button (.home-low), then drops the nutrition card's title (.home-tight).
        세준: keep 나트륨 above 칼로리, never side by side. */
     .home-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
     .home-photo-text { display: flex; flex-direction: column; align-items: center; }
-    @container (max-height: 149px) {
+    @container (max-height: 169px) {
       .home-photo { flex-direction: row; gap: 14px; }
       .home-photo svg { width: 48px; height: 48px; margin-bottom: 0; }
       .home-photo-text { align-items: flex-start; }
@@ -203,7 +208,6 @@
     #screen-home.home-tighter .screen-header { padding-top: 8px; padding-bottom: 4px; margin-bottom: 8px; row-gap: 2px; }
     #screen-home.home-tighter .home-greet-hi:not(:only-child) { display: none; }
     #screen-home.home-tighter .home-bp-card { padding-top: 6px; padding-bottom: 6px; }
-    #screen-home.home-tighter #homeFamily button { min-height: 56px; }
     #screen-home.home-tighter .home-hero { padding-bottom: 0; }
     #screen-home.home-tighter { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
     #screen-home.home-tighter .home-hero > .grid { margin-top: 8px; }
@@ -461,11 +465,8 @@
             <div id="homeBpValue" class="text-[26px] leading-tight font-extrabold text-gray-900 whitespace-nowrap">기록 전</div>
           </div>
           <button type="button" id="btnBpOpen" class="shrink-0 min-h-[52px] px-4 home-bp-btn rounded-[14px] bg-emerald-700 text-white text-[17px] font-bold flex items-center gap-1.5">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>혈압 찍기</button>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>혈압 기록</button>
         </section>
-
-        <!-- One row per linked parent (empty unless this phone is linked) -->
-        <div id="homeFamily" class="hidden"></div>
 
         <!-- Main action: one big card button -->
         <section class="home-hero">
@@ -870,6 +871,11 @@
         <button type="button" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span class="text-[16px] font-semibold">리포트</span>
+        </button>
+        <button type="button" id="navFamily" data-tab="family" class="nav-btn hidden flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span class="text-[16px] font-semibold">가족</span>
+          <i id="navFamilyDot" class="hidden" role="img" aria-label="확인할 것이 있어요"></i>
         </button>
       </nav>
     </div>
@@ -1689,14 +1695,14 @@
         });
 
         // Screens you are writing on hide the menu and pin their save button to the bottom
-        const writing = name === 'bp' || name === 'med' || name === 'result' || name === 'family';
+        const writing = name === 'bp' || name === 'med' || name === 'result' || (name === 'family' && !famAtRoot());
         document.getElementById('appRoot').classList.toggle('no-nav', writing);
         document.getElementById('bpSaveBar').classList.toggle('hidden', name !== 'bp');
         document.getElementById('resultSaveBar').classList.toggle('hidden', name !== 'result');
         const navBtns = document.querySelectorAll('.nav-btn');
         navBtns.forEach(btn => {
           const tab = btn.dataset.tab;
-          const isActive = (name === tab) || ((name === 'result' || name === 'bp' || name === 'med' || name === 'family') && tab === 'home');
+          const isActive = (name === tab) || ((name === 'result' || name === 'bp' || name === 'med') && tab === 'home');
           btn.classList.toggle('text-emerald-700', isActive);
           btn.classList.toggle('nav-active', isActive);
           btn.classList.toggle('text-gray-500', !isActive);
@@ -1704,7 +1710,7 @@
           if (span) span.className = `text-[16px] ${isActive ? 'font-extrabold' : 'font-semibold'}`;
         });
 
-        if (name === 'home') renderHome();
+        if (name === 'home') { renderHome(); fitHome(); }
         if (name === 'result') renderResult();
         if (name === 'history') renderHistory();
         if (name === 'report') renderReport();
@@ -1840,12 +1846,16 @@
         return local ? location.origin : familyOn() ? FAMILY_SERVER_URL : '';
       }
       /* This phone only: secret = this phone's key, info = { linkId: { label, phone } },
-         viewers / watching = the last answer from the server (shown while offline) */
+         viewers / watching = the last answer from the server (shown while offline),
+         seen = the warnings already looked at (no red dot for them) */
       const fam = (() => {
-        const empty = { secret: '', info: {}, viewers: [], watching: [], sent: '' };
+        const empty = { secret: '', info: {}, viewers: [], watching: [], sent: '', seen: '' };
         try { return { ...empty, ...JSON.parse(localStorage.getItem(FAMILY_KEY) || '{}') }; } catch (e) { return empty; }
       })();
-      function saveFam() { try { localStorage.setItem(FAMILY_KEY, JSON.stringify(fam)); } catch (e) {} }
+      function saveFam() {
+        try { localStorage.setItem(FAMILY_KEY, JSON.stringify(fam)); } catch (e) {}
+        renderFamNav();
+      }
       function familySharing() { return !!familyServerUrl() && fam.viewers.some(v => v.status === 'ok'); }
       function familyUsed() { return fam.viewers.length > 0 || fam.watching.length > 0; }
 
@@ -1919,7 +1929,6 @@
         famPlan();
       }
       function famAfterSync() {
-        if (activeTab === 'home') renderHomeFamily();
         if (activeTab !== 'family') return;
         const link = famView.link && fam.watching.find(w => w.link === famView.link);
         if (famView.name === 'wait') {
@@ -1927,9 +1936,10 @@
           if (link.status === 'ok') { showToast('연결됐어요', '✅'); famGo({ name: 'detail', link: link.link }); return; }
         }
         if ((famView.name === 'detail' || famView.name === 'code') && famView.link && !link) {
-          showToast('연결이 끝났어요', 'ℹ️'); switchScreen('home'); return;
+          showToast('연결이 끝났어요', 'ℹ️'); famOpen(); return;
         }
-        if (famView.name === 'detail' || famView.name === 'viewers' || famView.name === 'menu') renderFamily();
+        if (famView.name === 'list' && !famRows().length) { switchScreen('home'); return; }
+        if (['list', 'detail', 'viewers', 'menu'].includes(famView.name)) renderFamily();
       }
       /* Someone typed the code: ask the parent, one person at a time */
       let famAsking = null;
@@ -1976,7 +1986,6 @@
       };
       const famPill = (st) => `<span class="px-3 py-1 rounded-full text-[18px] font-extrabold whitespace-nowrap ${st.pill}">${st.text}</span>`;
 
-      let homeFamilyHtml = '';
       /* Home fits one screen: tighten it only when something would be pushed off the bottom */
       function fitHome() {
         const home = document.getElementById('screen-home');
@@ -1987,45 +1996,53 @@
       }
       if (window.ResizeObserver) {
         const watch = new ResizeObserver(fitHome);
-        document.querySelectorAll('#screen-home, #screen-home > .screen-header, #screen-home > .home-bp-card, #homeFamily').forEach(el => watch.observe(el));
+        document.querySelectorAll('#screen-home, #screen-home > .screen-header, #screen-home > .home-bp-card').forEach(el => watch.observe(el));
       }
 
-      function renderHomeFamily() {
-        const box = document.getElementById('homeFamily');
-        const rows = familyServerUrl() ? fam.watching.filter(w => w.status === 'ok') : [];
-        const html = rows.map((w, i) => {
+      /* --- the "가족" menu: there only while this phone sees someone's readings --- */
+      function famRows() { return familyServerUrl() ? fam.watching.filter(w => w.status === 'ok') : []; }
+      /* What needs a look: a high reading, or two days and more without one */
+      function famAlerts() {
+        return famRows().map(w => {
           const { last, gap, rate } = famStatus(w);
-          let sub = '아직 기록이 없어요', right = '';
-          if (last && gap <= 0) {
-            sub = `오늘 ${medTimeText(last.time)}`;
-            right = `<strong class="text-[23px] font-extrabold text-gray-900 whitespace-nowrap">${last.sys}/${last.dia}</strong>${famPill(rate)}`;
-          } else if (last && gap === 1) {
-            sub = `어제 ${last.sys}/${last.dia}`;
-            right = '<strong class="text-[20px] font-extrabold text-gray-700 whitespace-nowrap">오늘 기록 전</strong>';
-          } else if (last) {
-            sub = `마지막 ${famKoDate(last.date)}`;
-            right = `<span class="px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 text-[18px] font-extrabold whitespace-nowrap">${gap}일째 없음</span>`;
-          }
-          return `<button type="button" data-family="${esc(w.link)}" class="w-full min-h-[64px] flex items-center gap-2 text-left ${i ? 'border-t border-gray-100' : ''}">
-            <span class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 truncate">${esc(famLabel(w.link))}</span><span class="block text-[16px] text-gray-600 whitespace-nowrap">${sub}</span></span>
-            ${right}${famSvg(FAM_ICON.next, 'w-6 h-6 text-gray-500', 2.4)}</button>`;
-        }).join('');
-        box.classList.toggle('hidden', !html);
-        if (html === homeFamilyHtml) return; // don't swap a row out from under a finger
-        homeFamilyHtml = html;
-        box.innerHTML = html ? `<section class="soft-card px-4 mt-2 mb-1">${html}</section>` : '';
+          if (!last) return '';
+          if (gap >= 2) return `${w.link} none ${gap}`;
+          return rate.text === '높음' ? `${w.link} high ${last.date} ${last.time || ''} ${last.sys}/${last.dia}` : '';
+        }).filter(Boolean).join('|');
+      }
+      function renderFamNav() {
+        const on = famRows().length > 0;
+        document.getElementById('navFamily').classList.toggle('hidden', !on);
+        document.querySelector('.bottom-nav').classList.toggle('has-family', on);
+        const alerts = famAlerts();
+        document.getElementById('navFamilyDot').classList.toggle('hidden', !alerts || alerts === fam.seen);
+      }
+      /* One relative: straight to their readings. More: one big card each. */
+      function famOpen() {
+        const rows = famRows();
+        if (!rows.length) { switchScreen('home'); return; }
+        famGo(rows.length > 1 ? { name: 'list' } : { name: fam.info[rows[0].link] ? 'detail' : 'who', link: rows[0].link });
+        famSync();
       }
 
       /* --- the family screen: one step at a time --- */
       let famView = { name: 'menu' };
       let famTyped = '';
-      const FAM_BACK = { menu: 'home', detail: 'home', viewers: 'menu', name: 'menu', enter: 'menu', who: 'home', wait: 'home' };
-      function famBackTarget() { return famView.name === 'code' ? (famView.link ? 'detail' : 'menu') : FAM_BACK[famView.name]; }
-      function familyDepth() { return famBackTarget() === 'home' ? 1 : 2; }
+      let famMenuFromTab = false; // "가족 연결하기" on the 가족 menu: back returns there, not to home
+      /* The view one step back; null = home */
+      function famPrev(view) {
+        const root = () => (famRows().length > 1 ? { name: 'list' } : null);
+        if (view.name === 'code') return view.link ? { name: 'detail', link: view.link } : { name: 'menu' };
+        if (view.name === 'detail') return root();
+        if (view.name === 'menu') return famMenuFromTab ? root() : null;
+        return ['viewers', 'name', 'enter'].includes(view.name) ? { name: 'menu' } : null;
+      }
+      /* The first page of the 가족 menu: no back button, the bottom menu stays */
+      function famAtRoot() { return famRows().length > 0 && ['list', 'detail'].includes(famView.name) && !famPrev(famView); }
+      function familyDepth() { let n = 0; for (let v = famView; v; v = famPrev(v)) n++; return n; }
       function famBack() {
-        const to = famBackTarget();
-        if (to === 'home') switchScreen('home');
-        else famGo(to === 'detail' ? { name: 'detail', link: famView.link } : { name: 'menu' });
+        const to = famPrev(famView);
+        if (to) famGo(to); else switchScreen('home');
       }
       function famGo(view) {
         famView = view;
@@ -2087,13 +2104,17 @@
         if (!familySharing()) fam.sent = '';
         saveFam();
         closeModal('modalFamilyStop');
-        if (asChild) switchScreen('home');
+        if (asChild) famOpen();
         else famGo({ name: fam.viewers.length ? 'viewers' : 'menu' });
       }
 
       function renderFamily() {
         const el = document.getElementById('screen-family');
-        const head = (t) => `<div class="screen-header flex items-center gap-3 mb-4">
+        const atRoot = famAtRoot();
+        document.getElementById('appRoot').classList.toggle('no-nav', !atRoot);
+        if (atRoot && !document.hidden && fam.seen !== famAlerts()) { fam.seen = famAlerts(); saveFam(); }
+        const head = (t) => atRoot ? `<div class="screen-header flex items-center min-h-[70px] mb-4"><h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight truncate">${t}</h1></div>`
+          : `<div class="screen-header flex items-center gap-3 mb-4">
           <button type="button" data-back data-fam="back" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">${famSvg(FAM_ICON.back, 'w-6 h-6', 2.4)}이전</button>
           <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight truncate">${t}</h1></div>`;
         const big = (act, text, icon = '') => `<button type="button" data-fam="${act}" class="w-full min-h-[72px] rounded-[18px] bg-emerald-700 text-white text-[22px] font-extrabold flex items-center justify-center gap-2.5">${icon}${text}</button>`;
@@ -2135,6 +2156,20 @@
               ${v.status === 'ok' ? `<button type="button" data-fam="stopshow" data-id="${esc(v.link)}" class="shrink-0 min-h-[52px] px-4 rounded-[14px] bg-white border-2 border-gray-300 text-[18px] font-bold text-gray-800">그만 보여주기</button>`
                 : `<button type="button" data-fam="asknow" class="shrink-0 min-h-[52px] px-4 rounded-[14px] bg-emerald-700 text-[18px] font-bold text-white">정하기</button>`}</div>`).join('') || '<p class="py-4 text-[18px] text-gray-700">아직 없어요</p>'}</section>`
             + big('newcode', '가족 더 추가하기') + '<p class="text-[17px] text-gray-700 mt-4 text-center">내가 허락한 사람만 볼 수 있어요</p>';
+        } else if (famView.name === 'list') {
+          html = head('가족 혈압') + famRows().map(w => {
+            const { last, gap, rate, today } = famStatus(w), id = esc(w.link);
+            const med = w.days.some(d => d.date === today && d.med) ? ' · 혈압약 드셨어요' : '';
+            const pill = !last ? '' : gap >= 2 ? `<span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-[18px] font-extrabold whitespace-nowrap">${gap}일째 없음</span>` : gap === 1 ? '<span class="px-3 py-1 rounded-full bg-gray-100 text-gray-800 text-[18px] font-extrabold whitespace-nowrap">오늘 기록 전</span>' : famPill(rate);
+            const value = !last || gap >= 2 ? `<p class="text-[26px] leading-snug font-extrabold text-gray-900 mt-2">${last ? `${gap}일째 기록이 없어요` : '아직 기록이 없어요'}</p>` : `<p class="text-[46px] leading-tight font-extrabold text-gray-900 mt-1">${last.sys}/${last.dia}</p>`;
+            const when = !last ? '혈압을 저장하시면 여기에 나와요' : gap >= 2 ? `마지막 ${famKoDate(last.date)} · ${last.sys}/${last.dia}` : `${gap <= 0 ? '오늘' : '어제'} ${medTimeText(last.time)}${med}`;
+            const named = !!fam.info[w.link];
+            return `<section class="soft-card p-5 mb-3.5"><div class="flex items-center justify-between gap-2"><span class="min-w-0 truncate text-[24px] font-extrabold text-gray-900">${esc(famLabel(w.link))}</span>${pill}</div>${value}
+              <p class="text-[18px] text-gray-700 mt-1">${when}</p>
+              <div class="grid grid-cols-2 gap-2.5 mt-4">${named ? `<button type="button" data-fam="call" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-emerald-700 text-white text-[19px] font-extrabold flex items-center justify-center gap-2">${famSvg(FAM_ICON.phone, 'w-6 h-6')}전화하기</button>`
+                : `<button type="button" data-fam="open" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-emerald-700 text-white text-[19px] font-extrabold">이름 정하기</button>`}
+              <button type="button" data-fam="open" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-white border-2 border-emerald-700 text-emerald-700 text-[19px] font-extrabold">지난 기록</button></div></section>`;
+          }).join('') + plain('connect', '가족 연결하기');
         } else if (famView.name === 'detail') {
           const w = fam.watching.find(x => x.link === link) || { days: [] };
           const { last, gap, rate, today } = famStatus(w);
@@ -2176,11 +2211,8 @@
       function setupFamily() {
         if (!familyServerUrl()) return;
         document.getElementById('btnFamilyOpen').classList.remove('hidden');
-        document.getElementById('btnFamilyOpen').addEventListener('click', () => { closeModal('modalGoals'); famGo({ name: 'menu' }); });
-        document.getElementById('homeFamily').addEventListener('click', (e) => {
-          const b = e.target.closest('[data-family]');
-          if (b) { famGo(fam.info[b.dataset.family] ? { name: 'detail', link: b.dataset.family } : { name: 'who', link: b.dataset.family }); famSync(); }
-        });
+        document.getElementById('btnFamilyOpen').addEventListener('click', () => { closeModal('modalGoals'); famMenuFromTab = false; famGo({ name: 'menu' }); });
+        renderFamNav();
         document.getElementById('screen-family').addEventListener('click', (e) => {
           const b = e.target.closest('[data-fam]');
           if (!b) return;
@@ -2209,7 +2241,9 @@
             },
             label: () => famSetLabel(b.dataset.label),
             labelown: () => famSetLabel(document.getElementById('familyLabel').value),
-            call: () => famCallParent(link),
+            connect: () => { famMenuFromTab = true; famGo({ name: 'menu' }); },
+            open: () => famGo({ name: fam.info[b.dataset.id] ? 'detail' : 'who', link: b.dataset.id }),
+            call: () => famCallParent(b.dataset.id || link),
             phone: () => famCallParent(link, true),
             stopwatch: () => famAskStop(link, false),
             stopshow: () => famAskStop(b.dataset.id, true),
@@ -2682,7 +2716,6 @@
 
       function renderHome() {
         refreshNotifDot();
-        renderHomeFamily();
         const nm = (state.userName || '').trim();
         const gEl = document.getElementById('homeGreeting');
         gEl.textContent = '';
@@ -3939,7 +3972,7 @@
       function bindEvents() {
         // Bottom tabs
         document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchScreen(btn.dataset.tab));
+          btn.addEventListener('click', () => (btn.dataset.tab === 'family' ? famOpen() : switchScreen(btn.dataset.tab)));
         });
 
         // Home controls
