@@ -6,6 +6,7 @@
  *
  *   POST /analyze/meal  { image, mediaType, foods: string[] } -> { items: [...] }
  *   POST /analyze/bp    { image, mediaType }                  -> { found, sys, dia, pulse }
+ *   POST /analyze/food  { name }                              -> { serving, calories, sodium, ... }
  *
  * Secrets / vars (set with wrangler):
  *   GEMINI_API_KEY     secret, the Gemini API key (Google AI Studio)
@@ -53,6 +54,20 @@ const MEAL_SCHEMA = {
         },
       },
     },
+  },
+} as const;
+
+const FOOD_SCHEMA = {
+  type: "object",
+  required: ["serving", "calories", "sodium", "potassium", "carb", "pro", "fat"],
+  properties: {
+    serving: { type: "string", description: "Typical one serving in Korean, e.g. 1접시 50g" },
+    calories: { type: "integer" },
+    sodium: { type: "integer" },
+    potassium: { type: "integer" },
+    carb: { type: "integer" },
+    pro: { type: "integer" },
+    fat: { type: "integer" },
   },
 } as const;
 
@@ -124,7 +139,7 @@ async function generateOnce(
     contents: [
       {
         role: "user",
-        parts: [{ inlineData: { mimeType: mediaType, data: image } }, { text: instruction }],
+        parts: image ? [{ inlineData: { mimeType: mediaType, data: image } }, { text: instruction }] : [{ text: instruction }],
       },
     ],
     config: {
@@ -157,6 +172,14 @@ function mealInstruction(foods: string[]): string {
   ].join("\n");
 }
 
+function foodInstruction(name: string): string {
+  return [
+    `한국 음식 "${name}"의 보통 1인분 영양 성분을 추정해 주세요.`,
+    "반찬이면 한 끼에 덜어 먹는 한 접시 기준, 요리나 한 그릇 음식이면 1인분 기준으로.",
+    "serving은 그 기준 양(예: 1접시 50g), 나머지는 그 양의 calories, sodium(mg), potassium(mg), carb(g), pro(g), fat(g).",
+  ].join("\n");
+}
+
 const BP_INSTRUCTION = [
   "이 사진은 가정용 혈압계 화면입니다. 화면에 표시된 측정값을 읽어 주세요.",
   "보통 위가 수축기(SYS), 가운데가 이완기(DIA), 아래가 맥박(PULSE)입니다.",
@@ -173,6 +196,20 @@ function readBody(body: unknown): { image: string; mediaType: MediaType; foods: 
   return { image, mediaType, foods };
 }
 
+/** Food typed by the user that is not in the app's list: estimate one serving from its name */
+async function analyzeFoodName(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { name?: unknown } | null;
+  const name = typeof body?.name === "string" ? body.name.replace(/[\u0000-\u001f"]/g, "").trim().slice(0, 40) : "";
+  if (!name) return json({ error: "bad request" }, 400, cors);
+  try {
+    return json(await askGemini(env, "", "image/jpeg", foodInstruction(name), FOOD_SCHEMA), 200, cors);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 429) return json({ error: "busy" }, 429, cors);
+    console.error("food estimate failed", err);
+    return json({ error: "analysis failed" }, 502, cors);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
@@ -182,6 +219,7 @@ export default {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405, cors);
 
     const path = new URL(request.url).pathname;
+    if (path === "/analyze/food") return analyzeFoodName(request, env, cors);
     const input = readBody(await request.json().catch(() => null));
     if (!input) return json({ error: "bad request" }, 400, cors);
 

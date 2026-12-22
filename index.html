@@ -2313,6 +2313,63 @@
         return { title: mine.length ? '자주 먹은 음식' : '많이 찾는 음식', names: mine.length ? mine : DEFAULT_QUICK_FOODS };
       }
 
+      /* Search found nothing: one big button puts the typed name in as it is */
+      function notFoundHtml(typed) {
+        return `
+          <div class="px-1 pt-1">
+            <p class="text-[18px] font-bold text-gray-700 mb-3">‘${esc(typed)}’은(는) 목록에 없어요</p>
+            <button type="button" data-add-typed="${esc(typed)}" class="w-full min-h-[64px] px-4 rounded-[14px] bg-emerald-600 text-white text-[20px] font-extrabold active:bg-emerald-700 flex items-center justify-center gap-2">
+              <span class="text-[26px] leading-none">+</span><span class="truncate">‘${esc(typed)}’ 그대로 넣기</span>
+            </button>
+            <p class="text-[16px] text-gray-500 mt-2.5 leading-relaxed">${aiEnabled() ? '나트륨과 칼로리는 AI가 1인분으로 어림해서 채워요.' : '나트륨과 칼로리는 아래 칸에 적어 주세요.'}</p>
+          </div>`;
+      }
+
+      async function addTypedFood(name) {
+        name = String(name || '').trim().slice(0, 40);
+        if (!name || !draftMeal) return;
+        if (!aiEnabled()) {
+          const box = document.querySelector('#formAddItem')?.closest('details');
+          if (box) box.open = true;
+          document.getElementById('itemNameInput').value = name;
+          document.getElementById('itemSodiumInput').focus();
+          return;
+        }
+        setAiBusy(true, `‘${name}’ 영양을 어림하는 중…`);
+        try {
+          const res = await fetch(aiServerUrl() + '/analyze/food', {
+            signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name })
+          });
+          if (!res.ok) throw new Error('ai ' + res.status);
+          const r = await res.json();
+          const n = v => Math.max(0, Math.round(Number(v) || 0));
+          const prevAuto = autoTitle(draftMeal.items);
+          draftMeal.items.push({
+            name,
+            note: `AI 어림값${r.serving ? ' · ' + String(r.serving).slice(0, 20) : ''}`,
+            sodium: n(r.sodium), calories: n(r.calories), potassium: n(r.potassium),
+            carb: n(r.carb), pro: n(r.pro), fat: n(r.fat)
+          });
+          if (!draftMeal.title || draftMeal.title === prevAuto) draftMeal.title = autoTitle(draftMeal.items);
+          setAiBusy(false);
+          addedInSheet += 1;
+          document.getElementById('foodSearchInput').value = '';
+          renderFoodResults();
+          updateDoneButton();
+          renderResult();
+          showToast(`${name} 담았어요`, '➕');
+        } catch (err) {
+          setAiBusy(false);
+          showToast('어림하지 못했어요. 아래 칸에 직접 적어 주세요', '⚠️');
+          const box = document.querySelector('#formAddItem')?.closest('details');
+          if (box) box.open = true;
+          document.getElementById('itemNameInput').value = name;
+        }
+      }
+
       function foodRowHtml(f) {
         const r = rateItem(f.sodium);
         const idx = window.FOOD_DB.indexOf(f);
@@ -2348,8 +2405,10 @@
           list = list.slice(0, 12);
           wrap.innerHTML = list.length
             ? list.map(foodRowHtml).join('')
-            : `<p class="text-[14px] text-gray-500 px-1">‘${esc(q)}’ 검색 결과가 없어요. 아래 ‘직접 입력’을 이용해 주세요.</p>`;
+            : notFoundHtml(document.getElementById('foodSearchInput').value.trim());
         }
+        const typedBtn = wrap.querySelector('[data-add-typed]');
+        if (typedBtn) typedBtn.addEventListener('click', () => addTypedFood(typedBtn.dataset.addTyped));
         wrap.querySelectorAll('[data-food-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
             addFoodToDraft(db[Number(btn.dataset.foodIdx)]);
