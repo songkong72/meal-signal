@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>개인정보처리방침 · 식단 신호등</title>
+  <meta name="theme-color" content="#10B981" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #F6F7F8; color: #111827;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px; line-height: 1.75;
+    }
+    header { background: #047857; color: #fff; padding: 28px 20px 24px; }
+    header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+    header p { margin: 8px 0 0; font-size: 15px; opacity: 0.9; }
+    main { max-width: 680px; margin: 0 auto; padding: 20px 16px 56px; }
+    section {
+      background: #fff; border: 1px solid #E5E7EB; border-radius: 16px;
+      padding: 20px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 10px; font-size: 20px; font-weight: 800; color: #065F46; }
+    p { margin: 0 0 10px; }
+    p:last-child, ul:last-child { margin-bottom: 0; }
+    ul { margin: 0 0 10px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    strong { font-weight: 700; }
+    .note { background: #ECFDF5; border-color: #A7F3D0; }
+    footer { text-align: center; color: #6B7280; font-size: 15px; padding: 8px 16px 40px; }
+    a { color: #047857; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>개인정보처리방침</h1>
+    <p>식단 신호등 (Meal Signal)</p>
+  </header>
+  <main>
+    <section class="note">
+      <h2>한 줄 요약</h2>
+      <p>이 앱은 회원가입이 없고, 기록한 식단·혈압·체중은 <strong>사용자 휴대폰 안에만</strong> 저장됩니다. 운영자는 그 기록을 볼 수 없습니다.</p>
+    </section>
+
+    <section>
+      <h2>1. 저장되는 정보</h2>
+      <p>앱에서 입력하거나 기록한 아래 정보는 휴대폰의 브라우저 저장공간(localStorage)에만 보관됩니다. 외부 서버로 보내지 않으며, 다른 기기와 공유되지 않습니다.</p>
+      <ul>
+        <li>식단 기록: 음식 이름, 양, 나트륨·칼로리 등 영양 정보, 먹은 시각</li>
+        <li>건강 기록: 혈압, 체중</li>
+        <li>설정값: 이름(호칭), 하루 목표량 등</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. 사진 분석 기능 (선택)</h2>
+      <p>식단 사진이나 혈압계 화면 사진으로 자동 입력하는 기능을 사용할 때만, 찍은 사진이 분석을 위해 외부로 전송됩니다.</p>
+      <ul>
+        <li>전송되는 것: 그 사진 한 장</li>
+        <li>전송되는 곳: 운영자의 중계 서버(Cloudflare Workers)를 거쳐 구글 Gemini 분석 서비스</li>
+        <li>중계 서버는 사진을 저장하지 않으며, 분석 결과(음식 이름·영양 정보 또는 혈압 숫자)만 앱으로 돌려줍니다</li>
+        <li>구글의 처리 방식은 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">구글 개인정보처리방침</a>을 따릅니다</li>
+      </ul>
+      <p>이 기능을 쓰지 않으면 어떤 사진도 전송되지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2>3. 수집하지 않는 정보</h2>
+      <ul>
+        <li>이름·전화번호·이메일 등 신원 정보 (앱에 입력하는 호칭은 휴대폰 안에만 저장됩니다)</li>
+        <li>위치 정보, 연락처, 통화 기록, 문자</li>
+        <li>광고 식별자, 이용 행태 분석 정보</li>
+      </ul>
+      <p>광고를 넣지 않으며, 어떤 정보도 제3자에게 판매하거나 제공하지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2>4. 카메라 권한</h2>
+      <p>식단과 혈압계 화면을 찍기 위해서만 사용합니다. 찍은 사진은 위 2번의 분석에만 쓰이며, 앱이 따로 모아두지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2>5. 보관 기간과 삭제</h2>
+      <p>기록은 사용자가 지우거나 앱(또는 브라우저 저장자료)을 삭제할 때까지 휴대폰에 남습니다. 운영자가 따로 보관하는 사본은 없습니다.</p>
+      <ul>
+        <li>개별 기록 삭제: 식단 이력에서 해당 기록을 지웁니다</li>
+        <li>전체 삭제: 앱을 삭제하거나 브라우저의 사이트 데이터를 삭제합니다</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. 어린이</h2>
+      <p>이 앱은 만 14세 미만을 대상으로 하지 않습니다.</p>
+    </section>
+
+    <section>
+      <h2>7. 의학적 고지</h2>
+      <p>이 앱은 식단과 혈압을 <strong>기록하고 참고하기 위한 도구</strong>이며, 질병을 진단하거나 치료하지 않습니다. 영양 정보는 대표값을 바탕으로 한 추정치이므로 실제와 다를 수 있습니다. 건강 판단과 치료는 반드시 의사 등 전문가와 상의하시기 바랍니다.</p>
+    </section>
+
+    <section>
+      <h2>8. 방침 변경 및 문의</h2>
+      <p>내용이 바뀌면 이 페이지에 바로 반영합니다.</p>
+      <p>문의: <a href="mailto:mealsignal.contact@gmail.com"><strong>mealsignal.contact@gmail.com</strong></a></p>
+      <p>시행일: 2026년 12월 22일</p>
+    </section>
+  </main>
+  <footer>식단 신호등</footer>
+</body>
+</html>

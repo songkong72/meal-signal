@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.songkong72.mealsignal",
+        "sha256_cert_fingerprints": ["46:17:9A:93:69:E6:D9:05:50:65:DF:76:4D:33:B6:44:7F:24:A2:46:90:B5:BE:D6:92:08:70:FA:C3:14:B6:EC"]
+      }
+    }]
