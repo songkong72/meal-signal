@@ -1624,7 +1624,7 @@
         if (name === 'bp') renderBp();
         else if (name === 'med') { /* calendar is opened from the BP screen: keep its photo */ }
         else if (typeof pendingBpPhoto !== 'undefined') pendingBpPhoto = null; // leaving without saving drops the photo
-        rearmBack(); // keep one history entry per open layer
+        rearmBack(); // stay on the "top" history entry while anything is open
       }
 
       /* Phone back button: step back inside the app instead of closing it.
@@ -1658,35 +1658,78 @@
         else if (activeTab !== 'home') n += 1;
         return n;
       }
+      /* Back-button diary (for fixing back-button problems on a real phone).
+         Tap the "내 설정" title 5 times to see it. Keeps the last 60 lines on this phone only. */
+      function backLog(msg) {
+        try {
+          const t = new Date(), p2 = n => String(n).padStart(2, '0');
+          const line = `${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())} ${msg} | ${activeTab} d${backDepth()} hl${history.length} ${history.state ? history.state.ms || '?' : '-'}`;
+          const arr = JSON.parse(localStorage.getItem('ms_backlog') || '[]');
+          arr.push(line); localStorage.setItem('ms_backlog', JSON.stringify(arr.slice(-60)));
+        } catch (e) {}
+      }
+      function showBackLog() {
+        let box = document.getElementById('backLogBox');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'backLogBox';
+          box.className = 'fixed inset-0 z-[90] bg-white overflow-y-auto p-4';
+          box.innerHTML = '<button type="button" class="w-full min-h-[52px] mb-3 rounded-[14px] bg-emerald-700 text-white text-[18px] font-bold">닫기</button><pre class="whitespace-pre-wrap break-all text-[13px] leading-snug text-gray-900"></pre>';
+          box.querySelector('button').addEventListener('click', () => box.remove());
+          document.body.appendChild(box);
+        }
+        box.querySelector('pre').textContent = navigator.userAgent + '\n' + JSON.parse(localStorage.getItem('ms_backlog') || '[]').join('\n');
+      }
+
       let rearmBack = () => {}; // set by setupBackButton; called whenever the screen changes
       function setupBackButton() {
-        // One history entry for each layer that is open (screen, popup, photo), so the
-        // phone's back button pops one entry = closes one layer. Entries are only added
-        // right after a tap: Chrome and Samsung Internet skip entries added without one,
-        // which is what made the back button close the app before. On home with nothing
-        // open there is no entry left, so back closes the app as usual.
-        const entryDepth = () => (history.state && history.state.ms === 'step' && history.state.n) || 0;
-        const tapped = () => !navigator.userActivation || navigator.userActivation.isActive;
-        let skipPop = false; // our own history.go() below, not the user's back press
+        // Two history entries: "base" and "top". While anything is open (a screen other
+        // than home, a popup, a photo), we sit on "top", so the phone's back button lands
+        // on "base": we close one layer, and if more is still open we step forward to
+        // "top" again with history.forward().
+        // Why not add a new entry after each back press: Chrome and Samsung Internet
+        // treat entries added without a fresh tap as tricks and skip them all, which
+        // closed the app. history.forward() is never skipped, and "top" is only added
+        // right after a real tap (never right after a back press).
+        // On home with nothing open we go back to "base", so back closes the app as usual.
+        const atTop = () => !!(history.state && history.state.ms === 'top');
+        let lastTap = 0, lastPop = 0, moving = false, movingTimer = 0;
+        const move = (go) => { // our own step; its popstate is not a back press
+          moving = true; clearTimeout(movingTimer);
+          movingTimer = setTimeout(() => { moving = false; }, 800); // in case nothing arrives
+          go();
+        };
+        const freshTap = () => lastTap > lastPop && Date.now() - lastTap < 4000;
         const sync = () => {
-          const want = backDepth(), have = entryDepth();
-          if (want > have && tapped()) {
-            for (let n = have + 1; n <= want; n++) history.pushState({ ms: 'step', n }, '');
-          } else if (want < have && !skipPop) {
-            // closed with an on-screen button: drop the extra entries so no back press is wasted
-            skipPop = true;
-            history.go(want - have);
+          if (moving) return;
+          const depth = backDepth();
+          if (depth > 0 && !atTop()) {
+            if (freshTap()) { history.pushState({ ms: 'top' }, ''); backLog('push top'); }
+            else backLog('need top, no fresh tap');
+          } else if (depth === 0 && atTop()) {
+            move(() => history.back()); // closed with an on-screen button
           }
         };
         window.addEventListener('popstate', () => {
-          if (skipPop) { skipPop = false; sync(); return; }
-          const have = entryDepth();
-          for (let i = 0; i < 6 && backDepth() > have; i++) if (!stepBack()) break;
+          backLog('popstate' + (moving ? ' (ours)' : ''));
+          if (moving) { moving = false; clearTimeout(movingTimer); sync(); return; } // our own back()/forward() arrived
+          if (atTop()) return;                            // forward press: nothing to do
+          lastPop = Date.now();                           // the phone's back button
+          stepBack();
+          if (backDepth() > 0) move(() => history.forward());
         });
         rearmBack = sync;
-        const later = () => setTimeout(sync, 0);
-        ['click', 'touchend', 'pointerup', 'keydown', 'change'].forEach(ev => document.addEventListener(ev, later, true));
-        if (entryDepth() > backDepth()) { skipPop = true; history.go(backDepth() - entryDepth()); } // after a reload
+        backLog('open ' + (window.matchMedia('(display-mode: standalone)').matches ? 'app' : 'browser') + ('CloseWatcher' in window ? ' CW' : ''));
+        window.addEventListener('pagehide', () => backLog('pagehide (closing)'));
+        document.addEventListener('visibilitychange', () => backLog('visibility ' + document.visibilityState));
+        let titleTaps = 0, titleTimer = 0;
+        document.getElementById('modalGoalsTitle').addEventListener('click', () => {
+          titleTaps++; clearTimeout(titleTimer); titleTimer = setTimeout(() => { titleTaps = 0; }, 1500);
+          if (titleTaps >= 5) { titleTaps = 0; showBackLog(); }
+        });
+        const onTap = (e) => { if (e.isTrusted) lastTap = Date.now(); setTimeout(sync, 0); };
+        ['click', 'touchend', 'pointerup', 'keydown', 'change'].forEach(ev => document.addEventListener(ev, onTap, true));
+        if (atTop() && backDepth() === 0) move(() => history.back()); // after a reload
       }
 
       /* ==================== BLOOD PRESSURE SCREEN ==================== */
