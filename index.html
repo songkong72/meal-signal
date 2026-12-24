@@ -159,7 +159,7 @@
     }
     .home-hero { padding: 12px 0 20px; }
     .rep-tab { min-height: 48px; border-radius: 12px; color: #374151; font-size: 18px; font-weight: 700; white-space: nowrap; }
-    .nav-btn { margin: 6px 14px; border-radius: 16px; }
+    .nav-btn { margin: 6px 4px; border-radius: 16px; }
     /* Report chart height follows the screen height, so after tapping a tab the whole chart
        (title to the line under it) fits above the bottom menu. Tune the 500px to taste. */
     /* Report on every screen: summary, then tabs + chart, then the doctor-report button,
@@ -184,6 +184,11 @@
     details > summary::-webkit-details-marker { display: none; }
     details[open] > summary .res-chev { transform: rotate(180deg); }
     #screen-med { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+    /* Exercise in progress: the whole screen without the menu; the figure takes the height that is left */
+    #screen-exercise.ex-full { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+    #screen-exercise.ex-full:not(.hidden) { display: flex; flex-direction: column; }
+    #screen-exercise.ex-full > * { flex-shrink: 0; }
+    #screen-exercise .ex-stage { flex: 1 1 0; min-height: 130px; }
     /* Medicine calendar fills exactly one screen: the calendar takes the height that is left,
        its rows share it, and the marks grow or shrink with the row (never past 40px). */
     #screen-med:not(.hidden) { display: flex; flex-direction: column; }
@@ -198,6 +203,7 @@
     .nav-active svg { fill: currentColor; }
     .nav-active[data-tab="home"] polyline, .nav-active[data-tab="history"] line:last-child { stroke: #fff; }
     .nav-active[data-tab="report"] line { stroke-width: 4; }
+    .nav-active[data-tab="exercise"] path { stroke-width: 3.2; }
     /* Store app's weight screen: one big number between − and + */
     .store-app .weight-row { padding: 6px 0; }
     .store-app .weight-row > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -207,9 +213,9 @@
     .store-app .weight-num span { font-size: 22px; }
     .store-app .weight-row button { width: 56px; height: 56px; }
     .store-app .weight-row button:last-child { background: #D1FAE5; border-color: #A7F3D0; color: #047857; }
-    /* 4th menu "가족": only on phones that see a relative's blood pressure */
-    .bottom-nav.has-family { grid-template-columns: repeat(4, 1fr); }
-    .bottom-nav.has-family .nav-btn { margin: 6px 4px; }
+    /* 5th menu "가족": only on phones that see a relative's blood pressure */
+    .bottom-nav.has-family { grid-template-columns: repeat(5, 1fr); }
+    .bottom-nav.has-family .nav-btn { margin: 6px 0; }
     #navFamily { position: relative; }
     #navFamilyDot { position: absolute; top: 3px; left: calc(50% + 7px); width: 14px; height: 14px; border-radius: 99px; background: #E11D48; border: 2px solid #fff; }
     .nav-btn svg { width: 24px !important; height: 24px !important; }
@@ -320,7 +326,7 @@
       backdrop-filter: blur(14px);
       border-top: 1px solid #D1D5DB;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 30;
     }
     /* Phones: the app fills the screen exactly; only the middle part scrolls,
@@ -675,6 +681,9 @@
       <!-- Family blood pressure: every step is drawn by renderFamily() -->
       <main id="screen-family" class="screen-scroll hidden px-5 pt-2"></main>
 
+      <!-- Indoor exercise: menu, workout and finish are drawn by renderExercise() -->
+      <main id="screen-exercise" class="screen-scroll hidden px-5 pt-2"></main>
+
       <main id="screen-result" class="screen-scroll hidden px-5 pt-2">
         <div class="screen-header flex items-center gap-3 mb-3">
           <button type="button" id="btnResultBack" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
@@ -908,6 +917,10 @@
         <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span class="text-[16px] font-semibold">식단 이력</span>
+        </button>
+        <button type="button" data-tab="exercise" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7v10M3 9.5v5M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>
+          <span class="text-[16px] font-semibold">운동</span>
         </button>
         <button type="button" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -1202,6 +1215,27 @@
         </button>
       </div>
       <div id="backupBody"></div>
+    </div>
+  </div>
+
+  <!-- Shown once, before the first workout -->
+  <div id="modalExercise" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalExerciseTitle">
+    <div class="modal-sheet">
+      <h3 id="modalExerciseTitle" class="text-[26px] font-extrabold text-gray-900 mb-2">시작하기 전에</h3>
+      <div class="flex items-center gap-4 py-3">
+        <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M6 13h12v8"/></svg></span>
+        <div><div class="text-[20px] font-extrabold text-gray-900">튼튼한 의자</div><div class="text-[17px] text-gray-600">바퀴 없는 의자를 벽에 붙여 주세요</div></div>
+      </div>
+      <div class="flex items-center gap-4 py-3">
+        <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+        <div><div class="text-[20px] font-extrabold text-gray-900">편하게 숨 쉬기</div><div class="text-[17px] text-gray-600">힘줄 때 숨을 참지 마세요</div></div>
+      </div>
+      <div class="flex items-center gap-4 py-3">
+        <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 8.5v7M14.5 8.5v7"/></svg></span>
+        <div><div class="text-[20px] font-extrabold text-gray-900">아프면 바로 멈추기</div><div class="text-[17px] text-gray-600">어지럽거나 가슴이 답답해도 멈추세요</div></div>
+      </div>
+      <p class="mt-2 mb-4 rounded-[14px] bg-amber-50 px-4 py-3 text-[17px] leading-snug text-amber-900">치료 중인 병이 있거나 무릎, 허리가 아프면 의사와 먼저 상의하세요.</p>
+      <button type="button" id="btnExIntroOk" class="w-full min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">알겠어요, 시작하기</button>
     </div>
   </div>
 
@@ -1743,7 +1777,8 @@
       /* Navigation */
       function switchScreen(name) {
         activeTab = name;
-        const screens = ['home', 'result', 'history', 'report', 'bp', 'med', 'family'];
+        const screens = ['home', 'result', 'history', 'exercise', 'report', 'bp', 'med', 'family'];
+        if (name !== 'exercise') exHalt(); // leaving in the middle of a workout ends it
         screens.forEach(s => {
           const el = document.getElementById('screen-' + s);
           el.classList.toggle('hidden', s !== name);
@@ -1756,7 +1791,7 @@
         });
 
         // Screens you are writing on hide the menu and pin their save button to the bottom
-        const writing = name === 'bp' || name === 'med' || name === 'result' || (name === 'family' && !famAtRoot());
+        const writing = name === 'bp' || name === 'med' || name === 'result' || (name === 'family' && !famAtRoot()) || (name === 'exercise' && exView !== 'menu');
         document.getElementById('appRoot').classList.toggle('no-nav', writing);
         document.getElementById('bpSaveBar').classList.toggle('hidden', name !== 'bp');
         document.getElementById('resultSaveBar').classList.toggle('hidden', name !== 'result');
@@ -1774,6 +1809,7 @@
         if (name === 'home') { renderHome(); fitHome(); }
         if (name === 'result') renderResult();
         if (name === 'history') renderHistory();
+        if (name === 'exercise') renderExercise();
         if (name === 'report') renderReport();
         if (name === 'med') renderMedCalendar();
         if (name === 'family') renderFamily();
@@ -1811,6 +1847,7 @@
         n += document.querySelectorAll('.modal-backdrop.open').length;
         if (activeTab === 'med') n += 2;
         else if (activeTab === 'family') n += familyDepth();
+        else if (activeTab === 'exercise') n += exView === 'run' ? 2 : 1;
         else if (activeTab === 'result') n += viewingSavedId ? 2 : 1;
         else if (activeTab !== 'home') n += 1;
         return n;
@@ -3313,10 +3350,10 @@
       }
 
       /* ===== Touch gestures (phones) =====
-         - swipe left/right on 홈 · 식단 이력 · 리포트 to move between tabs
+         - swipe left/right on 홈 · 식단 이력 · 운동 · 리포트 to move between tabs
          - swipe right on the 판정 결과 screen to go back
          - pull a bottom sheet down to close it */
-      const TAB_ORDER = ['home', 'history', 'report'];
+      const TAB_ORDER = ['home', 'history', 'exercise', 'report'];
       function setupGestures() {
         let sx = 0, sy = 0, st = 0, skip = false;
         const app = document.getElementById('appRoot');
@@ -3345,6 +3382,7 @@
             if (dx > 0) { bpKeepInputs = true; switchScreen('bp'); }
             return;
           }
+          if (activeTab === 'exercise' && exView !== 'menu') return; // a stray swipe must not end the workout
           const i = TAB_ORDER.indexOf(activeTab);
           if (i < 0) return;
           const next = TAB_ORDER[i + (dx < 0 ? 1 : -1)];
@@ -3535,7 +3573,7 @@
       const bkText = (t, cls = 'text-gray-700') => `<p class="text-[18px] leading-relaxed ${cls}">${t}</p>`;
       const bkNumber = () => `<p id="backupCode" class="mt-3 py-4 rounded-[18px] bg-emerald-50 border border-emerald-700 text-center text-[32px] font-extrabold text-gray-900 whitespace-nowrap">${bkShow(bk.code)}</p>`;
       function hasOwnRecords() {
-        return state.meals.some(m => !isSampleMeal(m)) || state.vitalsHistory.some(v => !isSampleVital(v)) || Object.keys(medLog()).length > 0;
+        return state.meals.some(m => !isSampleMeal(m)) || state.vitalsHistory.some(v => !isSampleVital(v)) || Object.keys(medLog()).length > 0 || Object.keys(exLog()).length > 0;
       }
       function bkWhen(at) {
         const d = new Date(at), p = n => String(n).padStart(2, '0');
@@ -4313,6 +4351,213 @@
         box.style.height = Math.round(Math.max(200, Math.min(300, h))) + 'px';
       }
       window.addEventListener('resize', () => { if (!document.getElementById('screen-report').classList.contains('hidden')) renderReport(); });
+
+      /* ==================== INDOOR EXERCISE (운동) ====================
+         One routine: 5 moves, 40 s each with 20 s of rest between. It moves on by itself and saves by itself.
+         state.exerciseLog = { 'YYYY-MM-DD': { time: 'HH:MM', sec: active seconds } }
+         Wording: never promise 뱃살 빼기 (exercise doesn't pick where fat goes) and no blood pressure (store app). */
+      const EX_WORK = 40, EX_REST = 20, EX_READY = 5;
+      const EX_ENOUGH = 100; // active seconds that count as "did it today"
+      /* A figure is a set of joints; each move is a loop of poses the app blends between */
+      const EX_STAND = { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [100, 150], f1: [98, 187], k2: [96, 150], f2: [92, 187], e1: [112, 94], h1: [116, 114], e2: [88, 94], h2: [90, 114] };
+      const EX_GUARD = { ...EX_STAND, e1: [128, 70], h1: [116, 48], e2: [122, 74], h2: [108, 52] };
+      const EX_CHAIR = 'M26 86V186M26 142H76V186';
+      const EX_MOVES = [
+        { name: '무릎 높이 들며 걷기', tip: '제자리에서 팔도 함께 흔드세요', beat: 550, poses: [
+          { ...EX_STAND, k1: [136, 118], f1: [134, 156], e1: [80, 92], h1: [92, 110], e2: [122, 92], h2: [140, 74] }, EX_STAND,
+          { ...EX_STAND, k2: [136, 118], f2: [134, 156], e1: [122, 92], h1: [140, 74], e2: [80, 92], h2: [92, 110] }, EX_STAND] },
+        { name: '의자에서 일어서기', tip: '천천히 일어났다가 천천히 앉으세요', beat: 1100, prop: EX_CHAIR, poses: [
+          { head: [76, 46], sh: [66, 80], hip: [60, 124], k1: [108, 128], f1: [106, 187], e1: [92, 98], h1: [118, 94] },
+          { head: [116, 50], sh: [102, 82], hip: [80, 116], k1: [116, 130], f1: [106, 187], e1: [130, 92], h1: [156, 88] },
+          { head: [110, 38], sh: [106, 72], hip: [104, 112], k1: [108, 150], f1: [106, 187], e1: [130, 86], h1: [154, 82] },
+          { head: [116, 50], sh: [102, 82], hip: [80, 116], k1: [116, 130], f1: [106, 187], e1: [130, 92], h1: [156, 88] }] },
+        { name: '팔꿈치와 무릎 맞대기', tip: '배에 힘을 주고 무릎을 올리세요', beat: 900, poses: [
+          { ...EX_GUARD, head: [112, 44], sh: [103, 76], k1: [136, 106], f1: [138, 144], e2: [134, 94], h2: [124, 62] }, EX_GUARD, // the opposite elbow comes down
+          { ...EX_GUARD, head: [112, 44], sh: [103, 76], k2: [136, 106], f2: [138, 144], e1: [134, 94], h1: [124, 62] }, EX_GUARD] },
+        { name: '벽 밀기', tip: '몸을 곧게 펴고 벽으로 다가가세요', beat: 1200, prop: 'M176 26V186', poses: [
+          { head: [108, 46], sh: [96, 76], hip: [76, 124], k1: [61, 154], f1: [46, 187], e1: [130, 82], h1: [164, 84] },
+          { head: [134, 58], sh: [118, 86], hip: [90, 128], k1: [68, 156], f1: [46, 187], e1: [138, 112], h1: [164, 84] }] },
+        { name: '의자 잡고 반쯤 앉기', tip: '무릎이 편한 만큼만 앉으세요', beat: 1200, prop: 'M150 92V186M150 142H186V186', poses: [
+          { head: [100, 38], sh: [94, 72], hip: [92, 112], k1: [95, 150], f1: [94, 187], e1: [116, 92], h1: [148, 90] },
+          { head: [106, 52], sh: [94, 84], hip: [74, 126], k1: [110, 138], f1: [94, 187], e1: [120, 100], h1: [148, 92] }] }
+      ];
+      function exBlend(move, ms) {
+        const at = ms / move.beat, i = Math.floor(at), k = (1 - Math.cos((at - i) * Math.PI)) / 2;
+        const a = move.poses[i % move.poses.length], b = move.poses[(i + 1) % move.poses.length];
+        return Object.fromEntries(Object.keys(a).map(j => [j, [0, 1].map(n => Math.round((a[j][n] + (b[j][n] - a[j][n]) * k) * 10) / 10)]));
+      }
+      function exFigure(move, p) {
+        const line = (pts, color, w) => `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const leg = (k, f, color) => line([p.hip, k, [f[0], f[1] - 6]], color, 18) + `<path d="M${f[0] - 3} ${f[1]}h14" stroke="#1F2937" stroke-width="11" stroke-linecap="round"/>`;
+        const arm = (e, h) => line([e, h], '#F2C6A0', 10) + line([p.sh, e], '#0B7F5A', 13);
+        const [hx, hy] = p.head;
+        return `<path d="M20 194H188" stroke="#CBD8D2" stroke-width="4" stroke-linecap="round"/>`
+          + (move.prop ? `<path d="${move.prop}" fill="none" stroke="#A9B8B1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` : '')
+          + (p.e2 ? arm(p.e2, p.h2) : '') + (p.k2 ? leg(p.k2, p.f2, '#64748B') : '') + leg(p.k1, p.f1, '#334155')
+          + line([p.sh, p.hip], '#10A374', 32)
+          + `<circle cx="${hx}" cy="${hy}" r="16" fill="#F2C6A0"/><path d="M${hx - 16} ${hy - 1}a16 16 0 0 1 30-8q-10 6-22 3-2 5-8 5z" fill="#3B2F2A"/>`
+          + arm(p.e1, p.h1);
+      }
+      const exSvg = (move, cls, id = '') => `<svg ${id ? `id="${id}"` : ''} viewBox="8 14 186 184" class="${cls}" aria-hidden="true">${exFigure(move, move.poses[0])}</svg>`;
+
+      function exLog() { if (!state.exerciseLog || typeof state.exerciseLog !== 'object') state.exerciseLog = {}; return state.exerciseLog; }
+      function exWeekDates() {
+        const monday = (new Date(TODAY_ISO + 'T12:00:00').getDay() + 6) % 7; // days since Monday
+        return Array.from({ length: 7 }, (_, i) => isoOffset(i - monday));
+      }
+      function exWeekCard() {
+        const log = exLog(), week = exWeekDates(), n = week.filter(d => log[d]).length;
+        return `<section class="soft-card mt-3 p-4 w-full">
+            <div class="flex justify-between items-baseline mb-3"><h2 class="text-[20px] font-extrabold text-gray-900">이번 주</h2><span class="text-[17px] ${n ? 'font-bold text-emerald-700' : 'text-gray-600'}">${n ? `${n}번 했어요` : '아직 안 했어요'}</span></div>
+            <div class="grid grid-cols-7 text-center">${week.map((d, i) => `<div class="flex flex-col items-center gap-1.5">
+              <span class="text-[16px] font-semibold ${d === TODAY_ISO ? 'text-emerald-700' : 'text-gray-600'}">${'월화수목금토일'[i]}</span>
+              <span ${log[d] ? 'role="img" aria-label="운동했어요"' : ''} class="w-9 h-9 rounded-full flex items-center justify-center ${log[d] ? 'bg-emerald-700 text-white' : d === TODAY_ISO ? 'border-2 border-emerald-600' : 'bg-gray-100'}">${log[d] ? EX_CHECK('w-5 h-5') : ''}</span>
+            </div>`).join('')}</div>
+          </section>`;
+      }
+      const EX_CHECK = (cls) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+      let exView = 'menu'; // menu | run | done
+      let exRun = null;    // { step, phase: 'ready' | 'work' | 'rest', left: ms, paused, done: active ms, last, tick, frame }
+      let exLock = null, exAudio = null;
+
+      function exGo(view) { exView = view; switchScreen('exercise'); }
+      function renderExercise() {
+        const el = document.getElementById('screen-exercise');
+        el.classList.toggle('ex-full', exView !== 'menu');
+        if (exView === 'run') { renderExRun(); return; }
+        if (exView === 'done') {
+          const rec = exLog()[TODAY_ISO], all = rec && rec.sec >= EX_WORK * EX_MOVES.length;
+          el.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center py-4">
+              <span class="green-card w-28 h-28 rounded-full text-white flex items-center justify-center">${EX_CHECK('w-16 h-16')}</span>
+              <h1 class="mt-5 text-[32px] font-extrabold text-gray-900">잘하셨어요!</h1>
+              <p class="mt-1 mb-5 text-[20px] text-gray-700">${all ? '5분 운동을 마쳤어요' : '오늘 운동을 기록했어요'}</p>
+              ${exWeekCard()}
+            </div>
+            <button type="button" id="btnExHome" data-back class="w-full min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">홈으로</button>
+            <button type="button" id="btnExWeight" class="mt-3 w-full min-h-[60px] rounded-[18px] bg-white border border-emerald-700 text-emerald-700 text-[20px] font-extrabold">체중 기록하기</button>`;
+          document.getElementById('btnExHome').addEventListener('click', () => switchScreen('home'));
+          document.getElementById('btnExWeight').addEventListener('click', () => switchScreen('bp'));
+          return;
+        }
+        el.innerHTML = `<div class="screen-header mb-3"><h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">실내 운동</h1></div>
+          <section class="green-card rounded-[20px] text-white p-4">
+            <div class="flex items-center gap-3">
+              <div class="flex-1 min-w-0"><h2 class="text-[26px] leading-tight font-extrabold">뱃살 관리<br>5분 운동</h2><p class="mt-2 text-[17px] text-white/90">눕지 않고 하는<br>쉬운 동작 ${EX_MOVES.length}개</p></div>
+              <div class="w-[132px] h-[132px] shrink-0 rounded-[18px] bg-white p-1.5">${exSvg(EX_MOVES[0], 'w-full h-full')}</div>
+            </div>
+            <button type="button" id="btnExStart" class="mt-3 w-full min-h-[60px] rounded-[16px] bg-white text-emerald-800 text-[21px] font-extrabold flex items-center justify-center gap-2"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>시작하기</button>
+          </section>
+          ${exWeekCard()}
+          <section class="soft-card mt-3 px-4 pt-4 pb-1">
+            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">오늘 할 동작</h2>
+            ${EX_MOVES.map((m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`).join('')}
+          </section>
+          <p class="mt-3 px-1 text-[16px] leading-relaxed text-gray-600">배 운동만으로 뱃살만 빠지지는 않아요. 식단, 체중 기록과 함께 꾸준히 해 보세요.</p>`;
+        document.getElementById('btnExStart').addEventListener('click', () => {
+          if (state.exerciseIntro) exStart(); else openModal('modalExercise');
+        });
+      }
+
+      function renderExRun() {
+        const run = exRun, move = EX_MOVES[run.step], work = run.phase === 'work';
+        const el = document.getElementById('screen-exercise');
+        el.innerHTML = `<div class="flex items-center justify-between pt-3">
+            <button type="button" id="btnExStop" data-back class="min-h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[18px] font-bold text-gray-800">그만하기</button>
+            <span class="text-[20px] font-extrabold text-gray-900">${run.step + 1} <span class="text-gray-500 font-semibold">/ ${EX_MOVES.length}</span></span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 mt-3" aria-hidden="true">${EX_MOVES.map((_, i) => `<span class="h-2.5 rounded-full ${i < run.step || (i === run.step && work) ? 'bg-emerald-600' : 'bg-gray-200'}"></span>`).join('')}</div>
+          <div class="ex-stage soft-card mt-3 p-3 flex items-center justify-center">${exSvg(move, 'h-full max-w-full', 'exFigure')}</div>
+          <p class="mt-3 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : '쉬는 시간 · 다음 동작'}</p>
+          <h1 class="text-center text-[28px] leading-tight font-extrabold text-gray-900">${move.name}</h1>
+          <p class="mt-1 text-center text-[19px] text-gray-700">${move.tip}</p>
+          <div class="text-center mt-1 leading-none"><span id="exCount" class="text-[76px] font-extrabold tracking-tight ${work ? 'text-emerald-700' : 'text-amber-600'}"></span><span class="text-[24px] font-bold text-gray-600 ml-1">초</span></div>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <button type="button" id="btnExPause" class="min-h-[64px] rounded-[18px] bg-white border border-emerald-700 text-emerald-700 text-[21px] font-extrabold"></button>
+            <button type="button" id="btnExNext" class="min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">${work ? '다음' : '바로 시작'}</button>
+          </div>`;
+        document.getElementById('btnExStop').addEventListener('click', exFinish);
+        document.getElementById('btnExPause').addEventListener('click', () => exPause(!exRun.paused));
+        document.getElementById('btnExNext').addEventListener('click', () => { exPause(false); exAdvance(); });
+        exPaint();
+      }
+      function exPaint() {
+        document.getElementById('exCount').textContent = Math.max(1, Math.ceil(exRun.left / 1000));
+        document.getElementById('btnExPause').textContent = exRun.paused ? '이어 하기' : '멈춤';
+      }
+      /* A short sound and a buzz, since the phone is not in the hand (the media volume sets how loud) */
+      function exCue(high) {
+        if (navigator.vibrate) navigator.vibrate(high ? 300 : 120);
+        if (!exAudio) return;
+        try {
+          const o = exAudio.createOscillator(), g = exAudio.createGain(), t = exAudio.currentTime;
+          o.frequency.value = high ? 880 : 520;
+          g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+          o.connect(g); g.connect(exAudio.destination); o.start(t); o.stop(t + 0.5);
+        } catch (e) { /* no sound: the screen still shows it */ }
+      }
+      async function exKeepAwake() {
+        try { if (navigator.wakeLock && !exLock) { const lock = await navigator.wakeLock.request('screen'); if (exRun) { exLock = lock; lock.addEventListener('release', () => { exLock = null; }); } else lock.release(); } } catch (e) { /* not allowed: fine */ }
+      }
+
+      function exStart() {
+        exHalt();
+        try { const A = window.AudioContext || window.webkitAudioContext; if (A) { exAudio = exAudio || new A(); exAudio.resume(); } } catch (e) { exAudio = null; }
+        exRun = { step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0 };
+        exRun.tick = setInterval(exTick, 200);
+        exRun.frame = requestAnimationFrame(exAnimate);
+        exKeepAwake();
+        exGo('run');
+      }
+      function exTick() {
+        const run = exRun, now = performance.now(), passed = now - run.last;
+        run.last = now;
+        if (run.paused) return;
+        if (run.phase === 'work') run.done += Math.min(passed, run.left);
+        run.left -= passed;
+        if (run.left <= 0) exAdvance(); else exPaint();
+      }
+      function exAdvance() {
+        const run = exRun;
+        if (run.phase === 'work') {
+          if (run.step === EX_MOVES.length - 1) { exCue(true); exFinish(); return; }
+          run.step++; run.phase = 'rest'; run.left = EX_REST * 1000; exCue(false);
+        } else { run.phase = 'work'; run.left = EX_WORK * 1000; exCue(true); }
+        run.last = performance.now();
+        renderExRun();
+      }
+      function exAnimate(now) {
+        if (!exRun) return;
+        const svg = document.getElementById('exFigure');
+        if (svg && !exRun.paused) {
+          exRun.anim += Math.min(100, now - (exRun.shown || now));
+          svg.innerHTML = exFigure(EX_MOVES[exRun.step], exBlend(EX_MOVES[exRun.step], exRun.anim));
+        }
+        exRun.shown = now;
+        exRun.frame = requestAnimationFrame(exAnimate);
+      }
+      function exPause(on) { exRun.paused = on; exRun.last = performance.now(); if (!on) exKeepAwake(); exPaint(); }
+      function exHalt() {
+        if (exRun) { clearInterval(exRun.tick); cancelAnimationFrame(exRun.frame); exRun = null; }
+        if (exLock) { exLock.release(); exLock = null; }
+        exView = 'menu';
+      }
+      /* The end, or 그만하기: enough exercise is saved either way */
+      function exFinish() {
+        const sec = Math.round(exRun.done / 1000);
+        exHalt();
+        if (sec < EX_ENOUGH) { exGo('menu'); showToast('조금만 더 하면 오늘 운동으로 기록돼요', '💪'); return; }
+        const before = exLog()[TODAY_ISO];
+        exLog()[TODAY_ISO] = { time: getCurrentHHMM(), sec: Math.max(sec, before ? before.sec : 0) };
+        saveState();
+        exGo('done');
+      }
+      document.getElementById('btnExIntroOk').addEventListener('click', () => {
+        state.exerciseIntro = true; saveState();
+        closeModal('modalExercise');
+        exStart();
+      });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && exRun) exPause(true); }); // a call or another app
 
       /* ==================== GOALS MODAL SYNC ==================== */
       function openGoalsModal() {
