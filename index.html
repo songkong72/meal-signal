@@ -4451,12 +4451,13 @@
           { ...EX_ALL4, e1: [150, 112], h1: [180, 104], k2: [44, 122], f2: [14, 116], t2: [-2, -11] }, EX_ALL4] }
       ];
       const EX_LEVELS = {
-        easy: { tab: '쉬운 5분', min: 5, note: '눕지 않고 하는<br>쉬운 동작 5개', list: '오늘 할 동작', all: EX_EASY, plan: ['warm', 'leg', 'core', 'arm', 'leg'], rounds: 1 },
-        normal: { tab: '보통 10분', min: 10, note: '조금 땀나는 동작<br>5개를 두 번', list: '오늘 할 동작 (두 번씩)', all: EX_NORMAL, plan: ['warm', 'leg', 'arm', 'core', 'core'], rounds: 2 }
+        easy: { tab: '쉬운 5분', min: 5, note: '눕지 않고 하는<br>쉬운 동작 5개', all: EX_EASY, plan: ['warm', 'leg', 'core', 'arm', 'leg'], rounds: 1 },
+        normal: { tab: '보통 10분', min: 10, note: '조금 땀나는 동작<br>5개를 두 번', all: EX_NORMAL, plan: ['warm', 'leg', 'arm', 'core', 'core'], rounds: 2 }
       };
-      /* Today's 5: each part takes its next moves in turn, day after day */
+      /* Today's 5: each part takes its next moves in turn, day after day.
+         다른 동작 goes one turn further (state.exerciseShift, kept, so tomorrow still brings new ones) */
       function exToday(level) {
-        const day = Math.round(Date.parse(TODAY_ISO) / 864e5), used = {};
+        const day = Math.round(Date.parse(TODAY_ISO) / 864e5) + (Number(state.exerciseShift) || 0), used = {};
         return level.plan.map(part => {
           const pool = level.all.filter(m => m.part === part), per = level.plan.filter(x => x === part).length;
           used[part] = (used[part] ?? -1) + 1;
@@ -4511,6 +4512,7 @@
 
       let exView = 'menu'; // menu | run | done
       let exRun = null;    // { step, phase: 'ready' | 'work' | 'rest', left: ms, paused, done: active ms, last, tick, frame }
+      let exMore = false;  // the list shows all 12 moves
       let exAll = false;   // the last workout was done to the end
       let exLock = null, exAudio = null;
       const exIntroKey = () => (exLevel() === EX_LEVELS.easy ? 'exerciseIntro' : 'exerciseIntroNormal'); // the safety note is shown once per level
@@ -4534,6 +4536,8 @@
           document.getElementById('btnExWeight').addEventListener('click', () => switchScreen('bp'));
           return;
         }
+        const rest = level.all.filter(m => !today.includes(m));
+        const exRow = (m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`;
         el.innerHTML = `<div class="screen-header mb-3"><h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">실내 운동</h1></div>
           <div class="seg-track grid grid-cols-2 gap-1 mb-3" role="tablist">${Object.entries(EX_LEVELS).map(([k, v]) => `<button type="button" role="tab" data-ex-level="${k}" aria-selected="${v === level}" class="rep-tab">${v.tab}</button>`).join('')}</div>
           <section class="green-card rounded-[20px] text-white p-4">
@@ -4544,10 +4548,15 @@
             <button type="button" id="btnExStart" class="mt-3 w-full min-h-[60px] rounded-[16px] bg-white text-emerald-800 text-[21px] font-extrabold flex items-center justify-center gap-2"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>시작하기</button>
           </section>
           ${exWeekCard()}
-          <section class="soft-card mt-3 px-4 pt-4 pb-1">
-            <h2 class="text-[20px] font-extrabold text-gray-900 ">${level.list}</h2>
-            <p class="mb-1 text-[16px] text-gray-600">날마다 다른 동작이 나와요</p>
-            ${today.map((m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`).join('')}
+          <section class="soft-card mt-3 px-4 pt-3 pb-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-[20px] font-extrabold text-gray-900">오늘 할 동작</h2>
+              <button type="button" id="btnExShuffle" class="shrink-0 min-h-[48px] px-3.5 rounded-[14px] bg-white border border-emerald-700 text-emerald-700 text-[17px] font-bold flex items-center gap-1.5 whitespace-nowrap"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4v6h6M4 13a8 8 0 0 0 14.5 3.5L21 14M21 20v-6h-6"/></svg>다른 동작</button>
+            </div>
+            <p class="mb-1 text-[16px] text-gray-600">${level.rounds > 1 ? '두 번씩 해요 · ' : ''}날마다 저절로 바뀌어요</p>
+            ${today.map(exRow).join('')}
+            ${exMore ? `<h3 class="mt-4 text-[18px] font-extrabold text-gray-900">나머지 동작 ${rest.length}개</h3>${rest.map(exRow).join('')}` : ''}
+            <button type="button" id="btnExMore" aria-expanded="${exMore}" class="mt-2 w-full min-h-[52px] rounded-[14px] bg-gray-100 text-gray-800 text-[18px] font-bold flex items-center justify-center gap-1.5">${exMore ? '접기' : `전체 동작 ${level.all.length}개 보기`}<svg class="w-5 h-5 ${exMore ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
           </section>
           <p class="mt-3 px-1 text-[16px] leading-relaxed text-gray-600">배 운동만으로 뱃살만 빠지지는 않아요. 식단, 체중 기록과 함께 꾸준히 해 보세요.</p>`;
         document.getElementById('btnExStart').addEventListener('click', () => {
@@ -4558,6 +4567,11 @@
           document.getElementById('exIntroBreath').textContent = easy ? '힘줄 때 숨을 참지 마세요' : '버틸 때도 숨을 참지 마세요';
           openModal('modalExercise');
         });
+        document.getElementById('btnExShuffle').addEventListener('click', () => {
+          state.exerciseShift = (Number(state.exerciseShift) || 0) + 1; saveState(); renderExercise();
+          showToast('동작을 바꿨어요', '🔄');
+        });
+        document.getElementById('btnExMore').addEventListener('click', () => { exMore = !exMore; renderExercise(); });
         el.querySelectorAll('[data-ex-level]').forEach(btn => btn.addEventListener('click', () => {
           state.exerciseLevel = btn.dataset.exLevel; saveState(); renderExercise();
         }));
