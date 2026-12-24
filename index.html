@@ -172,7 +172,8 @@
     #screen-report .rep-sum-head { display: none; }
     #screen-report .screen-header { position: static; } /* the tabs are what stays on top here */
     /* one grey track with the picked tab in green; the shadow hides what scrolls past above it */
-    #repTabs { position: sticky; top: 6px; z-index: 21; background: #E9EFEC; border-radius: 16px; margin: 0 0 14px; padding: 4px; box-shadow: 0 -6px 0 6px #F7FAF9; }
+    .seg-track { background: #E9EFEC; border-radius: 16px; padding: 4px; }
+    #repTabs { position: sticky; top: 6px; z-index: 21; margin: 0 0 14px; box-shadow: 0 -6px 0 6px #F7FAF9; }
     .rep-chart-box { height: clamp(170px, calc(100vh / var(--ui-zoom) - 575px), 300px); height: clamp(170px, calc(100dvh / var(--ui-zoom) - 575px), 300px); }
     .phone-frame.no-nav .bottom-nav { display: none; }
     .bp-save-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: #F7FAF9; border-top: 1px solid #D1D5DB;
@@ -866,7 +867,7 @@
         </button>
 
         <!-- Big tabs -->
-        <div id="repTabs" class="grid grid-cols-4 gap-1" role="tablist">
+        <div id="repTabs" class="seg-track grid grid-cols-4 gap-1" role="tablist">
           <button type="button" data-rep-tab="bp" role="tab" class="bp-only rep-tab">혈압</button>
           <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab">나트륨</button>
           <button type="button" data-rep-tab="calories" role="tab" class="rep-tab">칼로리</button>
@@ -1223,18 +1224,18 @@
     <div class="modal-sheet">
       <h3 id="modalExerciseTitle" class="text-[26px] font-extrabold text-gray-900 mb-2">시작하기 전에</h3>
       <div class="flex items-center gap-4 py-3">
-        <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M6 13h12v8"/></svg></span>
-        <div><div class="text-[20px] font-extrabold text-gray-900">튼튼한 의자</div><div class="text-[17px] text-gray-600">바퀴 없는 의자를 벽에 붙여 주세요</div></div>
+        <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><div id="exIntroPlace" class="text-[20px] font-extrabold text-gray-900"></div><div id="exIntroPlaceSub" class="text-[17px] text-gray-600"></div></div>
       </div>
       <div class="flex items-center gap-4 py-3">
         <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
-        <div><div class="text-[20px] font-extrabold text-gray-900">편하게 숨 쉬기</div><div class="text-[17px] text-gray-600">힘줄 때 숨을 참지 마세요</div></div>
+        <div><div class="text-[20px] font-extrabold text-gray-900">편하게 숨 쉬기</div><div id="exIntroBreath" class="text-[17px] text-gray-600"></div></div>
       </div>
       <div class="flex items-center gap-4 py-3">
         <span class="w-14 h-14 shrink-0 rounded-[16px] bg-emerald-50 text-emerald-700 flex items-center justify-center"><svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 8.5v7M14.5 8.5v7"/></svg></span>
         <div><div class="text-[20px] font-extrabold text-gray-900">아프면 바로 멈추기</div><div class="text-[17px] text-gray-600">어지럽거나 가슴이 답답해도 멈추세요</div></div>
       </div>
-      <p class="mt-2 mb-4 rounded-[14px] bg-amber-50 px-4 py-3 text-[17px] leading-snug text-amber-900">치료 중인 병이 있거나 무릎, 허리가 아프면 의사와 먼저 상의하세요.</p>
+      <p class="mt-2 mb-4 rounded-[14px] bg-amber-50 px-4 py-3 text-[17px] leading-snug text-amber-900"><span class="bp-only">혈압이 높거나 </span>치료 중인 병이 있거나 무릎, 허리가 아프면 의사와 먼저 상의하세요.</p>
       <button type="button" id="btnExIntroOk" class="w-full min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">알겠어요, 시작하기</button>
     </div>
   </div>
@@ -4353,7 +4354,8 @@
       window.addEventListener('resize', () => { if (!document.getElementById('screen-report').classList.contains('hidden')) renderReport(); });
 
       /* ==================== INDOOR EXERCISE (운동) ====================
-         One routine: 5 moves, 40 s each with 20 s of rest between. It moves on by itself and saves by itself.
+         Two levels: 쉬운 5분 (5 moves once, nobody lies down) and 보통 10분 (5 harder moves, twice).
+         40 s each with 20 s of rest between. It moves on by itself and saves by itself.
          state.exerciseLog = { 'YYYY-MM-DD': { time: 'HH:MM', sec: active seconds } }
          Wording: never promise 뱃살 빼기 (exercise doesn't pick where fat goes) and no blood pressure (store app). */
       const EX_WORK = 40, EX_REST = 20, EX_READY = 5;
@@ -4362,7 +4364,7 @@
       const EX_STAND = { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [100, 150], f1: [98, 187], k2: [96, 150], f2: [92, 187], e1: [112, 94], h1: [116, 114], e2: [88, 94], h2: [90, 114] };
       const EX_GUARD = { ...EX_STAND, e1: [128, 70], h1: [116, 48], e2: [122, 74], h2: [108, 52] };
       const EX_CHAIR = 'M26 86V186M26 142H76V186';
-      const EX_MOVES = [
+      const EX_EASY = [
         { name: '무릎 높이 들며 걷기', tip: '제자리에서 팔도 함께 흔드세요', beat: 550, poses: [
           { ...EX_STAND, k1: [136, 118], f1: [134, 156], e1: [80, 92], h1: [92, 110], e2: [122, 92], h2: [140, 74] }, EX_STAND,
           { ...EX_STAND, k2: [136, 118], f2: [134, 156], e1: [122, 92], h1: [140, 74], e2: [80, 92], h2: [92, 110] }, EX_STAND] },
@@ -4381,6 +4383,26 @@
           { head: [100, 38], sh: [94, 72], hip: [92, 112], k1: [95, 150], f1: [94, 187], e1: [116, 92], h1: [148, 90] },
           { head: [106, 52], sh: [94, 84], hip: [74, 126], k1: [110, 138], f1: [94, 187], e1: [120, 100], h1: [148, 92] }] }
       ];
+      const EX_NORMAL = [
+        { ...EX_EASY[0], name: '빠르게 제자리 걷기', tip: '숨이 조금 찰 만큼 빠르게 걸으세요', beat: 330 },
+        { name: '스쿼트', tip: '의자에 앉듯이 엉덩이를 뒤로 빼세요', beat: 1200, still: 1, poses: [
+          { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [100, 150], f1: [98, 187], e1: [120, 92], h1: [138, 82] },
+          { head: [112, 62], sh: [98, 94], hip: [68, 136], k1: [116, 142], f1: [98, 187], e1: [124, 100], h1: [150, 94] }] },
+        { name: '무릎 대고 팔굽혀펴기', tip: '무릎부터 머리까지 곧게 펴세요', beat: 1200, turn: 60, toe: [-6, -9], poses: [
+          { head: [146, 92], sh: [122, 110], hip: [84, 146], k1: [50, 182], f1: [24, 174], e1: [126, 148], h1: [130, 186] },
+          { head: [154, 142], sh: [126, 152], hip: [86, 164], k1: [50, 182], f1: [24, 174], e1: [106, 162], h1: [130, 186] }] },
+        { name: '누워서 엉덩이 들기', tip: '엉덩이에 힘을 주고 천천히 올리세요', beat: 1200, still: 1, turn: -90, poses: [
+          { head: [34, 172], sh: [62, 176], hip: [106, 176], k1: [136, 138], f1: [146, 187], e1: [86, 188], h1: [108, 188] },
+          { head: [34, 172], sh: [62, 174], hip: [106, 142], k1: [142, 132], f1: [146, 187], e1: [86, 188], h1: [108, 188] }] },
+        { name: '플랭크 (버티기)', tip: '배에 힘을 주고, 숨은 편하게 쉬세요', beat: 1600, turn: 70, toe: [2, 3], poses: [
+          { head: [154, 134], sh: [130, 146], hip: [86, 158], k1: [56, 170], f1: [26, 186], e1: [132, 187], h1: [160, 187] },
+          { head: [154, 132], sh: [130, 144], hip: [86, 155], k1: [56, 169], f1: [26, 186], e1: [132, 187], h1: [160, 187] }] }
+      ];
+      const EX_LEVELS = {
+        easy: { tab: '쉬운 5분', min: 5, note: '눕지 않고 하는<br>쉬운 동작 5개', list: '오늘 할 동작', moves: EX_EASY, steps: EX_EASY },
+        normal: { tab: '보통 10분', min: 10, note: '조금 땀나는 동작<br>5개를 두 번', list: '오늘 할 동작 (두 번씩)', moves: EX_NORMAL, steps: [...EX_NORMAL, ...EX_NORMAL] }
+      };
+      const exLevel = () => EX_LEVELS[state.exerciseLevel] || EX_LEVELS.easy; // the last pick is remembered
       function exBlend(move, ms) {
         const at = ms / move.beat, i = Math.floor(at), k = (1 - Math.cos((at - i) * Math.PI)) / 2;
         const a = move.poses[i % move.poses.length], b = move.poses[(i + 1) % move.poses.length];
@@ -4388,17 +4410,17 @@
       }
       function exFigure(move, p) {
         const line = (pts, color, w) => `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        const leg = (k, f, color) => line([p.hip, k, [f[0], f[1] - 6]], color, 18) + `<path d="M${f[0] - 3} ${f[1]}h14" stroke="#1F2937" stroke-width="11" stroke-linecap="round"/>`;
+        const leg = (k, f, color) => line([p.hip, k, [f[0], f[1] - 6]], color, 18) + `<path d="M${f[0] - (move.toe ? 0 : 3)} ${f[1] - (move.toe ? 6 : 0)}l${(move.toe || [14, 0]).join(' ')}" stroke="#1F2937" stroke-width="11" stroke-linecap="round"/>`;
         const arm = (e, h) => line([e, h], '#F2C6A0', 10) + line([p.sh, e], '#0B7F5A', 13);
         const [hx, hy] = p.head;
         return `<path d="M20 194H188" stroke="#CBD8D2" stroke-width="4" stroke-linecap="round"/>`
           + (move.prop ? `<path d="${move.prop}" fill="none" stroke="#A9B8B1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` : '')
           + (p.e2 ? arm(p.e2, p.h2) : '') + (p.k2 ? leg(p.k2, p.f2, '#64748B') : '') + leg(p.k1, p.f1, '#334155')
           + line([p.sh, p.hip], '#10A374', 32)
-          + `<circle cx="${hx}" cy="${hy}" r="16" fill="#F2C6A0"/><path d="M${hx - 16} ${hy - 1}a16 16 0 0 1 30-8q-10 6-22 3-2 5-8 5z" fill="#3B2F2A"/>`
+          + `<g transform="rotate(${move.turn || 0} ${hx} ${hy})"><circle cx="${hx}" cy="${hy}" r="16" fill="#F2C6A0"/><path d="M${hx - 16} ${hy - 1}a16 16 0 0 1 30-8q-10 6-22 3-2 5-8 5z" fill="#3B2F2A"/></g>`
           + arm(p.e1, p.h1);
       }
-      const exSvg = (move, cls, id = '') => `<svg ${id ? `id="${id}"` : ''} viewBox="8 14 186 184" class="${cls}" aria-hidden="true">${exFigure(move, move.poses[0])}</svg>`;
+      const exSvg = (move, cls, id = '') => `<svg ${id ? `id="${id}"` : ''} viewBox="8 14 186 184" class="${cls}" aria-hidden="true">${exFigure(move, move.poses[move.still || 0])}</svg>`;
 
       function exLog() { if (!state.exerciseLog || typeof state.exerciseLog !== 'object') state.exerciseLog = {}; return state.exerciseLog; }
       function exWeekDates() {
@@ -4419,19 +4441,21 @@
 
       let exView = 'menu'; // menu | run | done
       let exRun = null;    // { step, phase: 'ready' | 'work' | 'rest', left: ms, paused, done: active ms, last, tick, frame }
+      let exAll = false;   // the last workout was done to the end
       let exLock = null, exAudio = null;
+      const exIntroKey = () => (exLevel() === EX_LEVELS.easy ? 'exerciseIntro' : 'exerciseIntroNormal'); // the safety note is shown once per level
 
       function exGo(view) { exView = view; switchScreen('exercise'); }
       function renderExercise() {
         const el = document.getElementById('screen-exercise');
         el.classList.toggle('ex-full', exView !== 'menu');
         if (exView === 'run') { renderExRun(); return; }
+        const level = exLevel();
         if (exView === 'done') {
-          const rec = exLog()[TODAY_ISO], all = rec && rec.sec >= EX_WORK * EX_MOVES.length;
           el.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center py-4">
               <span class="green-card w-28 h-28 rounded-full text-white flex items-center justify-center">${EX_CHECK('w-16 h-16')}</span>
               <h1 class="mt-5 text-[32px] font-extrabold text-gray-900">잘하셨어요!</h1>
-              <p class="mt-1 mb-5 text-[20px] text-gray-700">${all ? '5분 운동을 마쳤어요' : '오늘 운동을 기록했어요'}</p>
+              <p class="mt-1 mb-5 text-[20px] text-gray-700">${exAll ? `${level.min}분 운동을 마쳤어요` : '오늘 운동을 기록했어요'}</p>
               ${exWeekCard()}
             </div>
             <button type="button" id="btnExHome" data-back class="w-full min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">홈으로</button>
@@ -4441,34 +4465,43 @@
           return;
         }
         el.innerHTML = `<div class="screen-header mb-3"><h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">실내 운동</h1></div>
+          <div class="seg-track grid grid-cols-2 gap-1 mb-3" role="tablist">${Object.entries(EX_LEVELS).map(([k, v]) => `<button type="button" role="tab" data-ex-level="${k}" aria-selected="${v === level}" class="rep-tab">${v.tab}</button>`).join('')}</div>
           <section class="green-card rounded-[20px] text-white p-4">
             <div class="flex items-center gap-3">
-              <div class="flex-1 min-w-0"><h2 class="text-[26px] leading-tight font-extrabold">뱃살 관리<br>5분 운동</h2><p class="mt-2 text-[17px] text-white/90">눕지 않고 하는<br>쉬운 동작 ${EX_MOVES.length}개</p></div>
-              <div class="w-[132px] h-[132px] shrink-0 rounded-[18px] bg-white p-1.5">${exSvg(EX_MOVES[0], 'w-full h-full')}</div>
+              <div class="flex-1 min-w-0"><h2 class="text-[26px] leading-tight font-extrabold">뱃살 관리<br>${level.min}분 운동</h2><p class="mt-2 text-[17px] text-white/90">${level.note}</p></div>
+              <div class="w-[132px] h-[132px] shrink-0 rounded-[18px] bg-white p-1.5">${exSvg(level === EX_LEVELS.easy ? level.moves[0] : level.moves[1], 'w-full h-full')}</div>
             </div>
             <button type="button" id="btnExStart" class="mt-3 w-full min-h-[60px] rounded-[16px] bg-white text-emerald-800 text-[21px] font-extrabold flex items-center justify-center gap-2"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>시작하기</button>
           </section>
           ${exWeekCard()}
           <section class="soft-card mt-3 px-4 pt-4 pb-1">
-            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">오늘 할 동작</h2>
-            ${EX_MOVES.map((m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`).join('')}
+            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">${level.list}</h2>
+            ${level.moves.map((m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`).join('')}
           </section>
           <p class="mt-3 px-1 text-[16px] leading-relaxed text-gray-600">배 운동만으로 뱃살만 빠지지는 않아요. 식단, 체중 기록과 함께 꾸준히 해 보세요.</p>`;
         document.getElementById('btnExStart').addEventListener('click', () => {
-          if (state.exerciseIntro) exStart(); else openModal('modalExercise');
+          if (state[exIntroKey()]) { exStart(); return; }
+          const easy = level === EX_LEVELS.easy;
+          document.getElementById('exIntroPlace').textContent = easy ? '튼튼한 의자' : '미끄럽지 않은 바닥';
+          document.getElementById('exIntroPlaceSub').textContent = easy ? '바퀴 없는 의자를 벽에 붙여 주세요' : '운동 매트를 깔아 주세요';
+          document.getElementById('exIntroBreath').textContent = easy ? '힘줄 때 숨을 참지 마세요' : '버틸 때도 숨을 참지 마세요';
+          openModal('modalExercise');
         });
+        el.querySelectorAll('[data-ex-level]').forEach(btn => btn.addEventListener('click', () => {
+          state.exerciseLevel = btn.dataset.exLevel; saveState(); renderExercise();
+        }));
       }
 
       function renderExRun() {
-        const run = exRun, move = EX_MOVES[run.step], work = run.phase === 'work';
+        const run = exRun, move = run.steps[run.step], work = run.phase === 'work', half = run.steps.length > 5 && run.step === run.steps.length / 2;
         const el = document.getElementById('screen-exercise');
         el.innerHTML = `<div class="flex items-center justify-between pt-3">
             <button type="button" id="btnExStop" data-back class="min-h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[18px] font-bold text-gray-800">그만하기</button>
-            <span class="text-[20px] font-extrabold text-gray-900">${run.step + 1} <span class="text-gray-500 font-semibold">/ ${EX_MOVES.length}</span></span>
+            <span class="text-[20px] font-extrabold text-gray-900">${run.step + 1} <span class="text-gray-500 font-semibold">/ ${run.steps.length}</span></span>
           </div>
-          <div class="grid grid-cols-5 gap-1.5 mt-3" aria-hidden="true">${EX_MOVES.map((_, i) => `<span class="h-2.5 rounded-full ${i < run.step || (i === run.step && work) ? 'bg-emerald-600' : 'bg-gray-200'}"></span>`).join('')}</div>
+          <div class="flex gap-1.5 mt-3" aria-hidden="true">${run.steps.map((_, i) => `<span class="flex-1 h-2.5 rounded-full ${i < run.step || (i === run.step && work) ? 'bg-emerald-600' : 'bg-gray-200'}"></span>`).join('')}</div>
           <div class="ex-stage soft-card mt-3 p-3 flex items-center justify-center">${exSvg(move, 'h-full max-w-full', 'exFigure')}</div>
-          <p class="mt-3 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : '쉬는 시간 · 다음 동작'}</p>
+          <p class="mt-3 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : half ? '절반 했어요! · 다음 동작' : '쉬는 시간 · 다음 동작'}</p>
           <h1 class="text-center text-[28px] leading-tight font-extrabold text-gray-900">${move.name}</h1>
           <p class="mt-1 text-center text-[19px] text-gray-700">${move.tip}</p>
           <div class="text-center mt-1 leading-none"><span id="exCount" class="text-[76px] font-extrabold tracking-tight ${work ? 'text-emerald-700' : 'text-amber-600'}"></span><span class="text-[24px] font-bold text-gray-600 ml-1">초</span></div>
@@ -4503,7 +4536,7 @@
       function exStart() {
         exHalt();
         try { const A = window.AudioContext || window.webkitAudioContext; if (A) { exAudio = exAudio || new A(); exAudio.resume(); } } catch (e) { exAudio = null; }
-        exRun = { step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0 };
+        exRun = { steps: exLevel().steps, step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0 };
         exRun.tick = setInterval(exTick, 200);
         exRun.frame = requestAnimationFrame(exAnimate);
         exKeepAwake();
@@ -4520,7 +4553,7 @@
       function exAdvance() {
         const run = exRun;
         if (run.phase === 'work') {
-          if (run.step === EX_MOVES.length - 1) { exCue(true); exFinish(); return; }
+          if (run.step === run.steps.length - 1) { exCue(true); exFinish(); return; }
           run.step++; run.phase = 'rest'; run.left = EX_REST * 1000; exCue(false);
         } else { run.phase = 'work'; run.left = EX_WORK * 1000; exCue(true); }
         run.last = performance.now();
@@ -4531,7 +4564,8 @@
         const svg = document.getElementById('exFigure');
         if (svg && !exRun.paused) {
           exRun.anim += Math.min(100, now - (exRun.shown || now));
-          svg.innerHTML = exFigure(EX_MOVES[exRun.step], exBlend(EX_MOVES[exRun.step], exRun.anim));
+          const move = exRun.steps[exRun.step];
+          svg.innerHTML = exFigure(move, exBlend(move, exRun.anim));
         }
         exRun.shown = now;
         exRun.frame = requestAnimationFrame(exAnimate);
@@ -4545,6 +4579,7 @@
       /* The end, or 그만하기: enough exercise is saved either way */
       function exFinish() {
         const sec = Math.round(exRun.done / 1000);
+        exAll = sec >= EX_WORK * exRun.steps.length - 1;
         exHalt();
         if (sec < EX_ENOUGH) { exGo('menu'); showToast('조금만 더 하면 오늘 운동으로 기록돼요', '💪'); return; }
         const before = exLog()[TODAY_ISO];
@@ -4553,7 +4588,7 @@
         exGo('done');
       }
       document.getElementById('btnExIntroOk').addEventListener('click', () => {
-        state.exerciseIntro = true; saveState();
+        state[exIntroKey()] = true; saveState();
         closeModal('modalExercise');
         exStart();
       });
