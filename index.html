@@ -133,6 +133,7 @@
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     /* Greeting: small 안녕하세요, then the name big on its own line (room for the header buttons) */
     .home-greet-hi { display: block; font-size: 19px; font-weight: 700; color: #4B5563; }
+    .home-greet-hi:only-child { font-size: 24px; font-weight: 800; color: #111827; }
     .screen-scroll {
       flex: 1;
       overflow-y: auto;
@@ -157,9 +158,7 @@
       box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
     }
     .home-hero { padding: 12px 0 20px; }
-    .rep-tab { min-height: 76px; border-radius: 18px; border: 2px solid #D1D5DB; background: #fff; color: #1F2937;
-      font-size: 18px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
-    .rep-tab svg { width: 26px; height: 26px; }
+    .rep-tab { min-height: 48px; border-radius: 12px; color: #374151; font-size: 18px; font-weight: 700; white-space: nowrap; }
     .nav-btn { margin: 6px 14px; border-radius: 16px; }
     /* Report chart height follows the screen height, so after tapping a tab the whole chart
        (title to the line under it) fits above the bottom menu. Tune the 500px to taste. */
@@ -171,8 +170,9 @@
     #screen-report .rep-doc-btn { order: 11; }
     #screen-report .rep-disclaimer { order: 12; }
     #screen-report .rep-sum-head { display: none; }
-    #repTabs { position: sticky; top: 0; z-index: 21; background: #F7FAF9; margin: 0 -20px 4px; padding: 6px 20px; }
-    #screen-report .rep-tab { min-height: 66px; }
+    #screen-report .screen-header { position: static; } /* the tabs are what stays on top here */
+    /* one grey track with the picked tab in green; the shadow hides what scrolls past above it */
+    #repTabs { position: sticky; top: 6px; z-index: 21; background: #E9EFEC; border-radius: 16px; margin: 0 0 14px; padding: 4px; box-shadow: 0 -6px 0 6px #F7FAF9; }
     .rep-chart-box { height: clamp(170px, calc(100vh / var(--ui-zoom) - 575px), 300px); height: clamp(170px, calc(100dvh / var(--ui-zoom) - 575px), 300px); }
     .phone-frame.no-nav .bottom-nav { display: none; }
     .bp-save-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: #F7FAF9; border-top: 1px solid #D1D5DB;
@@ -194,14 +194,26 @@
       /* keep each day close to a square (the picked-day box must not turn into a tall bar on narrow phones) */
       width: 100%; max-height: 100%; aspect-ratio: 1 / 1.25; align-self: center; justify-self: center; }
     .med-mark { height: min(40px, 60%); aspect-ratio: 1; flex-shrink: 1; min-height: 20px; }
-    .nav-btn.nav-active { background: #DDF3E8; }
+    /* Picked menu: green, with a filled icon */
+    .nav-active svg { fill: currentColor; }
+    .nav-active[data-tab="home"] polyline, .nav-active[data-tab="history"] line:last-child { stroke: #fff; }
+    .nav-active[data-tab="report"] line { stroke-width: 4; }
+    /* Store app's weight screen: one big number between − and + */
+    .store-app .weight-row { padding: 6px 0; }
+    .store-app .weight-row > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .store-app .weight-num { flex: 1; width: auto; flex-direction: row; align-items: baseline; justify-content: center; gap: 4px; }
+    .store-app .weight-num input { width: 124px; font-size: 44px; }
+    @supports (field-sizing: content) { .store-app .weight-num input { field-sizing: content; width: auto; min-width: 60px; } }
+    .store-app .weight-num span { font-size: 22px; }
+    .store-app .weight-row button { width: 56px; height: 56px; }
+    .store-app .weight-row button:last-child { background: #D1FAE5; border-color: #A7F3D0; color: #047857; }
     /* 4th menu "가족": only on phones that see a relative's blood pressure */
     .bottom-nav.has-family { grid-template-columns: repeat(4, 1fr); }
     .bottom-nav.has-family .nav-btn { margin: 6px 4px; }
     #navFamily { position: relative; }
     #navFamilyDot { position: absolute; top: 3px; left: calc(50% + 7px); width: 14px; height: 14px; border-radius: 99px; background: #E11D48; border: 2px solid #fff; }
     .nav-btn svg { width: 24px !important; height: 24px !important; }
-    .rep-tab[aria-selected="true"] { background: #047857; border-color: #047857; color: #fff; }
+    .rep-tab[aria-selected="true"] { background: #047857; color: #fff; }
     /* Home fills the whole height: the big photo button takes the space that is left */
     #screen-home:not(.hidden) { display: flex; flex-direction: column; }
     #screen-home .home-hero { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -283,10 +295,12 @@
     /* Soft Card */
     .soft-card {
       background: #FFFFFF;
-      border: 1px solid #D1D5DB;
-      box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.12);
-      border-radius: 20px;
+      border: 1px solid #DDE5E1;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
     }
+    /* The two things that carry the brand green as a soft gradient: the photo button and the picked day */
+    .green-card { background: linear-gradient(155deg, #0E9468 0%, #047857 55%, #03654A 100%); box-shadow: 0 6px 16px -8px rgba(4, 120, 87, 0.55); }
 
     /* Status Badges */
     .badge-good { background: #E6F9F0; color: #047857; }
@@ -397,11 +411,11 @@
     .hist-record-bar { margin-top: auto !important; position: sticky; bottom: -1px; margin-left: -20px; margin-right: -20px; padding: 10px 20px 12px; background: linear-gradient(to bottom, rgba(247,250,249,0), #F7FAF9 14px); box-shadow: 0 60px 0 0 #F7FAF9; z-index: 5; }
     #histWeekStrip::-webkit-scrollbar { display: none; }
     .hist-thumb { width: clamp(84px, 25vw, 136px) !important; height: clamp(84px, 25vw, 136px) !important; border-radius: 14px !important; }
-    .hist-wk-btn { min-height: 48px; padding: 0 8px; border-radius: 14px; border: 2px solid #D1D5DB; background: #fff;
-      font-size: 16px; font-weight: 800; color: #1F2937; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+    .hist-wk-btn { min-height: 48px; padding: 0 8px; border-radius: 14px; border: 1px solid #D1D5DB; background: #fff;
+      font-size: 16px; font-weight: 700; color: #1F2937; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
     .hist-wk-btn:disabled { opacity: 0.35; }
-    .hist-wk-today { border-color: #10B981; background: #ECFDF5; color: #047857; padding: 0 10px; }
-    .hist-day-num { font-size: clamp(22px, 6.6vw, 34px); }
+    .hist-wk-today { padding: 0 10px; }
+    .hist-day-num { font-size: clamp(22px, 6vw, 30px); }
     .hist-day-dow { font-size: clamp(15px, 4.4vw, 17px); }
     .meal-thumb {
       width: 52px;
@@ -461,13 +475,13 @@
       <!-- ==================== SCREEN 1: HOME ==================== -->
       <main id="screen-home" class="screen-scroll px-5 pt-2">
         <!-- Header -->
-        <div class="screen-header flex flex-wrap items-start justify-between gap-y-2 mb-4">
+        <div class="screen-header flex flex-wrap items-center justify-between gap-y-2 mb-4">
           <div class="shrink-0 max-w-full">
             <h1 id="homeGreeting" class="whitespace-nowrap text-[26px] font-extrabold text-gray-900 tracking-tight">안녕하세요</h1>
           </div>
           <div class="flex items-center shrink-0 gap-2 ml-auto pl-2">
           <button type="button" id="btnInstallApp" class="hidden min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-emerald-700 text-white text-[17px] font-bold flex items-center gap-1.5"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>앱 설치</button>
-          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-3.5 whitespace-nowrap rounded-[14px] bg-white border-2 border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
+          <button type="button" id="btnNotifications" aria-label="알림 보기" class="relative min-h-[48px] px-3.5 whitespace-nowrap rounded-[14px] bg-white border border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
             <span class="relative">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -476,7 +490,7 @@
               <span id="notifDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
             </span>알림
           </button>
-          <button type="button" id="btnSettings" aria-label="내 설정" class="min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-white border-2 border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
+          <button type="button" id="btnSettings" aria-label="내 설정" class="min-h-[48px] px-3 whitespace-nowrap rounded-[14px] bg-white border border-gray-300 flex items-center gap-1.5 text-gray-800 text-[17px] font-bold hover:bg-emerald-50 transition">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>설정
           </button>
           </div>
@@ -497,16 +511,16 @@
 
         <!-- Main action: one big card button -->
         <section class="home-hero">
-          <button type="button" id="btnTakePhoto" class="w-full min-h-[180px] rounded-[24px] bg-emerald-700 text-white px-4 py-4 active:scale-[0.98] transition">
+          <button type="button" id="btnTakePhoto" class="w-full green-card min-h-[180px] rounded-[20px] text-white px-4 py-4 active:scale-[0.98] transition">
             <span class="home-photo"><svg class="w-16 h-16 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span class="home-photo-text"><span class="text-[28px] font-extrabold tracking-tight">식단 사진 찍기</span>
-            <span class="text-[18px] text-white/90">음식을 찍어 기록해요</span></span></span>
+            <span class="text-[18px] text-white/90">음식을 찍어 간편하게 기록해요</span></span></span>
           </button>
 
           <div class="mt-3 grid grid-cols-2 gap-3">
-            <button type="button" id="btnPickGallery" class="min-h-[60px] px-2 rounded-[18px] bg-white border-2 border-emerald-700 text-[18px] font-extrabold text-emerald-700 flex items-center justify-center gap-2 whitespace-nowrap">
+            <button type="button" id="btnPickGallery" class="min-h-[60px] px-2 rounded-[18px] bg-white border border-emerald-700 text-[18px] font-extrabold text-emerald-700 flex items-center justify-center gap-2 whitespace-nowrap">
               <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>앨범 선택</button>
-            <button type="button" id="btnQuickSample" class="min-h-[60px] px-2 rounded-[18px] bg-white border-2 border-emerald-700 text-[18px] font-extrabold text-emerald-700 flex items-center justify-center gap-2 whitespace-nowrap">
+            <button type="button" id="btnQuickSample" class="min-h-[60px] px-2 rounded-[18px] bg-white border border-emerald-700 text-[18px] font-extrabold text-emerald-700 flex items-center justify-center gap-2 whitespace-nowrap">
               <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>음식 검색</button>
           </div>
 
@@ -517,14 +531,14 @@
                 <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span><span><span class="home-tight-only">오늘 </span>나트륨</span></span>
                 <span class="whitespace-nowrap"><strong id="heroSodium" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroSodiumGoal" class="text-[16px] text-gray-500">/ 2,000mg</span></span>
               </div>
-              <div class="mt-2 h-3.5 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroSodiumBar" class="h-full rounded-full bg-amber-500" style="width:0%"></div></div>
+              <div class="mt-2 h-3 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroSodiumBar" class="h-full rounded-full bg-amber-500" style="width:0%"></div></div>
             </div>
             <div>
               <div class="flex items-baseline justify-between text-[18px] text-gray-800">
                 <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span><span><span class="home-tight-only">오늘 </span>칼로리</span></span>
                 <span class="whitespace-nowrap"><strong id="heroCalorie" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroCalorieGoal" class="text-[16px] text-gray-500">/ 1,600kcal</span></span>
               </div>
-              <div class="mt-2 h-3.5 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroCalorieBar" class="h-full rounded-full bg-emerald-500" style="width:0%"></div></div>
+              <div class="mt-2 h-3 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroCalorieBar" class="h-full rounded-full bg-emerald-500" style="width:0%"></div></div>
             </div>
           </button>
         </section>
@@ -552,7 +566,7 @@
             <svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span class="flex flex-col min-w-0"><span class="text-[19px] font-extrabold whitespace-nowrap">혈압계 화면 찍기</span><span class="text-[16px] text-white/90">숫자를 읽어드려요</span></span>
           </button>
-          <button type="button" id="btnBpAlbum" class="w-[clamp(96px,30%,170px)] shrink-0 min-h-[84px] rounded-[20px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2">
+          <button type="button" id="btnBpAlbum" class="w-[clamp(96px,30%,170px)] shrink-0 min-h-[84px] rounded-[20px] bg-white border border-gray-300 text-[17px] font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>앨범에서</button>
         </div>
 
@@ -566,39 +580,39 @@
           <div>
             <div class="bp-only flex items-center gap-2 py-2 border-b border-gray-100">
               <label for="bpInSys" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최고 혈압</span><span class="block text-[15px] font-medium text-gray-500">수축기</span></label>
-              <button type="button" data-bp-step="Sys" data-d="-1" aria-label="최고 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Sys" data-d="-1" aria-label="최고 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
                 <input id="bpInSys" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">mmHg</span>
               </div>
-              <button type="button" data-bp-step="Sys" data-d="1" aria-label="최고 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Sys" data-d="1" aria-label="최고 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
             <div class="bp-only flex items-center gap-2 py-2 border-b border-gray-100">
               <label for="bpInDia" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최저 혈압</span><span class="block text-[15px] font-medium text-gray-500">이완기</span></label>
-              <button type="button" data-bp-step="Dia" data-d="-1" aria-label="최저 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Dia" data-d="-1" aria-label="최저 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
                 <input id="bpInDia" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">mmHg</span>
               </div>
-              <button type="button" data-bp-step="Dia" data-d="1" aria-label="최저 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Dia" data-d="1" aria-label="최저 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
             <div class="bp-only flex items-center gap-2 py-2">
               <label for="bpInPulse" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">맥박</span></label>
-              <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
                 <input id="bpInPulse" type="number" inputmode="numeric" class="w-full text-center bg-transparent text-[36px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">bpm</span>
               </div>
-              <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
-            <div class="weight-row flex items-center gap-2 py-2 border-t border-gray-100">
+            <div class="weight-row relative flex items-center gap-2 py-2 border-t border-gray-100">
               <label for="bpInWeight" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">체중</span><span class="bp-only block text-[15px] font-medium text-gray-500 whitespace-nowrap">잰 날만</span></label>
-              <button type="button" data-bp-step="Weight" data-d="-1" data-step="0.1" aria-label="체중 0.1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-              <div class="flex flex-col items-center w-[96px] shrink-0">
+              <button type="button" data-bp-step="Weight" data-d="-1" data-step="0.1" aria-label="체중 0.1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <div class="weight-num flex flex-col items-center w-[96px] shrink-0">
                 <input id="bpInWeight" type="number" inputmode="decimal" step="0.1" min="20" max="250" placeholder="-" class="placeholder:text-gray-300 w-full text-center bg-transparent text-[30px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
                 <span class="text-[15px] text-gray-500">kg</span>
               </div>
-              <button type="button" data-bp-step="Weight" data-d="1" data-step="0.1" aria-label="체중 0.1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" data-bp-step="Weight" data-d="1" data-step="0.1" aria-label="체중 0.1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
           </div>
           <div id="bpStatusBox" class="mt-3 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2"></div>
@@ -606,9 +620,9 @@
 
         <!-- Blood pressure medicine: once a day. One big button; mistakes are fixed on the calendar -->
         <div class="med-only flex gap-2.5 mb-3">
-          <button type="button" id="btnMedYes" class="flex-1 min-w-0 min-h-[68px] rounded-[18px] bg-white border-2 border-emerald-700 text-emerald-700 text-[20px] font-extrabold flex items-center justify-center gap-2 whitespace-nowrap"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>혈압약 먹었어요</button>
+          <button type="button" id="btnMedYes" class="flex-1 min-w-0 min-h-[68px] rounded-[18px] bg-white border border-emerald-700 text-emerald-700 text-[20px] font-extrabold flex items-center justify-center gap-2 whitespace-nowrap"><svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>혈압약 먹었어요</button>
           <button type="button" id="btnMedDone" aria-label="오늘 혈압약 먹었어요 · 눌러서 취소" class="hidden flex-1 min-w-0 min-h-[68px] rounded-[18px] bg-emerald-50 border-2 border-emerald-200 text-emerald-800 px-4 items-center gap-2 text-left"><span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="flex flex-col min-w-0 leading-tight"><span class="text-[19px] font-extrabold whitespace-nowrap">오늘 혈압약 먹었어요</span><span id="medDoneTime" class="text-[16px] font-semibold text-emerald-700"></span></span></button>
-          <button type="button" id="btnMedCalendar" aria-label="혈압약 달력" class="w-[68px] shrink-0 min-h-[68px] rounded-[18px] bg-white border-2 border-gray-300 text-gray-700 flex flex-col items-center justify-center gap-0.5 text-[15px] font-bold"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>달력</button>
+          <button type="button" id="btnMedCalendar" aria-label="혈압약 달력" class="w-[68px] shrink-0 min-h-[68px] rounded-[18px] bg-white border border-gray-300 text-gray-700 flex flex-col items-center justify-center gap-0.5 text-[15px] font-bold"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>달력</button>
         </div>
 
         <section class="soft-card p-4 mb-4">
@@ -640,9 +654,9 @@
 
         <section class="med-cal-card soft-card px-3 pt-2 pb-2.5 mb-2.5">
           <div class="flex items-center justify-between mb-1">
-            <button type="button" id="btnMedPrevMonth" aria-label="지난달" class="w-12 h-12 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center disabled:text-gray-300"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button type="button" id="btnMedPrevMonth" aria-label="지난달" class="w-12 h-12 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center disabled:text-gray-300"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
             <div id="medMonthTitle" class="text-[22px] font-extrabold text-gray-900"></div>
-            <button type="button" id="btnMedNextMonth" aria-label="다음달" class="w-12 h-12 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center disabled:text-gray-300"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+            <button type="button" id="btnMedNextMonth" aria-label="다음달" class="w-12 h-12 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center disabled:text-gray-300"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
           </div>
           <div class="grid grid-cols-7 gap-1 text-center mb-1">
             <div class="text-[16px] font-bold text-gray-600">월</div><div class="text-[16px] font-bold text-gray-600">화</div><div class="text-[16px] font-bold text-gray-600">수</div><div class="text-[16px] font-bold text-gray-600">목</div><div class="text-[16px] font-bold text-gray-600">금</div><div class="text-[16px] font-bold text-gray-600">토</div><div class="text-[16px] font-bold text-rose-600">일</div>
@@ -667,7 +681,7 @@
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>이전
           </button>
           <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight whitespace-nowrap">판정 결과</h1>
-          <select id="resultMealTypeSelect" aria-label="끼니 고르기" class="shrink-0 min-h-[48px] pl-3 pr-2 rounded-[14px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+          <select id="resultMealTypeSelect" aria-label="끼니 고르기" class="shrink-0 min-h-[48px] pl-3 pr-2 rounded-[14px] bg-white border border-gray-300 text-[17px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
             <option value="아침">아침</option>
             <option value="점심" selected>점심</option>
             <option value="저녁">저녁</option>
@@ -706,7 +720,7 @@
 
         <div class="flex items-center justify-between gap-2 mt-4 mb-2">
           <h2 class="text-[20px] font-extrabold text-gray-900 whitespace-nowrap">먹은 음식 <span id="resultItemCount" class="text-gray-500"></span></h2>
-          <button type="button" id="btnAddItemOpen" class="shrink-0 min-h-[48px] px-3.5 rounded-[14px] bg-white border-2 border-emerald-700 text-[17px] font-extrabold text-emerald-700 flex items-center gap-1">
+          <button type="button" id="btnAddItemOpen" class="shrink-0 min-h-[48px] px-3.5 rounded-[14px] bg-white border border-emerald-700 text-[17px] font-extrabold text-emerald-700 flex items-center gap-1">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>음식 추가
           </button>
         </div>
@@ -760,7 +774,7 @@
         <!-- Header -->
         <div class="screen-header flex items-center justify-between gap-3 mb-4">
           <h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">식단 이력</h1>
-          <select id="historyMonthSelect" aria-label="월 선택" class="min-h-[48px] pl-4 pr-3 rounded-[14px] bg-white border-2 border-gray-300 text-[17px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+          <select id="historyMonthSelect" aria-label="월 선택" class="min-h-[48px] pl-4 pr-3 rounded-[14px] bg-white border border-gray-300 text-[17px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
           </select>
         </div>
 
@@ -814,7 +828,7 @@
       <main id="screen-report" class="screen-scroll hidden px-5 pt-2">
         <div class="screen-header flex items-center justify-between gap-3 mb-4">
           <div class="min-w-0">
-            <p class="text-[16px] font-semibold text-gray-600">건강 추이 분석</p>
+            <p class="text-[16px] font-semibold text-gray-600"><span class="bp-only">건강</span><span class="store-only">영양 · 체중</span> 추이 분석</p>
             <h1 class="text-[30px] leading-tight font-extrabold text-gray-900 tracking-tight">리포트</h1>
           </div>
           <button type="button" id="btnLogVitals" class="shrink-0 min-h-[52px] px-4 rounded-[16px] bg-emerald-700 text-white text-[17px] font-extrabold flex items-center gap-1.5 whitespace-nowrap">
@@ -828,7 +842,7 @@
           <svg id="repSummaryIcon" class="w-9 h-9 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
           <div class="min-w-0 flex-1">
             <p id="repSummaryLine1" class="text-[20px] leading-snug font-extrabold"></p>
-            <p id="repSummaryLine2" class="text-[17px] leading-snug font-bold mt-0.5"></p>
+            <p id="repSummaryLine2" class="text-[17px] leading-snug font-medium text-gray-700 mt-0.5"></p>
             <div id="repSummaryChips" class="flex flex-wrap gap-2 mt-2"></div>
           </div>
         </section>
@@ -843,11 +857,11 @@
         </button>
 
         <!-- Big tabs -->
-        <div id="repTabs" class="grid grid-cols-4 gap-2" role="tablist">
-          <button type="button" data-rep-tab="bp" role="tab" class="bp-only rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>혈압</button>
-          <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4z"/><path d="M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8" /></svg>나트륨</button>
-          <button type="button" data-rep-tab="calories" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.1-4.3 2.2-5.6.2 1.6.9 2.8 1.8 3.4C11 7 12 2 12 2z"/></svg>칼로리</button>
-          <button type="button" data-rep-tab="weight" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0L7 7zm10 0-3 7a3 3 0 0 0 6 0l-3-7z"/></svg>체중</button>
+        <div id="repTabs" class="grid grid-cols-4 gap-1" role="tablist">
+          <button type="button" data-rep-tab="bp" role="tab" class="bp-only rep-tab">혈압</button>
+          <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab">나트륨</button>
+          <button type="button" data-rep-tab="calories" role="tab" class="rep-tab">칼로리</button>
+          <button type="button" data-rep-tab="weight" role="tab" class="rep-tab">체중</button>
         </div>
 
         <h2 id="repPanelHeading" class="hidden"></h2>
@@ -1004,19 +1018,19 @@
       </div>
       <form id="formGoals">
         <label for="inputUserName" class="block text-[17px] font-bold text-gray-700 mb-1.5">이름</label>
-        <input id="inputUserName" type="text" maxlength="12" autocomplete="nickname" placeholder="예: 홍길동" class="w-full min-h-[56px] px-4 rounded-[16px] border-2 border-gray-300 text-[20px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <input id="inputUserName" type="text" maxlength="12" autocomplete="nickname" placeholder="예: 홍길동" class="w-full min-h-[56px] px-4 rounded-[16px] border border-gray-300 text-[20px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         <div class="grid grid-cols-2 gap-3 mt-4">
           <div>
             <label for="inputGoalSodium" class="block text-[17px] font-bold text-gray-700 mb-1.5">하루 나트륨</label>
             <div class="relative">
-              <input id="inputGoalSodium" type="number" inputmode="numeric" min="500" max="5000" step="50" required class="w-full min-h-[56px] pl-4 pr-11 rounded-[16px] border-2 border-gray-300 text-[20px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              <input id="inputGoalSodium" type="number" inputmode="numeric" min="500" max="5000" step="50" required class="w-full min-h-[56px] pl-4 pr-11 rounded-[16px] border border-gray-300 text-[20px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[16px] font-semibold text-gray-500 pointer-events-none">mg</span>
             </div>
           </div>
           <div>
             <label for="inputGoalCalorie" class="block text-[17px] font-bold text-gray-700 mb-1.5">하루 칼로리</label>
             <div class="relative">
-              <input id="inputGoalCalorie" type="number" inputmode="numeric" min="800" max="4000" step="50" required class="w-full min-h-[56px] pl-4 pr-14 rounded-[16px] border-2 border-gray-300 text-[20px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              <input id="inputGoalCalorie" type="number" inputmode="numeric" min="800" max="4000" step="50" required class="w-full min-h-[56px] pl-4 pr-14 rounded-[16px] border border-gray-300 text-[20px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[16px] font-semibold text-gray-500 pointer-events-none">kcal</span>
             </div>
           </div>
@@ -1046,8 +1060,8 @@
           </summary>
           <p class="mt-3 text-[16px] text-gray-600 leading-relaxed">기록을 파일 하나로 내보내고, 그 파일을 다시 불러올 수 있어요.</p>
           <div class="flex gap-2.5 mt-3">
-            <button type="button" id="btnExportData" class="flex-1 min-h-[56px] rounded-[16px] bg-white border-2 border-emerald-700 text-emerald-700 text-[17px] font-bold">내보내기</button>
-            <button type="button" id="btnImportData" class="flex-1 min-h-[56px] rounded-[16px] bg-white border-2 border-gray-300 text-gray-700 text-[17px] font-bold">불러오기</button>
+            <button type="button" id="btnExportData" class="flex-1 min-h-[56px] rounded-[16px] bg-white border border-emerald-700 text-emerald-700 text-[17px] font-bold">내보내기</button>
+            <button type="button" id="btnImportData" class="flex-1 min-h-[56px] rounded-[16px] bg-white border border-gray-300 text-gray-700 text-[17px] font-bold">불러오기</button>
             <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
           </div>
         </details>
@@ -1196,7 +1210,7 @@
       <h3 id="modalFamilyPhoneTitle" class="text-[24px] font-extrabold text-gray-900 mb-1"></h3>
       <p class="text-[17px] text-gray-700 mb-4">이 폰에만 저장돼요.</p>
       <form id="formFamilyPhone">
-        <input id="inputFamilyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" aria-labelledby="modalFamilyPhoneTitle" class="w-full min-h-[64px] px-4 rounded-[16px] border-2 border-gray-300 text-[24px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <input id="inputFamilyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" aria-labelledby="modalFamilyPhoneTitle" class="w-full min-h-[64px] px-4 rounded-[16px] border border-gray-300 text-[24px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         <button type="submit" class="w-full min-h-[68px] mt-3 rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">저장하고 전화하기</button>
       </form>
     </div>
@@ -2166,8 +2180,8 @@
           <button type="button" data-back data-fam="back" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">${famSvg(FAM_ICON.back, 'w-6 h-6', 2.4)}이전</button>
           <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight truncate">${t}</h1></div>`;
         const big = (act, text, icon = '') => `<button type="button" data-fam="${act}" class="w-full min-h-[72px] rounded-[18px] bg-emerald-700 text-white text-[22px] font-extrabold flex items-center justify-center gap-2.5">${icon}${text}</button>`;
-        const plain = (act, text) => `<button type="button" data-fam="${act}" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-white border-2 border-gray-300 text-gray-800 text-[19px] font-bold">${text}</button>`;
-        const choice = (act, icon, t, sub, on) => `<button type="button" data-fam="${act}" class="w-full min-h-[140px] rounded-[20px] mb-3.5 p-5 flex items-center gap-4 text-left ${on ? 'bg-emerald-700 text-white' : 'bg-white border-2 border-emerald-700 text-emerald-800'}">${famSvg(FAM_ICON[icon], 'w-12 h-12')}<span><span class="block text-[24px] font-extrabold">${t}</span><span class="block text-[18px] mt-1 ${on ? 'text-white' : 'text-gray-700'}">${sub}</span></span></button>`;
+        const plain = (act, text) => `<button type="button" data-fam="${act}" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-white border border-gray-300 text-gray-800 text-[19px] font-bold">${text}</button>`;
+        const choice = (act, icon, t, sub, on) => `<button type="button" data-fam="${act}" class="w-full min-h-[140px] rounded-[20px] mb-3.5 p-5 flex items-center gap-4 text-left ${on ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-700 text-emerald-800'}">${famSvg(FAM_ICON[icon], 'w-12 h-12')}<span><span class="block text-[24px] font-extrabold">${t}</span><span class="block text-[18px] mt-1 ${on ? 'text-white' : 'text-gray-700'}">${sub}</span></span></button>`;
         const link = famView.link, label = esc(famLabel(link));
         let html = '';
         if (famView.name === 'menu') {
@@ -2183,7 +2197,7 @@
         } else if (famView.name === 'name') {
           html = head('가족 혈압 보기') + `<label for="familyMyName" class="block text-[21px] font-bold text-gray-900 leading-snug mb-1">내 이름을 알려 주세요</label>
             <p class="text-[17px] text-gray-700 mb-3">부모님 폰에 이 이름으로 나와요</p>
-            <input id="familyMyName" type="text" maxlength="12" class="w-full min-h-[64px] px-4 mb-3 rounded-[16px] border-2 border-gray-300 text-[24px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />` + big('savename', '다음');
+            <input id="familyMyName" type="text" maxlength="12" class="w-full min-h-[64px] px-4 mb-3 rounded-[16px] border border-gray-300 text-[24px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />` + big('savename', '다음');
         } else if (famView.name === 'enter') {
           const cells = [0, 1, 2, 3, 4, 5].map(i => `<span class="w-12 h-16 rounded-[14px] bg-white border-2 ${famTyped[i] ? 'border-emerald-700' : 'border-gray-300'} flex items-center justify-center text-[32px] font-extrabold text-gray-900">${famTyped[i] || ''}</span>`).join('');
           const key = (k, text) => `<button type="button" data-fam="key" data-key="${k}" ${k === 'erase' ? 'aria-label="지우기"' : ''} class="min-h-[72px] rounded-[18px] bg-white border border-gray-300 text-[30px] font-extrabold text-gray-900 flex items-center justify-center">${text}</button>`;
@@ -2191,17 +2205,17 @@
             <div id="familyCells" class="flex gap-1.5 justify-center my-5">${cells}</div>
             <div class="grid grid-cols-3 gap-2.5 mb-5">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(n, n)).join('')}<span></span>${key(0, 0)}${key('erase', famSvg(FAM_ICON.erase, 'w-8 h-8'))}</div>`;
         } else if (famView.name === 'who') {
-          const pick = (t) => `<button type="button" data-fam="label" data-label="${t}" class="w-full min-h-[76px] mb-3 rounded-[18px] bg-white border-2 border-emerald-700 text-emerald-800 text-[24px] font-extrabold">${t}</button>`;
+          const pick = (t) => `<button type="button" data-fam="label" data-label="${t}" class="w-full min-h-[76px] mb-3 rounded-[18px] bg-white border border-emerald-700 text-emerald-800 text-[24px] font-extrabold">${t}</button>`;
           html = head('누구의 혈압인가요?') + pick('어머니') + pick('아버지')
             + `<label for="familyLabel" class="block text-[19px] font-bold text-gray-900 mt-3 mb-2">다른 가족이면 적어 주세요</label>
-            <input id="familyLabel" type="text" maxlength="8" placeholder="예: 할머니" class="w-full min-h-[60px] px-4 mb-2.5 rounded-[16px] border-2 border-gray-300 text-[21px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />` + plain('labelown', '이 이름으로 하기');
+            <input id="familyLabel" type="text" maxlength="8" placeholder="예: 할머니" class="w-full min-h-[60px] px-4 mb-2.5 rounded-[16px] border border-gray-300 text-[21px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />` + plain('labelown', '이 이름으로 하기');
         } else if (famView.name === 'wait') {
           html = head(`${label} 혈압`) + `<section class="soft-card p-5 text-center"><p class="text-[24px] font-extrabold text-gray-900 leading-snug">${label} 폰에서<br>허락하기를 눌러 주세요</p>
             <p class="text-[18px] text-gray-700 mt-3 leading-relaxed">앱을 열면 바로 여쭤봐요.<br>허락하면 이 화면이 저절로 바뀌어요.</p></section>`;
         } else if (famView.name === 'viewers') {
           html = head('보는 가족') + `<section class="soft-card px-4 py-1 mb-4">${fam.viewers.map((v, i) => `<div class="flex items-center gap-2 py-3.5 ${i ? 'border-t border-gray-100' : ''}">
               <div class="flex-1 min-w-0"><p class="text-[21px] font-extrabold text-gray-900 truncate">${esc(v.name)}</p><p class="text-[16px] text-gray-600">${v.status === 'ok' ? `${famKoDate(toIso(new Date(v.since)))}부터` : '허락 기다리는 중'}</p></div>
-              ${v.status === 'ok' ? `<button type="button" data-fam="stopshow" data-id="${esc(v.link)}" class="shrink-0 min-h-[52px] px-4 rounded-[14px] bg-white border-2 border-gray-300 text-[18px] font-bold text-gray-800">그만 보여주기</button>`
+              ${v.status === 'ok' ? `<button type="button" data-fam="stopshow" data-id="${esc(v.link)}" class="shrink-0 min-h-[52px] px-4 rounded-[14px] bg-white border border-gray-300 text-[18px] font-bold text-gray-800">그만 보여주기</button>`
                 : `<button type="button" data-fam="asknow" class="shrink-0 min-h-[52px] px-4 rounded-[14px] bg-emerald-700 text-[18px] font-bold text-white">정하기</button>`}</div>`).join('') || '<p class="py-4 text-[18px] text-gray-700">아직 없어요</p>'}</section>`
             + big('newcode', '가족 더 추가하기') + '<p class="text-[17px] text-gray-700 mt-4 text-center">내가 허락한 사람만 볼 수 있어요</p>';
         } else if (famView.name === 'list') {
@@ -2216,7 +2230,7 @@
               <p class="text-[18px] text-gray-700 mt-1">${when}</p>
               <div class="grid grid-cols-2 gap-2.5 mt-4">${named ? `<button type="button" data-fam="call" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-emerald-700 text-white text-[19px] font-extrabold flex items-center justify-center gap-2">${famSvg(FAM_ICON.phone, 'w-6 h-6')}전화하기</button>`
                 : `<button type="button" data-fam="open" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-emerald-700 text-white text-[19px] font-extrabold">이름 정하기</button>`}
-              <button type="button" data-fam="open" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-white border-2 border-emerald-700 text-emerald-700 text-[19px] font-extrabold">지난 기록</button></div></section>`;
+              <button type="button" data-fam="open" data-id="${id}" class="min-h-[56px] rounded-[16px] bg-white border border-emerald-700 text-emerald-700 text-[19px] font-extrabold">지난 기록</button></div></section>`;
           }).join('') + plain('connect', '가족 연결하기');
         } else if (famView.name === 'detail') {
           const w = fam.watching.find(x => x.link === link) || { days: [] };
@@ -2378,7 +2392,7 @@
             ? `<button type="button" data-bp-photo="${esc(v.photoId)}" aria-label="사진 크게 보기" class="w-12 h-12 shrink-0 rounded-xl overflow-hidden bg-gray-100 border border-gray-300">${v.photoThumb ? `<img src="${v.photoThumb}" alt="" class="w-full h-full object-cover" />` : ''}</button>`
             : '';
           const action = v.photoId
-            ? `<button type="button" data-bp-photo="${esc(v.photoId)}" class="shrink-0 min-h-[48px] px-3 rounded-[14px] border-2 border-gray-300 bg-white text-[17px] font-bold text-gray-800 flex items-center gap-1 whitespace-nowrap"><svg class="w-5 h-5 max-[400px]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>사진보기</button>`
+            ? `<button type="button" data-bp-photo="${esc(v.photoId)}" class="shrink-0 min-h-[48px] px-3 rounded-[14px] border border-gray-300 bg-white text-[17px] font-bold text-gray-800 flex items-center gap-1 whitespace-nowrap"><svg class="w-5 h-5 max-[400px]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>사진보기</button>`
             : `<span class="shrink-0 px-3 py-1.5 rounded-xl bg-gray-100 text-[16px] font-semibold text-gray-600 flex items-center gap-1.5 whitespace-nowrap"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>직접 입력</span>`;
           return `<div class="flex items-center gap-2.5 py-2.5">
             ${thumb}
@@ -3519,7 +3533,7 @@
         `<button type="button" data-bk="${act}" class="w-full min-h-[60px] mt-3 px-4 rounded-[18px] text-[20px] font-extrabold ${cls}">${text}</button>`;
       const BK_PLAIN = 'bg-gray-100 text-gray-800';
       const bkText = (t, cls = 'text-gray-700') => `<p class="text-[18px] leading-relaxed ${cls}">${t}</p>`;
-      const bkNumber = () => `<p id="backupCode" class="mt-3 py-4 rounded-[18px] bg-emerald-50 border-2 border-emerald-700 text-center text-[32px] font-extrabold text-gray-900 whitespace-nowrap">${bkShow(bk.code)}</p>`;
+      const bkNumber = () => `<p id="backupCode" class="mt-3 py-4 rounded-[18px] bg-emerald-50 border border-emerald-700 text-center text-[32px] font-extrabold text-gray-900 whitespace-nowrap">${bkShow(bk.code)}</p>`;
       function hasOwnRecords() {
         return state.meals.some(m => !isSampleMeal(m)) || state.vitalsHistory.some(v => !isSampleVital(v)) || Object.keys(medLog()).length > 0;
       }
@@ -3559,7 +3573,7 @@
             + (bk.at ? row('마지막 백업', bkWhen(bk.at)) : '')
             + row('혈압 · 체중', `${vitals.length}일`) + row('식단', `${meals.length}번`)
             + (bk.full ? bkText('보관할 수 있는 사진이 가득 찼어요. 숫자 기록은 계속 백업돼요.', 'mt-2 font-bold text-amber-900') : '')
-            + bkBig('code', '복구 번호 보기', 'bg-white border-2 border-emerald-700 text-emerald-700')
+            + bkBig('code', '복구 번호 보기', 'bg-white border border-emerald-700 text-emerald-700')
             + '<button type="button" data-bk="off" class="w-full min-h-[52px] mt-2 text-[18px] font-bold text-gray-600">백업 끄기</button>';
         } else {
           box.innerHTML = bkText('한 번만 켜면 기록이 저절로 보관돼요. 폰을 바꾸거나 기록이 지워져도 되살릴 수 있어요.')
@@ -3956,17 +3970,13 @@
         const strip = document.getElementById('histWeekStrip');
         strip.innerHTML = weekDays.map(w => {
           const active = histSelectedDate === w.date;
-          const tone = active ? 'bg-emerald-700 border-emerald-700 text-white'
-            : w.date === TODAY_ISO ? 'bg-white border-emerald-500 text-gray-900'
-            : 'bg-white border-gray-300 text-gray-900';
+          const tone = active ? 'green-card text-white' : w.date === TODAY_ISO ? 'bg-white border border-emerald-600 text-gray-900' : 'text-gray-900';
           return `
-            <div class="flex flex-col items-center gap-1.5">
-              <span class="hist-day-dow leading-none ${active ? 'font-extrabold text-emerald-700' : 'font-semibold text-gray-600'} ${w.future ? 'opacity-40' : ''}">${w.day}</span>
-              <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" class="w-full aspect-square flex items-center justify-center rounded-[14px] border-2 transition ${tone} ${w.future ? 'opacity-40' : ''}">
-                <span class="hist-day-num font-extrabold leading-none">${w.num}</span>
-              </button>
-              <span class="w-2.5 h-2.5 rounded-full ${worstDot(w.date)}"></span>
-            </div>`;
+            <button type="button" data-week-date="${w.date}" ${w.future ? 'disabled' : ''} aria-label="${w.num}일 ${w.day}요일" aria-pressed="${active}" class="min-h-[84px] flex flex-col items-center justify-center gap-2 rounded-[14px] ${tone} ${w.future ? 'opacity-40' : ''}">
+              <span class="hist-day-dow leading-none font-semibold ${active ? '' : 'text-gray-600'}">${w.day}</span>
+              <span class="hist-day-num font-extrabold leading-none">${w.num}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${worstDot(w.date)} ${active && worstDot(w.date) !== 'bg-transparent' ? 'ring-2 ring-white' : ''}"></span>
+            </button>`;
         }).join('');
         strip.querySelectorAll('[data-week-date]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3989,12 +3999,11 @@
           const active = btn.dataset.filter === histFilter;
           const label = btn.dataset.filter === 'all' ? `전체 (${dayMeals.length})` : btn.dataset.filter;
           btn.textContent = label;
-          btn.className = `filter-chip flex-auto max-w-[130px] min-w-0 min-h-[48px] px-2 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 border-2 border-gray-300'}`;
+          btn.className = `filter-chip flex-auto max-w-[130px] min-w-0 min-h-[48px] px-2 whitespace-nowrap rounded-full text-[18px] font-bold transition ${active ? 'bg-emerald-700 text-white' : 'bg-white text-gray-700 border border-gray-300'}`;
         });
 
         const filtered = dayMeals.filter(m => histFilter === 'all' || m.mealType === histFilter);
         const vit = state.vitalsHistory.find(v => v.date === histSelectedDate && v.sys && v.dia);
-        const TYPE_CLS = { '아침': 'bg-blue-600', '점심': 'bg-emerald-600', '저녁': 'bg-indigo-600', '간식': 'bg-amber-600' };
 
         const listEl = document.getElementById('histMealList');
         if (filtered.length === 0) {
@@ -4010,12 +4019,12 @@
                 <div class="meal-thumb hist-thumb">${renderThumb(m)}</div>
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                    <span class="px-2.5 py-0.5 rounded-full text-white text-[16px] font-bold whitespace-nowrap ${TYPE_CLS[type] || 'bg-gray-600'}">${esc(type)} · ${esc(m.time || '')}</span>
+                    <span class="text-[17px] font-semibold text-gray-600 whitespace-nowrap">${esc(type)} · ${esc(m.time || '')}</span>
                     <span class="text-[19px] font-extrabold text-rose-600 whitespace-nowrap">${t.calories.toLocaleString()}kcal</span>
                   </div>
                   <div class="mt-1.5 text-[20px] font-extrabold text-gray-900 leading-snug line-clamp-2">${sampleTag(m)}${esc(m.title)}</div>
                   <div class="mt-0.5 text-[16px] text-gray-600 flex flex-wrap gap-x-1.5"><span class="whitespace-nowrap">나트륨 ${t.sodium.toLocaleString()}mg</span>${vit && !STORE_APP ? `<span class="whitespace-nowrap">· 혈압 ${vit.sys}/${vit.dia}</span>` : ''}</div>
-                  <span class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[16px] font-bold whitespace-nowrap ${bpR.cls}"><span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>${bpR.pill}</span>
+                  <span class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[16px] font-bold whitespace-nowrap ${bpR.cls}">${bpR.key === 'good' ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="11" fill="#059669" stroke="none"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>' : `<span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>`}${bpR.pill}</span>
                 </div>
               </button>
             `;
@@ -4089,8 +4098,7 @@
               ctx.font = '800 16px "Noto Sans KR", sans-serif';
               ctx.fillStyle = '#111827';
               ctx.textAlign = 'center';
-              const ca = chart.chartArea;
-              const x = Math.min(ca.right - 18, Math.max(ca.left + 18, el.x)); // keep edge numbers inside the card
+              const x = Math.min(chart.width - 18, Math.max(18, el.x)); // keep edge numbers inside the card
               ctx.fillText(ds.fmt ? ds.fmt(v) : v, x, el.y - 12);
               ctx.restore();
             });
@@ -4170,15 +4178,15 @@
           : overDays.length === 1 ? `${overDays[0].dayName}요일에만 조금 짠 음식을 드셨어요.`
           : `${overDays.length}일은 짠 음식을 많이 드셨어요.`;
         document.getElementById('repSummaryLine1').textContent = line1;
-        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
-        document.getElementById('repSummaryCard').className = `rounded-[20px] border-2 p-4 mb-4 flex gap-3 ${sumTone}`;
+        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-200 bg-emerald-50' : bpAvgSt.key === 'caution' ? 'border-amber-300 bg-amber-50' : 'border-rose-300 bg-rose-50';
+        document.getElementById('repSummaryCard').className = `rounded-[18px] border p-4 mb-4 flex gap-3 text-gray-900 ${sumTone}`;
         document.getElementById('repSummaryLine2').textContent = line2;
         // Icon matches the card: green heart with a check only when it's really fine
         const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/>';
         const sumIcon = document.getElementById('repSummaryIcon');
         if (!bpAvgSt || bpAvgSt.key === 'ok') {
-          sumIcon.innerHTML = HEART + (bpAvgSt ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
-          sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-emerald-700');
+          sumIcon.innerHTML = HEART.replace('<path', '<path fill="currentColor"') + (bpAvgSt ? '<path stroke="#fff" d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
+          sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-emerald-600');
         } else if (bpAvgSt.key === 'caution') {
           sumIcon.innerHTML = '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/>';
           sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-amber-600');
@@ -4186,8 +4194,8 @@
           sumIcon.innerHTML = '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.2"/>';
           sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-rose-600');
         }
-        const TONE = { ok: 'text-emerald-800 border-emerald-300', caution: 'text-amber-700 border-amber-300', bad: 'text-rose-700 border-rose-300' };
-        const chip = (t, tone) => `<span class="px-3 py-1.5 rounded-xl bg-white border-2 text-[16px] font-extrabold whitespace-nowrap ${TONE[tone]}">${t}</span>`;
+        const TONE = { ok: 'bg-white text-emerald-800 border-emerald-300', caution: 'bg-white text-amber-800 border-amber-300', bad: 'bg-rose-50 text-rose-700 border-rose-300' };
+        const chip = (t, tone) => `<span class="px-3 py-1 rounded-full border text-[16px] font-bold whitespace-nowrap ${TONE[tone]}">${t}</span>`;
         const bpTone = !bpAvgSt ? 'ok' : bpAvgSt.key === 'ok' ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
         document.getElementById('repSummaryChips').innerHTML =
           (bpAvgSt ? chip(`평균 혈압 ${avgSys}/${avgDia} (${bpAvgSt.text})`, bpTone) : '') +
@@ -4263,13 +4271,21 @@
           setText('repPanelSub', diff == null ? '체중을 기록하면 변화를 보여드려요'
             : `처음 기록(${wLabels[0]})보다 ${Number(diff) > 0 ? '+' : ''}${diff}kg · 기록 ${known.length}번`);
           legendEl.innerHTML = '';
-          setText('repPanelFoot', state.latestWeight != null ? `지금 체중: ${Number(state.latestWeight).toFixed(1)}kg` : '아직 체중 기록이 없어요');
+          document.getElementById('repPanelFoot').innerHTML = state.latestWeight != null ? `현재 체중 <strong class="font-extrabold">${Number(state.latestWeight).toFixed(1)}kg</strong>` : '아직 체중 기록이 없어요';
           const wData = known.map(v => v.weight);
           config = { type: 'line', data: { labels: wLabels, datasets: [
-            { data: wData, fmt: v => Number(v).toFixed(1), borderColor: '#0284C7', backgroundColor: '#0284C7', pointRadius: many ? 4 : 6, borderWidth: 3,
+            { data: wData, fmt: v => Number(v).toFixed(1), borderColor: '#2F8FB3', pointBackgroundColor: '#2F8FB3', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: many ? 5 : 7, borderWidth: 3,
+              fill: 'start', backgroundColor: c => {
+                const area = c.chart.chartArea;
+                if (!area) return 'transparent';
+                const g = c.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                g.addColorStop(0, 'rgba(47, 143, 179, 0.28)'); g.addColorStop(1, 'rgba(47, 143, 179, 0.04)');
+                return g;
+              },
               // with many points, label only the first, the last, and the lowest so numbers don't pile up
               labelIndexes: many ? [0, wData.length - 1, wData.indexOf(Math.min(...wData))] : null }
-          ] }, options: baseOpts({ grace: '30%' }) };
+          ] }, options: baseOpts({ display: true, grace: '15%', ticks: { display: false, maxTicksLimit: 5 }, border: { display: false, dash: [4, 4] }, grid: { color: '#D5DDD9', drawTicks: false } }) };
+          config.options.layout.padding.left = config.options.layout.padding.right = 18; // room for the end numbers
           config.options.scales.x.ticks.autoSkip = many;
           config.options.scales.x.ticks.maxTicksLimit = 6;
         }
