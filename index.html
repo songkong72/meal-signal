@@ -29,9 +29,10 @@
     })();
   </script>
   <script>
-    /* The Google Play app opens this same page. Play lets a personal developer account publish it only
-       without the blood pressure pill check, so that app leaves the pill check out completely.
-       There, blood pressure is a plain number log next to weight: no normal/high verdicts, no advice.
+    /* The Google Play app opens this same page. Play counts blood pressure and
+       pill records as medical, which a personal developer account may not publish. So that app is a
+       meal and weight diary: no blood pressure, no pill check, and no family view (it shows blood pressure)
+       or automatic backup trial. Records already on the phone are kept, only not shown.
        It is recognised by the Android package that opened the page, or by ?store=1 in its start address. */
     window.STORE_APP = (function () {
       var on = document.referrer.indexOf('android-app://io.github.songkong72.mealsignal') === 0
@@ -40,7 +41,10 @@
         if (on) sessionStorage.setItem('meal_signal_store_app', '1'); // survives reloads of this window
         else on = sessionStorage.getItem('meal_signal_store_app') === '1';
       } catch (e) { /* storage blocked: rely on the address and referrer */ }
-      if (on) document.documentElement.classList.add('store-app');
+      if (on) {
+        document.documentElement.classList.add('store-app');
+        document.title = '식단 · 체중 기록 앱 (식단 신호등)';
+      }
       return on;
     })();
   </script>
@@ -71,7 +75,10 @@
     };
   </script>
   <style>
-    .store-app .med-only { display: none !important; }
+    .store-app .med-only, .store-app .bp-only { display: none !important; }
+    html:not(.store-app) .store-only { display: none !important; }
+    .store-app .weight-row { border-top: 0; }
+    .store-app #repTabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #printReport { display: none; }
     #printReport.open { display: block; }
     .rp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -434,7 +441,7 @@
           </svg>
         </div>
         <div>
-          <div class="text-sm font-extrabold text-gray-900 leading-tight">식단 · 혈압 기록 앱</div>
+          <div class="text-sm font-extrabold text-gray-900 leading-tight">식단 · <span class="bp-only">혈압</span><span class="store-only">체중</span> 기록 앱</div>
           <div class="text-[14px] text-emerald-700 font-medium">식단 신호등 · 로컬 데모 웹앱</div>
         </div>
       </div>
@@ -479,13 +486,13 @@
         <section class="home-bp-card soft-card px-4 py-3.5 mb-1 flex flex-wrap items-center gap-3">
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-x-2">
-              <span id="homeBpLabel" class="text-[17px] font-semibold text-gray-600 whitespace-nowrap">오늘 혈압</span>
+              <span id="homeBpLabel" class="text-[17px] font-semibold text-gray-600 whitespace-nowrap"></span>
               <span id="homeBpPill" class="hidden"></span>
             </div>
             <div id="homeBpValue" class="text-[26px] leading-tight font-extrabold text-gray-900 whitespace-nowrap">기록 전</div>
           </div>
           <button type="button" id="btnBpOpen" class="shrink-0 min-h-[52px] px-4 home-bp-btn rounded-[14px] bg-emerald-700 text-white text-[17px] font-bold flex items-center gap-1.5">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>혈압 기록</button>
+            <svg class="bp-only w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span class="bp-only">혈압 기록</span><span class="store-only">체중 기록</span></button>
         </section>
 
         <!-- Main action: one big card button -->
@@ -536,11 +543,11 @@
           <button type="button" id="btnBpBack" aria-label="이전 화면으로" class="min-h-[48px] pl-2 pr-3.5 rounded-[16px] bg-white border border-gray-300 flex items-center gap-0.5 text-[18px] font-bold text-gray-800 shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>이전
           </button>
-          <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight whitespace-nowrap">혈압 기록</h1>
+          <h1 class="flex-1 min-w-0 text-[26px] font-extrabold text-gray-900 tracking-tight whitespace-nowrap"><span class="bp-only">혈압 기록</span><span class="store-only">체중 기록</span></h1>
           <span id="bpNowLabel" class="text-[16px] text-gray-500 shrink-0"></span>
         </div>
 
-        <div class="flex gap-2.5 mb-3" data-ai-only>
+        <div class="bp-only flex gap-2.5 mb-3" data-ai-only>
           <button type="button" id="btnBpShoot" class="bp-shoot-btn flex-1 min-w-0 min-h-[84px] rounded-[20px] bg-emerald-700 text-white px-3.5 flex items-center gap-2.5 text-left">
             <svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span class="flex flex-col min-w-0"><span class="text-[19px] font-extrabold whitespace-nowrap">혈압계 화면 찍기</span><span class="text-[16px] text-white/90">숫자를 읽어드려요</span></span>
@@ -557,7 +564,7 @@
 
         <section class="soft-card p-4 mb-3">
           <div>
-            <div class="flex items-center gap-2 py-2 border-b border-gray-100">
+            <div class="bp-only flex items-center gap-2 py-2 border-b border-gray-100">
               <label for="bpInSys" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최고 혈압</span><span class="block text-[15px] font-medium text-gray-500">수축기</span></label>
               <button type="button" data-bp-step="Sys" data-d="-1" aria-label="최고 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
@@ -566,7 +573,7 @@
               </div>
               <button type="button" data-bp-step="Sys" data-d="1" aria-label="최고 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
-            <div class="flex items-center gap-2 py-2 border-b border-gray-100">
+            <div class="bp-only flex items-center gap-2 py-2 border-b border-gray-100">
               <label for="bpInDia" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">최저 혈압</span><span class="block text-[15px] font-medium text-gray-500">이완기</span></label>
               <button type="button" data-bp-step="Dia" data-d="-1" aria-label="최저 혈압 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
@@ -575,7 +582,7 @@
               </div>
               <button type="button" data-bp-step="Dia" data-d="1" aria-label="최저 혈압 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
-            <div class="flex items-center gap-2 py-2">
+            <div class="bp-only flex items-center gap-2 py-2">
               <label for="bpInPulse" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">맥박</span></label>
               <button type="button" data-bp-step="Pulse" data-d="-1" aria-label="맥박 1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[76px] shrink-0">
@@ -584,8 +591,8 @@
               </div>
               <button type="button" data-bp-step="Pulse" data-d="1" aria-label="맥박 1 올리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
-            <div class="flex items-center gap-2 py-2 border-t border-gray-100">
-              <label for="bpInWeight" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">체중</span><span class="block text-[15px] font-medium text-gray-500 whitespace-nowrap">잰 날만</span></label>
+            <div class="weight-row flex items-center gap-2 py-2 border-t border-gray-100">
+              <label for="bpInWeight" class="flex-1 min-w-0"><span class="block text-[19px] font-extrabold text-gray-900 whitespace-nowrap">체중</span><span class="bp-only block text-[15px] font-medium text-gray-500 whitespace-nowrap">잰 날만</span></label>
               <button type="button" data-bp-step="Weight" data-d="-1" data-step="0.1" aria-label="체중 0.1 내리기" class="w-12 h-12 shrink-0 rounded-full bg-white border-2 border-gray-300 text-gray-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
               <div class="flex flex-col items-center w-[96px] shrink-0">
                 <input id="bpInWeight" type="number" inputmode="decimal" step="0.1" min="20" max="250" placeholder="-" class="placeholder:text-gray-300 w-full text-center bg-transparent text-[30px] font-extrabold text-gray-900 leading-none focus:outline-none focus:bg-emerald-50 rounded-xl" />
@@ -811,7 +818,7 @@
             <h1 class="text-[30px] leading-tight font-extrabold text-gray-900 tracking-tight">리포트</h1>
           </div>
           <button type="button" id="btnLogVitals" class="shrink-0 min-h-[52px] px-4 rounded-[16px] bg-emerald-700 text-white text-[17px] font-extrabold flex items-center gap-1.5 whitespace-nowrap">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>혈압·체중 기록
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="bp-only">혈압·체중 기록</span><span class="store-only">체중 기록</span>
           </button>
         </div>
 
@@ -832,12 +839,12 @@
           <span class="flex items-center gap-2 text-[22px] font-extrabold">
             <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M9.5 12h7M9.5 16.5h7"/></svg>30일 기록 보고서 만들기
           </span>
-          <span class="text-[16px] text-white/90">식단과 혈압 기록을 인쇄하거나 저장해요 ›</span>
+          <span class="text-[16px] text-white/90">식단과 <span class="bp-only">혈압</span><span class="store-only">체중</span> 기록을 인쇄하거나 저장해요 ›</span>
         </button>
 
         <!-- Big tabs -->
         <div id="repTabs" class="grid grid-cols-4 gap-2" role="tablist">
-          <button type="button" data-rep-tab="bp" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>혈압</button>
+          <button type="button" data-rep-tab="bp" role="tab" class="bp-only rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>혈압</button>
           <button type="button" data-rep-tab="sodium" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l1 4H8l1-4z"/><path d="M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8" /></svg>나트륨</button>
           <button type="button" data-rep-tab="calories" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.1-4.3 2.2-5.6.2 1.6.9 2.8 1.8 3.4C11 7 12 2 12 2z"/></svg>칼로리</button>
           <button type="button" data-rep-tab="weight" role="tab" class="rep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0L7 7zm10 0-3 7a3 3 0 0 0 6 0l-3-7z"/></svg>체중</button>
@@ -860,14 +867,14 @@
         <!-- Medical Disclaimer -->
         <div class="rep-disclaimer rounded-2xl bg-white border border-gray-300 p-3.5 mb-2">
           <p class="text-[15px] text-gray-600 leading-relaxed">
-            안내: 이 앱은 의료기기가 아니며 질병을 진단, 치료, 예방하지 않아요. 식단 판정과 영양 수치, 혈압 표시는 참고용이에요. 건강에 관한 판단은 의사 등 전문가와 상담하세요.
+            안내: 이 앱은 의료기기가 아니며 질병을 진단, 치료, 예방하지 않아요. 식단 판정과 영양 수치<span class="bp-only">, 혈압 표시</span>는 참고용이에요. 건강에 관한 판단은 의사 등 전문가와 상담하세요.
           </p>
         </div>
       </main>
 
       <!-- Blood pressure screen: no menu, the save button stays at the bottom -->
       <div id="bpSaveBar" class="bp-save-bar hidden">
-        <button type="button" id="btnBpSave" class="w-full min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">혈압 · 체중 저장하기</button>
+        <button type="button" id="btnBpSave" class="w-full min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold"><span class="bp-only">혈압 · 체중 저장하기</span><span class="store-only">체중 저장하기</span></button>
       </div>
 
       <!-- Result screen: the save button stays at the bottom too -->
@@ -1014,7 +1021,7 @@
             </div>
           </div>
         </div>
-        <p class="mt-3 text-[15px] text-gray-500 leading-relaxed">혈압과 체중은 ‘혈압 기록’ 화면에서 적어요.</p>
+        <p class="mt-3 text-[15px] text-gray-500 leading-relaxed"><span class="bp-only">혈압과 체중은 ‘혈압 기록’ 화면에서 적어요.</span><span class="store-only">체중은 ‘체중 기록’ 화면에서 적어요.</span></p>
         <div class="flex gap-2.5 mt-4">
           <button type="button" data-close="modalGoals" class="flex-1 min-h-[56px] rounded-[18px] bg-gray-100 text-gray-700 text-[18px] font-bold">취소</button>
           <button type="submit" class="flex-[2] min-h-[56px] rounded-[18px] bg-emerald-700 text-white text-[18px] font-extrabold">저장하기</button>
@@ -1480,8 +1487,6 @@
       }
 
       function rateBpReading(sys, dia) {
-        // The store app only shows the recorded numbers (see STORE_APP)
-        if (STORE_APP) return { key: 'plain', text: '', color: 'text-gray-900', pill: 'hidden', box: 'hidden', dot: '', msg: '' };
         if (sys >= 140 || dia >= 90) return { key: 'high', text: '높음', color: 'text-rose-600', pill: 'bg-rose-50 text-rose-700', box: 'bg-rose-50 text-rose-800', dot: 'bg-rose-500', msg: '높아요 (140/90 이상). 자주 그러면 병원과 상담하세요' };
         if (sys >= 130 || dia >= 85) return { key: 'caution', text: '주의', color: 'text-amber-600', pill: 'bg-amber-50 text-amber-700', box: 'bg-amber-50 text-amber-900', dot: 'bg-amber-500', msg: '조금 높아요 (130~139/85~89)' };
         return { key: 'ok', text: '정상', color: 'text-emerald-600', pill: 'bg-emerald-50 text-emerald-700', box: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500', msg: '정상 혈압 범위예요 (130/85 미만)' };
@@ -1883,6 +1888,7 @@
       if (familyInvited) { try { localStorage.setItem(FAMILY_ON_KEY, '1'); } catch (e) {} }
       function familyOn() { try { return localStorage.getItem(FAMILY_ON_KEY) === '1'; } catch (e) { return false; } }
       function familyServerUrl() {
+        if (STORE_APP) return ''; // also turns the automatic backup off there
         const h = location.hostname;
         const local = location.protocol === 'http:' && (h === 'localhost' || h.endsWith('.localhost') || h === '127.0.0.1');
         return local ? location.origin : familyOn() ? FAMILY_SERVER_URL : '';
@@ -2222,7 +2228,7 @@
             const iso = isoOffset(n), d = w.days.find(x => x.date === iso && x.sys);
             const st = d && rateBpReading(d.sys, d.dia);
             const name = n === 0 ? '오늘' : ['일', '월', '화', '수', '목', '금', '토'][new Date(iso + 'T12:00').getDay()];
-            return `<div><p class="text-[16px] text-gray-700">${name}</p><p class="text-[18px] font-extrabold text-gray-900 my-1">${d ? d.sys : '-'}</p><p class="text-[15px] font-bold ${st ? st.pill.split(' ')[1] || '' : 'text-gray-600'}">${st ? st.text || d.dia : '없음'}</p></div>`;
+            return `<div><p class="text-[16px] text-gray-700">${name}</p><p class="text-[18px] font-extrabold text-gray-900 my-1">${d ? d.sys : '-'}</p><p class="text-[15px] font-bold ${st ? st.pill.split(' ')[1] : 'text-gray-600'}">${st ? st.text : '없음'}</p></div>`;
           }).join('');
           const medBox = todayMed ? `<div class="mt-3 rounded-2xl bg-emerald-50 text-emerald-800 px-4 py-3 flex items-center gap-2.5 text-[19px] font-extrabold">${famSvg(FAM_ICON.check, 'w-7 h-7', 3)}오늘 혈압약 드셨어요</div>`
             : usesMed ? '<div class="mt-3 rounded-2xl bg-gray-100 text-gray-800 px-4 py-3 text-[19px] font-extrabold">오늘 혈압약 기록 전</div>' : '';
@@ -2322,15 +2328,42 @@
         const sys = Number(document.getElementById('bpInSys').value);
         const dia = Number(document.getElementById('bpInDia').value);
         const box = document.getElementById('bpStatusBox');
-        if (!sys || !dia || STORE_APP) { box.className = 'hidden'; return; }
+        if (!sys || !dia) { box.className = 'hidden'; return; }
         const st = rateBpReading(sys, dia);
         box.className = `mt-4 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2 ${st.box}`;
         box.innerHTML = `<span class="w-3 h-3 rounded-full shrink-0 ${st.dot}"></span><span>${st.msg}</span>`;
       }
       let bpKeepInputs = false; // back from the medicine calendar: keep the numbers being typed
+      /* The store app's version of this screen: weight only */
+      function weightRows() {
+        return state.vitalsHistory.filter(v => v.weight != null).slice().sort((x, y) => x.date.localeCompare(y.date));
+      }
+      function renderWeight() {
+        document.getElementById('bpInWeight').value = state.latestWeight != null ? Number(state.latestWeight).toFixed(1) : '';
+        document.getElementById('bpStatusBox').className = 'hidden';
+        document.getElementById('bpPhotoNote').classList.add('hidden');
+        const rows = weightRows().slice(-5).reverse();
+        document.getElementById('bpRecentList').innerHTML = rows.length ? rows.map(v => `<div class="flex items-center justify-between gap-2.5 py-3">
+            <span class="text-[18px] text-gray-700 whitespace-nowrap">${esc(friendlyDate(v.date))}</span>
+            <strong class="text-[22px] leading-tight font-extrabold text-gray-900 whitespace-nowrap">${Number(v.weight).toFixed(1)}<span class="text-[15px] font-medium text-gray-500"> kg</span></strong>
+          </div>`).join('') : '<p class="py-3 text-[17px] text-gray-500">아직 기록이 없어요</p>';
+      }
+      function saveWeight() {
+        const weight = Number(document.getElementById('bpInWeight').value);
+        if (!(weight >= 20 && weight <= 250)) { showToast('체중을 다시 확인해 주세요 (20~250kg)', '⚠️'); return; }
+        if (hasSampleData()) clearSampleData();
+        state.latestWeight = weight;
+        const today = state.vitalsHistory.find(v => v.date === TODAY_ISO);
+        if (today) today.weight = weight; // a blood pressure saved from the web address stays as it is
+        else state.vitalsHistory.push({ date: TODAY_ISO, label: shortLabel(TODAY_ISO), time: getCurrentHHMM(), weight });
+        saveState();
+        switchScreen('home');
+        showToast(`체중 ${weight}kg 저장했어요`, '✅');
+      }
       function renderBp() {
         document.getElementById('bpNowLabel').textContent = `오늘 ${getCurrentHHMM()}`;
         if (bpKeepInputs) { bpKeepInputs = false; renderMedToday(); return; }
+        if (STORE_APP) { renderWeight(); return; }
         const last = state.latestBp && state.latestBp.sys ? state.latestBp : { sys: 120, dia: 80 };
         document.getElementById('bpInSys').value = last.sys;
         document.getElementById('bpInDia').value = last.dia;
@@ -2590,6 +2623,7 @@
       })();
 
       async function saveBp() {
+        if (STORE_APP) { saveWeight(); return; }
         const sys = Number(document.getElementById('bpInSys').value);
         const dia = Number(document.getElementById('bpInDia').value);
         const pulse = Number(document.getElementById('bpInPulse').value) || null;
@@ -2643,7 +2677,7 @@
       let bpShareRec = null;
       function bpShareText(v) {
         const [, m, d] = v.date.split('-').map(Number);
-        const lines = ['오늘 혈압이에요', `${v.sys}/${v.dia} ${rateBpReading(v.sys, v.dia).text}`.trim()];
+        const lines = ['오늘 혈압이에요', `${v.sys}/${v.dia} ${rateBpReading(v.sys, v.dia).text}`];
         if (v.pulse) lines.push(`맥박 ${v.pulse}`);
         if (!STORE_APP && medLog()[v.date]) lines.push('혈압약 먹었어요');
         lines.push(`${m}월 ${d}일 ${medTimeText(v.time)}`, '식단 신호등에서 보냄');
@@ -2689,7 +2723,7 @@
             body: `최근 3일 혈압이 140/90 이상이에요. 병원과 상담해 보세요.`, action: 'report', actionText: '리포트 보기' });
         }
         // 1) BP not measured yet
-        if (!todayV && hour >= 10) {
+        if (STORE_APP) { /* no blood pressure reminders */ } else if (!todayV && hour >= 10) {
           out.push({ id: 'bp-am-' + TODAY_ISO, tone: 'caution', icon: 'bp', title: '오늘 혈압을 아직 안 재셨어요',
             body: '편하게 앉아 5분 쉰 뒤 재 보세요.', action: 'bp', actionText: '혈압 재기' });
         } else if (todayV && hour >= 21 && String(todayV.time || '00:00') < '15:00') {
@@ -2709,7 +2743,7 @@
         // 4) weekly report (Sunday 18:00+)
         if (now.getDay() === 0 && hour >= 18) {
           out.push({ id: 'week-' + TODAY_ISO, tone: 'ok', icon: 'chart', title: '이번 주 리포트가 준비됐어요',
-            body: '한 주 동안의 혈압과 식단을 확인해 보세요.', action: 'report', actionText: '리포트 보기' });
+            body: `한 주 동안의 ${STORE_APP ? '체중' : '혈압'}과 식단을 확인해 보세요.`, action: 'report', actionText: '리포트 보기' });
         }
         return out;
       }
@@ -2768,7 +2802,13 @@
         if (adv) adv.textContent = nm ? `${withNim(nm)}을 위한 한 끼 조언` : '나를 위한 한 끼 조언';
         const bpVal = document.getElementById('homeBpValue');
         const bpPill = document.getElementById('homeBpPill');
-        if (state.latestBp && state.latestBp.sys) {
+        if (STORE_APP) {
+          const w = weightRows().slice(-1)[0];
+          document.getElementById('homeBpLabel').textContent = w && w.date !== TODAY_ISO ? '최근 체중' : '오늘 체중';
+          bpVal.textContent = w ? `${Number(w.weight).toFixed(1)}` : '기록 전';
+          if (w) { const unit = document.createElement('span'); unit.className = 'text-[15px] font-semibold text-gray-500 ml-1'; unit.textContent = 'kg'; bpVal.appendChild(unit); }
+          bpPill.className = 'hidden';
+        } else if (state.latestBp && state.latestBp.sys) {
           const st = rateBpReading(state.latestBp.sys, state.latestBp.dia);
           const lastV = state.vitalsHistory.filter(v => v.sys && v.dia).slice(-1)[0];
           document.getElementById('homeBpLabel').textContent = lastV && lastV.date !== TODAY_ISO ? '최근 혈압' : '오늘 혈압';
@@ -2783,7 +2823,7 @@
         }
         if (state.latestBp) {
           const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
-          document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`.trim();
+          document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
         } else {
           document.getElementById('homeBpBadge').textContent = '혈압 기록하기';
         }
@@ -3091,14 +3131,15 @@
 
         const fmtD = iso => { const p = iso.split('-'); return `${Number(p[1])}월 ${Number(p[2])}일`; };
         const n = v => v == null ? '-' : Number(v).toLocaleString();
-        const bpClass = (sys, dia) => { if (STORE_APP) return ''; const r = rateBpReading(sys, dia); return r.text === '높음' ? 'rp-over' : r.text === '주의' ? 'rp-warn' : 'rp-ok'; };
+        const bpClass = (sys, dia) => { const r = rateBpReading(sys, dia); return r.text === '높음' ? 'rp-over' : r.text === '주의' ? 'rp-warn' : 'rp-ok'; };
         const sodiumClass = v => v > sGoal ? 'rp-over' : v > sGoal * 0.75 ? 'rp-warn' : 'rp-ok';
         const sampleNote = hasSampleData() ? '<p class="text-[11px] text-amber-700 mt-1">※ 예시 기록이 포함되어 있습니다.</p>' : '';
 
         const summaryRows = [
           ['기록 기간', `${fmtD(startIso)} ~ ${fmtD(endIso)} (${days}일)`],
+          ...(STORE_APP ? [] : [
           ['평균 혈압', avgSys ? `<span class="${bpClass(avgSys, avgDia)}">${avgSys}/${avgDia} mmHg</span> (측정 ${bpRows.length}회)` : '기록 없음'],
-          ['혈압 범위', bpRows.length ? `수축기 ${Math.min(...bpRows.map(v => v.sys))}~${Math.max(...bpRows.map(v => v.sys))} · 이완기 ${Math.min(...bpRows.map(v => v.dia))}~${Math.max(...bpRows.map(v => v.dia))}` : '-'],
+          ['혈압 범위', bpRows.length ? `수축기 ${Math.min(...bpRows.map(v => v.sys))}~${Math.max(...bpRows.map(v => v.sys))} · 이완기 ${Math.min(...bpRows.map(v => v.dia))}~${Math.max(...bpRows.map(v => v.dia))}` : '-']]),
           ['체중 변화', wRows.length ? `${wRows[0].weight}kg → ${wRows[wRows.length - 1].weight}kg (${(wRows[wRows.length - 1].weight - wRows[0].weight >= 0 ? '+' : '')}${(wRows[wRows.length - 1].weight - wRows[0].weight).toFixed(1)}kg)` : '기록 없음'],
           ['하루 평균 나트륨', avgSodium != null ? `<span class="${sodiumClass(avgSodium)}">${n(avgSodium)}mg</span> (목표 ${n(sGoal)}mg)` : '기록 없음'],
           ['나트륨 목표 초과', dayKeys.length ? `식사 기록한 ${dayKeys.length}일 중 ${overDays}일` : '-'],
@@ -3108,7 +3149,7 @@
         document.getElementById('printReportBody').innerHTML = `
           <header class="mb-5 pb-3 border-b-2 border-emerald-500">
             <div class="text-[12px] font-bold text-emerald-600">식단 신호등</div>
-            <h1 class="text-[22px] font-extrabold">식단·혈압 기록 보고서</h1>
+            <h1 class="text-[22px] font-extrabold">식단·${STORE_APP ? '체중' : '혈압'} 기록 보고서</h1>
             <p class="text-[12px] text-gray-600 mt-1">${state.userName ? esc(state.userName) + ' · ' : ''}작성일 ${fmtD(TODAY_ISO)} · 최근 ${days}일</p>
             ${sampleNote}
           </header>
@@ -3119,10 +3160,13 @@
             </tbody></table>
           </section>
           <section class="mb-5">
-            <h2 class="text-[15px] font-extrabold mb-2">2. 혈압 · 체중 기록</h2>
-            ${vitals.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>수축기</th><th>이완기</th>${STORE_APP ? '' : '<th>상태</th>'}<th>체중(kg)</th></tr></thead><tbody>
-              ${vitals.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.sys ?? '-'}</td><td>${v.dia ?? '-'}</td>${STORE_APP ? '' : `<td class="${v.sys && v.dia ? bpClass(v.sys, v.dia) : ''}">${v.sys && v.dia ? rateBpReading(v.sys, v.dia).text : '-'}</td>`}<td>${v.weight ?? '-'}</td></tr>`).join('')}
-            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 혈압·체중 기록이 없습니다.</p>'}
+            ${STORE_APP ? `<h2 class="text-[15px] font-extrabold mb-2">2. 체중 기록</h2>
+            ${wRows.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>체중(kg)</th></tr></thead><tbody>
+              ${wRows.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.weight}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 체중 기록이 없습니다.</p>'}` : `<h2 class="text-[15px] font-extrabold mb-2">2. 혈압 · 체중 기록</h2>
+            ${vitals.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>수축기</th><th>이완기</th><th>상태</th><th>체중(kg)</th></tr></thead><tbody>
+              ${vitals.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.sys ?? '-'}</td><td>${v.dia ?? '-'}</td><td class="${v.sys && v.dia ? bpClass(v.sys, v.dia) : ''}">${v.sys && v.dia ? rateBpReading(v.sys, v.dia).text : '-'}</td><td>${v.weight ?? '-'}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 혈압·체중 기록이 없습니다.</p>'}`}
           </section>
           <section class="mb-5">
             <h2 class="text-[15px] font-extrabold mb-2">3. 일별 나트륨 · 칼로리</h2>
@@ -3970,7 +4014,7 @@
                     <span class="text-[19px] font-extrabold text-rose-600 whitespace-nowrap">${t.calories.toLocaleString()}kcal</span>
                   </div>
                   <div class="mt-1.5 text-[20px] font-extrabold text-gray-900 leading-snug line-clamp-2">${sampleTag(m)}${esc(m.title)}</div>
-                  <div class="mt-0.5 text-[16px] text-gray-600 flex flex-wrap gap-x-1.5"><span class="whitespace-nowrap">나트륨 ${t.sodium.toLocaleString()}mg</span>${vit ? `<span class="whitespace-nowrap">· 혈압 ${vit.sys}/${vit.dia}</span>` : ''}</div>
+                  <div class="mt-0.5 text-[16px] text-gray-600 flex flex-wrap gap-x-1.5"><span class="whitespace-nowrap">나트륨 ${t.sodium.toLocaleString()}mg</span>${vit && !STORE_APP ? `<span class="whitespace-nowrap">· 혈압 ${vit.sys}/${vit.dia}</span>` : ''}</div>
                   <span class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[16px] font-bold whitespace-nowrap ${bpR.cls}"><span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>${bpR.pill}</span>
                 </div>
               </button>
@@ -4028,7 +4072,7 @@
         }
       }
 
-      let repTab = 'bp';
+      let repTab = STORE_APP ? 'weight' : 'bp';
       // Draws each point's number above it, big enough to read without zooming
       const valueLabelPlugin = {
         id: 'valueLabels',
@@ -4108,12 +4152,16 @@
         const bpDays = vit.filter(v => v.sys && v.dia);
         const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
         const avgSys = avg(bpDays.map(v => v.sys)), avgDia = avg(bpDays.map(v => v.dia));
-        const bpAvgSt = avgSys ? rateBpReading(avgSys, avgDia) : null;
+        const bpAvgSt = avgSys && !STORE_APP ? rateBpReading(avgSys, avgDia) : null;
         const overDays = days.filter((d, i) => sodium[i] > sGoal);
 
         // One-line summary
-        const line1 = !bpAvgSt ? '이번 주 혈압 기록이 아직 없어요.'
-          : bpAvgSt.key === 'plain' ? `이번 주 혈압을 ${bpDays.length}일 기록했어요.`
+        const wWeek = vit.filter(v => v.weight != null);
+        const wGap = wWeek.length > 1 ? (wWeek[wWeek.length - 1].weight - wWeek[0].weight).toFixed(1) : null;
+        const line1 = STORE_APP ? (!wWeek.length ? '이번 주 체중 기록이 아직 없어요.'
+            : wGap == null ? `이번 주 체중은 ${Number(wWeek[0].weight).toFixed(1)}kg이에요.`
+            : Number(wGap) === 0 ? '이번 주 체중은 그대로예요.' : `이번 주 체중이 ${Math.abs(wGap).toFixed(1)}kg ${wGap > 0 ? '늘었어요' : '줄었어요'}.`)
+          : !bpAvgSt ? '이번 주 혈압 기록이 아직 없어요.'
           : bpAvgSt.key === 'ok' ? '이번 주 혈압은 정상이에요.'
           : bpAvgSt.key === 'caution' ? '이번 주 혈압이 조금 높아요.' : '이번 주 혈압이 높아요. 병원과 상담하세요.';
         const loggedDays = sodium.filter(v => v > 0).length;
@@ -4122,15 +4170,14 @@
           : overDays.length === 1 ? `${overDays[0].dayName}요일에만 조금 짠 음식을 드셨어요.`
           : `${overDays.length}일은 짠 음식을 많이 드셨어요.`;
         document.getElementById('repSummaryLine1').textContent = line1;
-        const bpFine = !bpAvgSt || bpAvgSt.key === 'ok' || bpAvgSt.key === 'plain';
-        const sumTone = bpFine ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
+        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
         document.getElementById('repSummaryCard').className = `rounded-[20px] border-2 p-4 mb-4 flex gap-3 ${sumTone}`;
         document.getElementById('repSummaryLine2').textContent = line2;
         // Icon matches the card: green heart with a check only when it's really fine
         const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/>';
         const sumIcon = document.getElementById('repSummaryIcon');
-        if (bpFine) {
-          sumIcon.innerHTML = HEART + (bpAvgSt && bpAvgSt.key === 'ok' ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
+        if (!bpAvgSt || bpAvgSt.key === 'ok') {
+          sumIcon.innerHTML = HEART + (bpAvgSt ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
           sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-emerald-700');
         } else if (bpAvgSt.key === 'caution') {
           sumIcon.innerHTML = '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/>';
@@ -4141,9 +4188,9 @@
         }
         const TONE = { ok: 'text-emerald-800 border-emerald-300', caution: 'text-amber-700 border-amber-300', bad: 'text-rose-700 border-rose-300' };
         const chip = (t, tone) => `<span class="px-3 py-1.5 rounded-xl bg-white border-2 text-[16px] font-extrabold whitespace-nowrap ${TONE[tone]}">${t}</span>`;
-        const bpTone = bpFine ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
+        const bpTone = !bpAvgSt ? 'ok' : bpAvgSt.key === 'ok' ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
         document.getElementById('repSummaryChips').innerHTML =
-          (avgSys ? chip(`평균 혈압 ${avgSys}/${avgDia}${bpAvgSt.text ? ` (${bpAvgSt.text})` : ''}`, bpTone) : '') +
+          (bpAvgSt ? chip(`평균 혈압 ${avgSys}/${avgDia} (${bpAvgSt.text})`, bpTone) : '') +
           (loggedDays ? chip(overDays.length ? `나트륨 ${overDays.length}일 목표 초과` : '나트륨 매일 목표 안', overDays.length ? 'bad' : 'ok') : '');
 
         // Tabs
@@ -4168,15 +4215,15 @@
           setText('repPanelHeading', '혈압 추이');
           setText('repPanelTitle', '이번 주 혈압 변화');
           setText('repPanelUnit', '단위 mmHg');
-          setText('repPanelSub', !bpAvgSt ? '혈압을 기록하면 여기에 그려져요' : bpAvgSt.key === 'plain' ? '날짜별로 기록한 숫자예요' : bpAvgSt.key === 'ok' ? '최고·최저 혈압 모두 정상 범위예요' : bpAvgSt.msg);
+          setText('repPanelSub', !bpAvgSt ? '혈압을 기록하면 여기에 그려져요' : bpAvgSt.key === 'ok' ? '최고·최저 혈압 모두 정상 범위예요' : bpAvgSt.msg);
           legendEl.innerHTML = legend([['#E11D48', '최고 혈압 (수축기)'], ['#10B981', '최저 혈압 (이완기)']]);
-          if (!STORE_APP) legendEl.insertAdjacentHTML('beforeend', '<span class="w-full text-center text-[16px] text-gray-600">점선 = 정상 기준 (최고 130 · 최저 85 미만)</span>');
-          setText('repPanelFoot', lastV ? `가장 최근 혈압: ${lastV.sys} / ${lastV.dia} mmHg (${friendlyDate(lastV.date)}${lastV.time ? ' ' + lastV.time : ''}${STORE_APP ? '' : ' ' + rateBpReading(lastV.sys, lastV.dia).text})` : '아직 혈압 기록이 없어요');
+          legendEl.insertAdjacentHTML('beforeend', '<span class="w-full text-center text-[16px] text-gray-600">점선 = 정상 기준 (최고 130 · 최저 85 미만)</span>');
+          setText('repPanelFoot', lastV ? `가장 최근 혈압: ${lastV.sys} / ${lastV.dia} mmHg (${friendlyDate(lastV.date)}${lastV.time ? ' ' + lastV.time : ''} ${rateBpReading(lastV.sys, lastV.dia).text})` : '아직 혈압 기록이 없어요');
           config = { type: 'line', data: { labels, datasets: [
             { data: vit.map(v => v.sys ?? null), borderColor: '#E11D48', backgroundColor: '#E11D48', pointRadius: 6, borderWidth: 3, spanGaps: true },
             { data: vit.map(v => v.dia ?? null), borderColor: '#10B981', backgroundColor: '#10B981', pointRadius: 6, borderWidth: 3, spanGaps: true }
           ] }, options: baseOpts({ min: 50, max: 165 }) };
-          if (!STORE_APP) config.options.plugins.limitLines = { lines: [
+          config.options.plugins.limitLines = { lines: [
             { v: 130, line: '#FDA4AF', text: '#BE123C' },
             { v: 85, line: '#6EE7B7', text: '#047857' }
           ] };
