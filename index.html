@@ -4355,6 +4355,7 @@
 
       /* ==================== INDOOR EXERCISE (운동) ====================
          Two levels: 쉬운 5분 (5 moves once, nobody lies down) and 보통 10분 (5 harder moves, twice).
+         Each level has 12 moves; the date picks 5 of them, so no move comes back the next day.
          40 s each with 20 s of rest between. It moves on by itself and saves by itself.
          state.exerciseLog = { 'YYYY-MM-DD': { time: 'HH:MM', sec: active seconds } }
          Wording: never promise 뱃살 빼기 (exercise doesn't pick where fat goes) and no blood pressure (store app). */
@@ -4363,45 +4364,105 @@
       /* A figure is a set of joints; each move is a loop of poses the app blends between */
       const EX_STAND = { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [100, 150], f1: [98, 187], k2: [96, 150], f2: [92, 187], e1: [112, 94], h1: [116, 114], e2: [88, 94], h2: [90, 114] };
       const EX_GUARD = { ...EX_STAND, e1: [128, 70], h1: [116, 48], e2: [122, 74], h2: [108, 52] };
-      const EX_CHAIR = 'M26 86V186M26 142H76V186';
+      const EX_CHAIR = 'M26 86V186M26 142H76V186', EX_CHAIR_HOLD = 'M150 92V186M150 142H186V186';
+      const EX_SIT = { head: [76, 46], sh: [66, 80], hip: [60, 124], k1: [108, 128], f1: [106, 187], t1: [14, 0], k2: [106, 128], f2: [102, 187], t2: [14, 0], e1: [58, 106], h1: [74, 128] };
+      /* Seen from the front (front: true): 1 = left side of the picture, 2 = right side */
+      const EX_FRONT = { head: [100, 40], sh: [100, 76], hip: [100, 114], k1: [90, 150], f1: [88, 187], k2: [110, 150], f2: [112, 187], e1: [70, 98], h1: [68, 122], e2: [130, 98], h2: [132, 122] };
+      const EX_ALL4 = { head: [148, 102], sh: [122, 116], hip: [74, 124], k1: [76, 182], f1: [44, 184], t1: [-9, 1], k2: [72, 182], f2: [40, 184], t2: [-9, 1], e1: [125, 150], h1: [126, 187], e2: [120, 150], h2: [120, 187] };
+      const EX_CLIMB = { head: [152, 96], sh: [126, 112], hip: [82, 132], k1: [108, 158], f1: [80, 180], k2: [56, 158], f2: [26, 182], e1: [128, 150], h1: [130, 187] };
+      const EX_CYCLE = { head: [40, 154], sh: [62, 168], hip: [102, 176], k1: [88, 136], f1: [124, 134], k2: [140, 156], f2: [176, 146], e1: [70, 140], h1: [46, 144] };
+      const EX_LUNGE = { head: [102, 58], sh: [98, 92], hip: [92, 130], k1: [134, 138], f1: [132, 187], t1: [14, 0], k2: [82, 176], f2: [46, 176], t2: [3, 9], e1: [78, 112], h1: [98, 124] };
+      const EX_LUNGE_UP = { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [102, 150], f1: [100, 187], t1: [14, 0], k2: [96, 150], f2: [94, 187], t2: [14, 0], e1: [80, 94], h1: [100, 106] };
+      /* The same pose with the other leg and arm */
+      const exSwap = (p) => Object.fromEntries(Object.entries(p).map(([k, v]) => { const o = k.replace(/[12]$/, n => (n === '1' ? '2' : '1')); return [o in p ? o : k, v]; }));
+      /* A front pose turned left to right */
+      const exMirror = (p) => Object.fromEntries(Object.entries(exSwap(p)).map(([k, [x, y]]) => [k, [200 - x, y]]));
+      const exShift = (p, dx) => Object.fromEntries(Object.entries(p).map(([k, [x, y]]) => [k, [x + dx, y]]));
       const EX_EASY = [
-        { name: '무릎 높이 들며 걷기', tip: '제자리에서 팔도 함께 흔드세요', beat: 550, poses: [
+        { name: '무릎 높이 들며 걷기', part: 'warm', tip: '제자리에서 팔도 함께 흔드세요', beat: 550, poses: [
           { ...EX_STAND, k1: [136, 118], f1: [134, 156], e1: [80, 92], h1: [92, 110], e2: [122, 92], h2: [140, 74] }, EX_STAND,
           { ...EX_STAND, k2: [136, 118], f2: [134, 156], e1: [122, 92], h1: [140, 74], e2: [80, 92], h2: [92, 110] }, EX_STAND] },
-        { name: '의자에서 일어서기', tip: '천천히 일어났다가 천천히 앉으세요', beat: 1100, prop: EX_CHAIR, poses: [
+        { name: '의자에서 일어서기', part: 'leg', tip: '천천히 일어났다가 천천히 앉으세요', beat: 1100, prop: EX_CHAIR, poses: [
           { head: [76, 46], sh: [66, 80], hip: [60, 124], k1: [108, 128], f1: [106, 187], e1: [92, 98], h1: [118, 94] },
           { head: [116, 50], sh: [102, 82], hip: [80, 116], k1: [116, 130], f1: [106, 187], e1: [130, 92], h1: [156, 88] },
           { head: [110, 38], sh: [106, 72], hip: [104, 112], k1: [108, 150], f1: [106, 187], e1: [130, 86], h1: [154, 82] },
           { head: [116, 50], sh: [102, 82], hip: [80, 116], k1: [116, 130], f1: [106, 187], e1: [130, 92], h1: [156, 88] }] },
-        { name: '팔꿈치와 무릎 맞대기', tip: '배에 힘을 주고 무릎을 올리세요', beat: 900, poses: [
+        { name: '팔꿈치와 무릎 맞대기', part: 'core', tip: '배에 힘을 주고 무릎을 올리세요', beat: 900, poses: [
           { ...EX_GUARD, head: [112, 44], sh: [103, 76], k1: [136, 106], f1: [138, 144], e2: [134, 94], h2: [124, 62] }, EX_GUARD, // the opposite elbow comes down
           { ...EX_GUARD, head: [112, 44], sh: [103, 76], k2: [136, 106], f2: [138, 144], e1: [134, 94], h1: [124, 62] }, EX_GUARD] },
-        { name: '벽 밀기', tip: '몸을 곧게 펴고 벽으로 다가가세요', beat: 1200, prop: 'M176 26V186', poses: [
+        { name: '벽 밀기', part: 'arm', tip: '몸을 곧게 펴고 벽으로 다가가세요', beat: 1200, prop: 'M176 26V186', poses: [
           { head: [108, 46], sh: [96, 76], hip: [76, 124], k1: [61, 154], f1: [46, 187], e1: [130, 82], h1: [164, 84] },
           { head: [134, 58], sh: [118, 86], hip: [90, 128], k1: [68, 156], f1: [46, 187], e1: [138, 112], h1: [164, 84] }] },
-        { name: '의자 잡고 반쯤 앉기', tip: '무릎이 편한 만큼만 앉으세요', beat: 1200, prop: 'M150 92V186M150 142H186V186', poses: [
+        { name: '의자 잡고 반쯤 앉기', part: 'leg', tip: '무릎이 편한 만큼만 앉으세요', beat: 1200, prop: EX_CHAIR_HOLD, poses: [
           { head: [100, 38], sh: [94, 72], hip: [92, 112], k1: [95, 150], f1: [94, 187], e1: [116, 92], h1: [148, 90] },
-          { head: [106, 52], sh: [94, 84], hip: [74, 126], k1: [110, 138], f1: [94, 187], e1: [120, 100], h1: [148, 92] }] }
+          { head: [106, 52], sh: [94, 84], hip: [74, 126], k1: [110, 138], f1: [94, 187], e1: [120, 100], h1: [148, 92] }] },
+        { name: '옆으로 걷기', part: 'warm', tip: '한 발씩 옆으로 갔다가 돌아오세요', beat: 600, front: true, poses: [
+          exShift({ ...EX_FRONT, k1: [95, 150], f1: [94, 187], k2: [105, 150], f2: [106, 187] }, -24),
+          { ...EX_FRONT, k1: [84, 150], f1: [70, 187], k2: [116, 150], f2: [130, 187], e1: [66, 92], h1: [78, 112], e2: [134, 92], h2: [122, 112] },
+          exShift({ ...EX_FRONT, k1: [95, 150], f1: [94, 187], k2: [105, 150], f2: [106, 187] }, 24),
+          { ...EX_FRONT, k1: [84, 150], f1: [70, 187], k2: [116, 150], f2: [130, 187], e1: [66, 92], h1: [78, 112], e2: [134, 92], h2: [122, 112] }] },
+        { name: '뒤꿈치 들기', part: 'leg', tip: '의자를 잡고 천천히 올렸다 내리세요', beat: 1000, still: 1, prop: EX_CHAIR_HOLD, poses: [
+          { head: [100, 38], sh: [94, 72], hip: [92, 112], k1: [95, 150], f1: [94, 187], t1: [14, 0], e1: [116, 92], h1: [148, 90] },
+          { head: [102, 26], sh: [96, 60], hip: [94, 100], k1: [97, 138], f1: [93, 175], t1: [12, 11], e1: [120, 82], h1: [148, 90] }] },
+        { name: '옆으로 다리 들기', part: 'leg', swap: true, tip: '의자를 잡고 천천히 올렸다 내리세요', beat: 1000, still: 1, front: true, prop: 'M54 108V186M22 108V186M22 108H54M22 144H54', poses: [
+          { ...EX_FRONT, e1: [72, 98], h1: [54, 106], e2: [132, 96], h2: [116, 112] },
+          { ...EX_FRONT, sh: [97, 76], head: [96, 40], e1: [70, 98], h1: [54, 106], e2: [130, 96], h2: [114, 112], k2: [132, 144], f2: [158, 168] }] },
+        { name: '앉아서 무릎 펴기', part: 'leg', tip: '다리를 쭉 펴고 천천히 내리세요', beat: 1000, prop: EX_CHAIR, poses: [
+          { ...EX_SIT, f1: [158, 122], t1: [4, -13] }, EX_SIT, { ...EX_SIT, f2: [158, 122], t2: [4, -13] }, EX_SIT] },
+        { name: '앉아서 무릎 당기기', part: 'core', tip: '배에 힘을 주고 무릎을 가슴 쪽으로', beat: 1000, prop: EX_CHAIR, poses: [
+          { ...EX_SIT, k1: [104, 98], f1: [116, 142] }, EX_SIT, { ...EX_SIT, k2: [104, 98], f2: [116, 142] }, EX_SIT] },
+        { name: '옆구리 굽히기', part: 'core', tip: '한 팔을 올리고 옆으로 천천히', beat: 1300, front: true, poses: [
+          { ...EX_FRONT, sh: [111, 78], head: [128, 48], k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187], e1: [90, 42], h1: [120, 16], e2: [136, 104], h2: [134, 128] },
+          { ...EX_FRONT, k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187] },
+          exMirror({ ...EX_FRONT, sh: [111, 78], head: [128, 48], k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187], e1: [90, 42], h1: [120, 16], e2: [136, 104], h2: [134, 128] }),
+          { ...EX_FRONT, k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187] }] },
+        { name: '두 팔 크게 올리기', part: 'arm', tip: '옆으로 크게 원을 그리며 올리세요', beat: 900, still: 1, front: true, poses: [
+          EX_FRONT, { ...EX_FRONT, e1: [58, 74], h1: [30, 66], e2: [142, 74], h2: [170, 66] },
+          { ...EX_FRONT, e1: [68, 48], h1: [78, 20], e2: [132, 48], h2: [122, 20] }, { ...EX_FRONT, e1: [58, 74], h1: [30, 66], e2: [142, 74], h2: [170, 66] }] }
       ];
       const EX_NORMAL = [
-        { ...EX_EASY[0], name: '빠르게 제자리 걷기', tip: '숨이 조금 찰 만큼 빠르게 걸으세요', beat: 330 },
-        { name: '스쿼트', tip: '의자에 앉듯이 엉덩이를 뒤로 빼세요', beat: 1200, still: 1, poses: [
+        { ...EX_EASY[0], name: '빠르게 제자리 걷기', part: 'warm', tip: '숨이 조금 찰 만큼 빠르게 걸으세요', beat: 330 },
+        { name: '스쿼트', part: 'leg', tip: '의자에 앉듯이 엉덩이를 뒤로 빼세요', beat: 1200, still: 1, poses: [
           { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [100, 150], f1: [98, 187], e1: [120, 92], h1: [138, 82] },
           { head: [112, 62], sh: [98, 94], hip: [68, 136], k1: [116, 142], f1: [98, 187], e1: [124, 100], h1: [150, 94] }] },
-        { name: '무릎 대고 팔굽혀펴기', tip: '무릎부터 머리까지 곧게 펴세요', beat: 1200, turn: 60, toe: [-6, -9], poses: [
+        { name: '무릎 대고 팔굽혀펴기', part: 'arm', tip: '무릎부터 머리까지 곧게 펴세요', beat: 1200, turn: 60, toe: [-6, -9], poses: [
           { head: [146, 92], sh: [122, 110], hip: [84, 146], k1: [50, 182], f1: [24, 174], e1: [126, 148], h1: [130, 186] },
           { head: [154, 142], sh: [126, 152], hip: [86, 164], k1: [50, 182], f1: [24, 174], e1: [106, 162], h1: [130, 186] }] },
-        { name: '누워서 엉덩이 들기', tip: '엉덩이에 힘을 주고 천천히 올리세요', beat: 1200, still: 1, turn: -90, poses: [
+        { name: '누워서 엉덩이 들기', part: 'leg', tip: '엉덩이에 힘을 주고 천천히 올리세요', beat: 1200, still: 1, turn: -90, poses: [
           { head: [34, 172], sh: [62, 176], hip: [106, 176], k1: [136, 138], f1: [146, 187], e1: [86, 188], h1: [108, 188] },
           { head: [34, 172], sh: [62, 174], hip: [106, 142], k1: [142, 132], f1: [146, 187], e1: [86, 188], h1: [108, 188] }] },
-        { name: '플랭크 (버티기)', tip: '배에 힘을 주고, 숨은 편하게 쉬세요', beat: 1600, turn: 70, toe: [2, 3], poses: [
+        { name: '플랭크 (버티기)', part: 'core', tip: '배에 힘을 주고, 숨은 편하게 쉬세요', beat: 1600, turn: 70, toe: [2, 3], poses: [
           { head: [154, 134], sh: [130, 146], hip: [86, 158], k1: [56, 170], f1: [26, 186], e1: [132, 187], h1: [160, 187] },
-          { head: [154, 132], sh: [130, 144], hip: [86, 155], k1: [56, 169], f1: [26, 186], e1: [132, 187], h1: [160, 187] }] }
+          { head: [154, 132], sh: [130, 144], hip: [86, 155], k1: [56, 169], f1: [26, 186], e1: [132, 187], h1: [160, 187] }] },
+        { name: '팔 벌려 옆으로 딛기', part: 'warm', tip: '뛰지 말고 한 발씩 옆으로 딛으세요', beat: 500, front: true, poses: [
+          { ...EX_FRONT, k2: [122, 150], f2: [140, 187], e1: [66, 48], h1: [76, 20], e2: [134, 48], h2: [124, 20] }, EX_FRONT,
+          { ...EX_FRONT, k1: [78, 150], f1: [60, 187], e1: [66, 48], h1: [76, 20], e2: [134, 48], h2: [124, 20] }, EX_FRONT] },
+        { name: '런지', part: 'leg', tip: '한 발 앞으로 딛고 무릎을 굽히세요', beat: 1100, poses: [EX_LUNGE, EX_LUNGE_UP, exSwap(EX_LUNGE), EX_LUNGE_UP] },
+        { name: '엎드려 무릎 당기기', part: 'arm', tip: '팔로 버티고 무릎을 번갈아 당기세요', beat: 800, toe: [3, 7], poses: [EX_CLIMB, exSwap(EX_CLIMB)], turn: 60 },
+        { name: '누워서 자전거 타기', part: 'core', tip: '두 다리를 번갈아 천천히 저으세요', beat: 900, turn: -60, toe: [3, -11], poses: [EX_CYCLE, exSwap(EX_CYCLE)] },
+        { name: '누워서 다리 들기', part: 'core', tip: '허리가 뜨지 않을 만큼만 내리세요', beat: 1300, still: 1, turn: -90, poses: [
+          { head: [34, 172], sh: [62, 176], hip: [104, 176], k1: [140, 166], f1: [174, 156], t1: [-3, -13], e1: [84, 188], h1: [108, 188] },
+          { head: [34, 172], sh: [62, 176], hip: [104, 176], k1: [122, 140], f1: [134, 104], t1: [-13, -4], e1: [84, 188], h1: [108, 188] }] },
+        { name: '옆으로 버티기', part: 'core', swap: true, tip: '힘들면 무릎을 바닥에 대세요', beat: 1600, face: true, turn: 62, toe: [3, 3], poses: [
+          { head: [152, 118], sh: [128, 134], hip: [86, 156], k1: [56, 170], f1: [26, 184], e1: [130, 187], h1: [158, 187], e2: [126, 102], h2: [124, 72] },
+          { head: [152, 115], sh: [128, 131], hip: [86, 152], k1: [56, 168], f1: [26, 184], e1: [130, 187], h1: [158, 187], e2: [126, 99], h2: [124, 69] }] },
+        { name: '엎드려 팔다리 뻗기', part: 'core', tip: '반대쪽 팔과 다리를 함께 뻗으세요', beat: 1200, turn: 50, poses: [
+          { ...EX_ALL4, e2: [150, 112], h2: [180, 104], k1: [44, 122], f1: [14, 116], t1: [-2, -11] }, EX_ALL4,
+          { ...EX_ALL4, e1: [150, 112], h1: [180, 104], k2: [44, 122], f2: [14, 116], t2: [-2, -11] }, EX_ALL4] }
       ];
       const EX_LEVELS = {
-        easy: { tab: '쉬운 5분', min: 5, note: '눕지 않고 하는<br>쉬운 동작 5개', list: '오늘 할 동작', moves: EX_EASY, steps: EX_EASY },
-        normal: { tab: '보통 10분', min: 10, note: '조금 땀나는 동작<br>5개를 두 번', list: '오늘 할 동작 (두 번씩)', moves: EX_NORMAL, steps: [...EX_NORMAL, ...EX_NORMAL] }
+        easy: { tab: '쉬운 5분', min: 5, note: '눕지 않고 하는<br>쉬운 동작 5개', list: '오늘 할 동작', all: EX_EASY, plan: ['warm', 'leg', 'core', 'arm', 'leg'], rounds: 1 },
+        normal: { tab: '보통 10분', min: 10, note: '조금 땀나는 동작<br>5개를 두 번', list: '오늘 할 동작 (두 번씩)', all: EX_NORMAL, plan: ['warm', 'leg', 'arm', 'core', 'core'], rounds: 2 }
       };
+      /* Today's 5: each part takes its next moves in turn, day after day */
+      function exToday(level) {
+        const day = Math.round(Date.parse(TODAY_ISO) / 864e5), used = {};
+        return level.plan.map(part => {
+          const pool = level.all.filter(m => m.part === part), per = level.plan.filter(x => x === part).length;
+          used[part] = (used[part] ?? -1) + 1;
+          return pool[(day * per + used[part]) % pool.length];
+        });
+      }
       const exLevel = () => EX_LEVELS[state.exerciseLevel] || EX_LEVELS.easy; // the last pick is remembered
       function exBlend(move, ms) {
         const at = ms / move.beat, i = Math.floor(at), k = (1 - Math.cos((at - i) * Math.PI)) / 2;
@@ -4410,17 +4471,26 @@
       }
       function exFigure(move, p) {
         const line = (pts, color, w) => `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        const leg = (k, f, color) => line([p.hip, k, [f[0], f[1] - 6]], color, 18) + `<path d="M${f[0] - (move.toe ? 0 : 3)} ${f[1] - (move.toe ? 6 : 0)}l${(move.toe || [14, 0]).join(' ')}" stroke="#1F2937" stroke-width="11" stroke-linecap="round"/>`;
-        const arm = (e, h) => line([e, h], '#F2C6A0', 10) + line([p.sh, e], '#0B7F5A', 13);
+        const at = (q, dx, dy = 0) => [q[0] + dx, q[1] + dy];
+        const front = move.front, side = front ? 1 : 0; // from the front, arms and legs start beside the middle
+        const shoe = ([x, y], toe) => `<path d="M${x} ${y}l${toe.join(' ')}" stroke="#1F2937" stroke-width="11" stroke-linecap="round"/>`;
+        const leg = (n, color) => {
+          const k = p['k' + n], f = p['f' + n], toe = p['t' + n] || move.toe;
+          return line([at(p.hip, side * (n === 1 ? -9 : 9)), k, at(f, 0, -6)], color, 18)
+            + (front ? shoe(at(f, n === 1 ? -7 : -1), [8, 0]) : toe ? shoe(at(f, toe[0] === 14 ? -3 : 0, toe[0] === 14 ? 0 : -6), toe) : shoe(at(f, -3), [14, 0]));
+        };
+        const arm = (n) => line([p['e' + n], p['h' + n]], '#F2C6A0', 10) + line([at(p.sh, side * (n === 1 ? -14 : 14)), p['e' + n]], '#0B7F5A', 13);
         const [hx, hy] = p.head;
+        const hair = front || move.face ? `M${hx - 16} ${hy}a16 16 0 0 1 32 0q-6-8-16-8t-16 8z` : `M${hx - 16} ${hy - 1}a16 16 0 0 1 30-8q-10 6-22 3-2 5-8 5z`;
+        const eyes = front || move.face ? `<path d="M${hx - 6} ${hy + 2}v1M${hx + 6} ${hy + 2}v1" stroke="#3B2F2A" stroke-width="3" stroke-linecap="round"/>` : '';
         return `<path d="M20 194H188" stroke="#CBD8D2" stroke-width="4" stroke-linecap="round"/>`
           + (move.prop ? `<path d="${move.prop}" fill="none" stroke="#A9B8B1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` : '')
-          + (p.e2 ? arm(p.e2, p.h2) : '') + (p.k2 ? leg(p.k2, p.f2, '#64748B') : '') + leg(p.k1, p.f1, '#334155')
-          + line([p.sh, p.hip], '#10A374', 32)
-          + `<g transform="rotate(${move.turn || 0} ${hx} ${hy})"><circle cx="${hx}" cy="${hy}" r="16" fill="#F2C6A0"/><path d="M${hx - 16} ${hy - 1}a16 16 0 0 1 30-8q-10 6-22 3-2 5-8 5z" fill="#3B2F2A"/></g>`
-          + arm(p.e1, p.h1);
+          + (p.e2 && !front ? arm(2) : '') + (p.k2 ? leg(2, front ? '#334155' : '#64748B') : '') + leg(1, '#334155')
+          + line([p.sh, p.hip], '#10A374', front ? 38 : 32)
+          + `<g transform="rotate(${move.turn || 0} ${hx} ${hy})"><circle cx="${hx}" cy="${hy}" r="16" fill="#F2C6A0"/><path d="${hair}" fill="#3B2F2A"/>${eyes}</g>`
+          + arm(1) + (front ? arm(2) : '');
       }
-      const exSvg = (move, cls, id = '') => `<svg ${id ? `id="${id}"` : ''} viewBox="8 14 186 184" class="${cls}" aria-hidden="true">${exFigure(move, move.poses[move.still || 0])}</svg>`;
+      const exSvg = (move, cls, id = '') => `<svg ${id ? `id="${id}"` : ''} viewBox="6 2 190 196" class="${cls}" aria-hidden="true">${exFigure(move, move.poses[move.still || 0])}</svg>`;
 
       function exLog() { if (!state.exerciseLog || typeof state.exerciseLog !== 'object') state.exerciseLog = {}; return state.exerciseLog; }
       function exWeekDates() {
@@ -4450,7 +4520,7 @@
         const el = document.getElementById('screen-exercise');
         el.classList.toggle('ex-full', exView !== 'menu');
         if (exView === 'run') { renderExRun(); return; }
-        const level = exLevel();
+        const level = exLevel(), today = exToday(level);
         if (exView === 'done') {
           el.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center py-4">
               <span class="green-card w-28 h-28 rounded-full text-white flex items-center justify-center">${EX_CHECK('w-16 h-16')}</span>
@@ -4469,14 +4539,15 @@
           <section class="green-card rounded-[20px] text-white p-4">
             <div class="flex items-center gap-3">
               <div class="flex-1 min-w-0"><h2 class="text-[26px] leading-tight font-extrabold">뱃살 관리<br>${level.min}분 운동</h2><p class="mt-2 text-[17px] text-white/90">${level.note}</p></div>
-              <div class="w-[132px] h-[132px] shrink-0 rounded-[18px] bg-white p-1.5">${exSvg(level === EX_LEVELS.easy ? level.moves[0] : level.moves[1], 'w-full h-full')}</div>
+              <div class="w-[132px] h-[132px] shrink-0 rounded-[18px] bg-white p-1.5">${exSvg(today[1], 'w-full h-full')}</div>
             </div>
             <button type="button" id="btnExStart" class="mt-3 w-full min-h-[60px] rounded-[16px] bg-white text-emerald-800 text-[21px] font-extrabold flex items-center justify-center gap-2"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>시작하기</button>
           </section>
           ${exWeekCard()}
           <section class="soft-card mt-3 px-4 pt-4 pb-1">
-            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">${level.list}</h2>
-            ${level.moves.map((m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`).join('')}
+            <h2 class="text-[20px] font-extrabold text-gray-900 ">${level.list}</h2>
+            <p class="mb-1 text-[16px] text-gray-600">날마다 다른 동작이 나와요</p>
+            ${today.map((m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`).join('')}
           </section>
           <p class="mt-3 px-1 text-[16px] leading-relaxed text-gray-600">배 운동만으로 뱃살만 빠지지는 않아요. 식단, 체중 기록과 함께 꾸준히 해 보세요.</p>`;
         document.getElementById('btnExStart').addEventListener('click', () => {
@@ -4501,7 +4572,7 @@
           </div>
           <div class="flex gap-1.5 mt-3" aria-hidden="true">${run.steps.map((_, i) => `<span class="flex-1 h-2.5 rounded-full ${i < run.step || (i === run.step && work) ? 'bg-emerald-600' : 'bg-gray-200'}"></span>`).join('')}</div>
           <div class="ex-stage soft-card mt-3 p-3 flex items-center justify-center">${exSvg(move, 'h-full max-w-full', 'exFigure')}</div>
-          <p class="mt-3 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : half ? '절반 했어요! · 다음 동작' : '쉬는 시간 · 다음 동작'}</p>
+          <p id="exStatus" class="mt-3 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : half ? '절반 했어요! · 다음 동작' : '쉬는 시간 · 다음 동작'}</p>
           <h1 class="text-center text-[28px] leading-tight font-extrabold text-gray-900">${move.name}</h1>
           <p class="mt-1 text-center text-[19px] text-gray-700">${move.tip}</p>
           <div class="text-center mt-1 leading-none"><span id="exCount" class="text-[76px] font-extrabold tracking-tight ${work ? 'text-emerald-700' : 'text-amber-600'}"></span><span class="text-[24px] font-bold text-gray-600 ml-1">초</span></div>
@@ -4536,7 +4607,8 @@
       function exStart() {
         exHalt();
         try { const A = window.AudioContext || window.webkitAudioContext; if (A) { exAudio = exAudio || new A(); exAudio.resume(); } } catch (e) { exAudio = null; }
-        exRun = { steps: exLevel().steps, step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0 };
+        const level = exLevel(), today = exToday(level);
+        exRun = { steps: Array.from({ length: level.rounds }, () => today).flat(), step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0 };
         exRun.tick = setInterval(exTick, 200);
         exRun.frame = requestAnimationFrame(exAnimate);
         exKeepAwake();
@@ -4548,7 +4620,13 @@
         if (run.paused) return;
         if (run.phase === 'work') run.done += Math.min(passed, run.left);
         run.left -= passed;
-        if (run.left <= 0) exAdvance(); else exPaint();
+        if (run.left <= 0) { exAdvance(); return; }
+        // one-sided moves: change sides halfway, with a sound, and the picture turns round
+        if (run.phase === 'work' && run.steps[run.step].swap && !run.swapped && run.left <= EX_WORK * 500) {
+          run.swapped = true; exCue(false);
+          document.getElementById('exStatus').textContent = '이제 반대쪽으로 바꾸세요';
+        }
+        exPaint();
       }
       function exAdvance() {
         const run = exRun;
@@ -4556,6 +4634,7 @@
           if (run.step === run.steps.length - 1) { exCue(true); exFinish(); return; }
           run.step++; run.phase = 'rest'; run.left = EX_REST * 1000; exCue(false);
         } else { run.phase = 'work'; run.left = EX_WORK * 1000; exCue(true); }
+        run.swapped = false;
         run.last = performance.now();
         renderExRun();
       }
@@ -4565,7 +4644,8 @@
         if (svg && !exRun.paused) {
           exRun.anim += Math.min(100, now - (exRun.shown || now));
           const move = exRun.steps[exRun.step];
-          svg.innerHTML = exFigure(move, exBlend(move, exRun.anim));
+          const art = exFigure(move, exBlend(move, exRun.anim));
+          svg.innerHTML = exRun.swapped ? `<g transform="translate(202 0) scale(-1 1)">${art}</g>` : art;
         }
         exRun.shown = now;
         exRun.frame = requestAnimationFrame(exAnimate);
