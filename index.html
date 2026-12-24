@@ -31,6 +31,7 @@
   <script>
     /* The Google Play app opens this same page. Play lets a personal developer account publish it only
        without the blood pressure pill check, so that app leaves the pill check out completely.
+       There, blood pressure is a plain number log next to weight: no normal/high verdicts, no advice.
        It is recognised by the Android package that opened the page, or by ?store=1 in its start address. */
     window.STORE_APP = (function () {
       var on = document.referrer.indexOf('android-app://io.github.songkong72.mealsignal') === 0
@@ -1466,9 +1467,9 @@
 
       function rateMealBp(sodium, goalSodium) {
         const ratio = goalSodium > 0 ? sodium / goalSodium : 0;
-        if (sodium >= 1500 || ratio >= 0.78) return { key: 'danger', label: '위험', pill: '혈압 위험', cls: 'badge-danger' };
-        if (sodium >= 900 || ratio >= 0.45) return { key: 'caution', label: '주의', pill: '혈압 주의', cls: 'badge-caution' };
-        return { key: 'good', label: '양호', pill: '혈압 양호', cls: 'badge-good' };
+        if (sodium >= 1500 || ratio >= 0.78) return { key: 'danger', label: '위험', pill: STORE_APP ? '나트륨 위험' : '혈압 위험', cls: 'badge-danger' };
+        if (sodium >= 900 || ratio >= 0.45) return { key: 'caution', label: '주의', pill: STORE_APP ? '나트륨 주의' : '혈압 주의', cls: 'badge-caution' };
+        return { key: 'good', label: '양호', pill: STORE_APP ? '나트륨 양호' : '혈압 양호', cls: 'badge-good' };
       }
 
       function rateMealDiet(calories, goalCalories) {
@@ -1479,6 +1480,8 @@
       }
 
       function rateBpReading(sys, dia) {
+        // The store app only shows the recorded numbers (see STORE_APP)
+        if (STORE_APP) return { key: 'plain', text: '', color: 'text-gray-900', pill: 'hidden', box: 'hidden', dot: '', msg: '' };
         if (sys >= 140 || dia >= 90) return { key: 'high', text: '높음', color: 'text-rose-600', pill: 'bg-rose-50 text-rose-700', box: 'bg-rose-50 text-rose-800', dot: 'bg-rose-500', msg: '높아요 (140/90 이상). 자주 그러면 병원과 상담하세요' };
         if (sys >= 130 || dia >= 85) return { key: 'caution', text: '주의', color: 'text-amber-600', pill: 'bg-amber-50 text-amber-700', box: 'bg-amber-50 text-amber-900', dot: 'bg-amber-500', msg: '조금 높아요 (130~139/85~89)' };
         return { key: 'ok', text: '정상', color: 'text-emerald-600', pill: 'bg-emerald-50 text-emerald-700', box: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500', msg: '정상 혈압 범위예요 (130/85 미만)' };
@@ -2219,7 +2222,7 @@
             const iso = isoOffset(n), d = w.days.find(x => x.date === iso && x.sys);
             const st = d && rateBpReading(d.sys, d.dia);
             const name = n === 0 ? '오늘' : ['일', '월', '화', '수', '목', '금', '토'][new Date(iso + 'T12:00').getDay()];
-            return `<div><p class="text-[16px] text-gray-700">${name}</p><p class="text-[18px] font-extrabold text-gray-900 my-1">${d ? d.sys : '-'}</p><p class="text-[15px] font-bold ${st ? st.pill.split(' ')[1] : 'text-gray-600'}">${st ? st.text : '없음'}</p></div>`;
+            return `<div><p class="text-[16px] text-gray-700">${name}</p><p class="text-[18px] font-extrabold text-gray-900 my-1">${d ? d.sys : '-'}</p><p class="text-[15px] font-bold ${st ? st.pill.split(' ')[1] || '' : 'text-gray-600'}">${st ? st.text || d.dia : '없음'}</p></div>`;
           }).join('');
           const medBox = todayMed ? `<div class="mt-3 rounded-2xl bg-emerald-50 text-emerald-800 px-4 py-3 flex items-center gap-2.5 text-[19px] font-extrabold">${famSvg(FAM_ICON.check, 'w-7 h-7', 3)}오늘 혈압약 드셨어요</div>`
             : usesMed ? '<div class="mt-3 rounded-2xl bg-gray-100 text-gray-800 px-4 py-3 text-[19px] font-extrabold">오늘 혈압약 기록 전</div>' : '';
@@ -2319,7 +2322,7 @@
         const sys = Number(document.getElementById('bpInSys').value);
         const dia = Number(document.getElementById('bpInDia').value);
         const box = document.getElementById('bpStatusBox');
-        if (!sys || !dia) { box.className = 'hidden'; return; }
+        if (!sys || !dia || STORE_APP) { box.className = 'hidden'; return; }
         const st = rateBpReading(sys, dia);
         box.className = `mt-4 rounded-2xl px-4 py-3 text-[17px] font-bold flex items-center gap-2 ${st.box}`;
         box.innerHTML = `<span class="w-3 h-3 rounded-full shrink-0 ${st.dot}"></span><span>${st.msg}</span>`;
@@ -2640,7 +2643,7 @@
       let bpShareRec = null;
       function bpShareText(v) {
         const [, m, d] = v.date.split('-').map(Number);
-        const lines = ['오늘 혈압이에요', `${v.sys}/${v.dia} ${rateBpReading(v.sys, v.dia).text}`];
+        const lines = ['오늘 혈압이에요', `${v.sys}/${v.dia} ${rateBpReading(v.sys, v.dia).text}`.trim()];
         if (v.pulse) lines.push(`맥박 ${v.pulse}`);
         if (!STORE_APP && medLog()[v.date]) lines.push('혈압약 먹었어요');
         lines.push(`${m}월 ${d}일 ${medTimeText(v.time)}`, '식단 신호등에서 보냄');
@@ -2681,7 +2684,7 @@
         const last3 = bpDays.slice(-3);
         const consecutive = last3.length === 3 && last3.every((v, i) => i === 0 ||
           (new Date(v.date + 'T12:00:00') - new Date(last3[i - 1].date + 'T12:00:00')) === 86400000);
-        if (consecutive && last3[2].date >= isoOffset(-1) && last3.every(v => v.sys >= 140 || v.dia >= 90)) {
+        if (!STORE_APP && consecutive && last3[2].date >= isoOffset(-1) && last3.every(v => v.sys >= 140 || v.dia >= 90)) {
           out.push({ id: 'bp-high3-' + last3[2].date, tone: 'bad', icon: 'heart', title: '혈압이 3일째 높아요',
             body: `최근 3일 혈압이 140/90 이상이에요. 병원과 상담해 보세요.`, action: 'report', actionText: '리포트 보기' });
         }
@@ -2780,7 +2783,7 @@
         }
         if (state.latestBp) {
           const bpStatus = rateBpReading(state.latestBp.sys, state.latestBp.dia);
-          document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`;
+          document.getElementById('homeBpBadge').textContent = `혈압 ${state.latestBp.sys}/${state.latestBp.dia} ${bpStatus.text}`.trim();
         } else {
           document.getElementById('homeBpBadge').textContent = '혈압 기록하기';
         }
@@ -3088,7 +3091,7 @@
 
         const fmtD = iso => { const p = iso.split('-'); return `${Number(p[1])}월 ${Number(p[2])}일`; };
         const n = v => v == null ? '-' : Number(v).toLocaleString();
-        const bpClass = (sys, dia) => { const r = rateBpReading(sys, dia); return r.text === '높음' ? 'rp-over' : r.text === '주의' ? 'rp-warn' : 'rp-ok'; };
+        const bpClass = (sys, dia) => { if (STORE_APP) return ''; const r = rateBpReading(sys, dia); return r.text === '높음' ? 'rp-over' : r.text === '주의' ? 'rp-warn' : 'rp-ok'; };
         const sodiumClass = v => v > sGoal ? 'rp-over' : v > sGoal * 0.75 ? 'rp-warn' : 'rp-ok';
         const sampleNote = hasSampleData() ? '<p class="text-[11px] text-amber-700 mt-1">※ 예시 기록이 포함되어 있습니다.</p>' : '';
 
@@ -3117,8 +3120,8 @@
           </section>
           <section class="mb-5">
             <h2 class="text-[15px] font-extrabold mb-2">2. 혈압 · 체중 기록</h2>
-            ${vitals.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>수축기</th><th>이완기</th><th>상태</th><th>체중(kg)</th></tr></thead><tbody>
-              ${vitals.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.sys ?? '-'}</td><td>${v.dia ?? '-'}</td><td class="${v.sys && v.dia ? bpClass(v.sys, v.dia) : ''}">${v.sys && v.dia ? rateBpReading(v.sys, v.dia).text : '-'}</td><td>${v.weight ?? '-'}</td></tr>`).join('')}
+            ${vitals.length ? `<table class="rp-table"><thead><tr><th>날짜</th><th>수축기</th><th>이완기</th>${STORE_APP ? '' : '<th>상태</th>'}<th>체중(kg)</th></tr></thead><tbody>
+              ${vitals.map(v => `<tr><td>${fmtD(v.date)}</td><td>${v.sys ?? '-'}</td><td>${v.dia ?? '-'}</td>${STORE_APP ? '' : `<td class="${v.sys && v.dia ? bpClass(v.sys, v.dia) : ''}">${v.sys && v.dia ? rateBpReading(v.sys, v.dia).text : '-'}</td>`}<td>${v.weight ?? '-'}</td></tr>`).join('')}
             </tbody></table>` : '<p class="text-[12px] text-gray-500">이 기간에 혈압·체중 기록이 없습니다.</p>'}
           </section>
           <section class="mb-5">
@@ -3826,8 +3829,8 @@
         // Advice
         document.getElementById('resAdviceTitle').textContent = state.userName ? `${withNim(state.userName)}을 위한 조언` : '나를 위한 한 끼 조언';
         const bpAdvice = bpR.key === 'good'
-          ? `혈압은 양호 — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
-          : `혈압은 ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 국물은 남기고 건더기 위주로 드세요.`;
+          ? `${STORE_APP ? '나트륨은' : '혈압은'} 양호 — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
+          : `${STORE_APP ? '나트륨은' : '혈압은'} ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 국물은 남기고 건더기 위주로 드세요.`;
         const remCal = Math.max(200, cGoal - totals.calories);
         const dietAdvice = dietR.key === 'good'
           ? `다이어트는 양호 — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
@@ -4110,6 +4113,7 @@
 
         // One-line summary
         const line1 = !bpAvgSt ? '이번 주 혈압 기록이 아직 없어요.'
+          : bpAvgSt.key === 'plain' ? `이번 주 혈압을 ${bpDays.length}일 기록했어요.`
           : bpAvgSt.key === 'ok' ? '이번 주 혈압은 정상이에요.'
           : bpAvgSt.key === 'caution' ? '이번 주 혈압이 조금 높아요.' : '이번 주 혈압이 높아요. 병원과 상담하세요.';
         const loggedDays = sodium.filter(v => v > 0).length;
@@ -4118,14 +4122,15 @@
           : overDays.length === 1 ? `${overDays[0].dayName}요일에만 조금 짠 음식을 드셨어요.`
           : `${overDays.length}일은 짠 음식을 많이 드셨어요.`;
         document.getElementById('repSummaryLine1').textContent = line1;
-        const sumTone = !bpAvgSt || bpAvgSt.key === 'ok' ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
+        const bpFine = !bpAvgSt || bpAvgSt.key === 'ok' || bpAvgSt.key === 'plain';
+        const sumTone = bpFine ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : bpAvgSt.key === 'caution' ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-rose-500 bg-rose-50 text-rose-900';
         document.getElementById('repSummaryCard').className = `rounded-[20px] border-2 p-4 mb-4 flex gap-3 ${sumTone}`;
         document.getElementById('repSummaryLine2').textContent = line2;
         // Icon matches the card: green heart with a check only when it's really fine
         const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/>';
         const sumIcon = document.getElementById('repSummaryIcon');
-        if (!bpAvgSt || bpAvgSt.key === 'ok') {
-          sumIcon.innerHTML = HEART + (bpAvgSt ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
+        if (bpFine) {
+          sumIcon.innerHTML = HEART + (bpAvgSt && bpAvgSt.key === 'ok' ? '<path d="m8.5 12 2.5 2.5 4.5-5"/>' : '');
           sumIcon.setAttribute('class', 'w-9 h-9 shrink-0 text-emerald-700');
         } else if (bpAvgSt.key === 'caution') {
           sumIcon.innerHTML = '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/>';
@@ -4136,9 +4141,9 @@
         }
         const TONE = { ok: 'text-emerald-800 border-emerald-300', caution: 'text-amber-700 border-amber-300', bad: 'text-rose-700 border-rose-300' };
         const chip = (t, tone) => `<span class="px-3 py-1.5 rounded-xl bg-white border-2 text-[16px] font-extrabold whitespace-nowrap ${TONE[tone]}">${t}</span>`;
-        const bpTone = !bpAvgSt ? 'ok' : bpAvgSt.key === 'ok' ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
+        const bpTone = bpFine ? 'ok' : bpAvgSt.key === 'caution' ? 'caution' : 'bad';
         document.getElementById('repSummaryChips').innerHTML =
-          (avgSys ? chip(`평균 혈압 ${avgSys}/${avgDia} (${bpAvgSt.text})`, bpTone) : '') +
+          (avgSys ? chip(`평균 혈압 ${avgSys}/${avgDia}${bpAvgSt.text ? ` (${bpAvgSt.text})` : ''}`, bpTone) : '') +
           (loggedDays ? chip(overDays.length ? `나트륨 ${overDays.length}일 목표 초과` : '나트륨 매일 목표 안', overDays.length ? 'bad' : 'ok') : '');
 
         // Tabs
@@ -4163,15 +4168,15 @@
           setText('repPanelHeading', '혈압 추이');
           setText('repPanelTitle', '이번 주 혈압 변화');
           setText('repPanelUnit', '단위 mmHg');
-          setText('repPanelSub', !bpAvgSt ? '혈압을 기록하면 여기에 그려져요' : bpAvgSt.key === 'ok' ? '최고·최저 혈압 모두 정상 범위예요' : bpAvgSt.msg);
+          setText('repPanelSub', !bpAvgSt ? '혈압을 기록하면 여기에 그려져요' : bpAvgSt.key === 'plain' ? '날짜별로 기록한 숫자예요' : bpAvgSt.key === 'ok' ? '최고·최저 혈압 모두 정상 범위예요' : bpAvgSt.msg);
           legendEl.innerHTML = legend([['#E11D48', '최고 혈압 (수축기)'], ['#10B981', '최저 혈압 (이완기)']]);
-          legendEl.insertAdjacentHTML('beforeend', '<span class="w-full text-center text-[16px] text-gray-600">점선 = 정상 기준 (최고 130 · 최저 85 미만)</span>');
-          setText('repPanelFoot', lastV ? `가장 최근 혈압: ${lastV.sys} / ${lastV.dia} mmHg (${friendlyDate(lastV.date)}${lastV.time ? ' ' + lastV.time : ''} ${rateBpReading(lastV.sys, lastV.dia).text})` : '아직 혈압 기록이 없어요');
+          if (!STORE_APP) legendEl.insertAdjacentHTML('beforeend', '<span class="w-full text-center text-[16px] text-gray-600">점선 = 정상 기준 (최고 130 · 최저 85 미만)</span>');
+          setText('repPanelFoot', lastV ? `가장 최근 혈압: ${lastV.sys} / ${lastV.dia} mmHg (${friendlyDate(lastV.date)}${lastV.time ? ' ' + lastV.time : ''}${STORE_APP ? '' : ' ' + rateBpReading(lastV.sys, lastV.dia).text})` : '아직 혈압 기록이 없어요');
           config = { type: 'line', data: { labels, datasets: [
             { data: vit.map(v => v.sys ?? null), borderColor: '#E11D48', backgroundColor: '#E11D48', pointRadius: 6, borderWidth: 3, spanGaps: true },
             { data: vit.map(v => v.dia ?? null), borderColor: '#10B981', backgroundColor: '#10B981', pointRadius: 6, borderWidth: 3, spanGaps: true }
           ] }, options: baseOpts({ min: 50, max: 165 }) };
-          config.options.plugins.limitLines = { lines: [
+          if (!STORE_APP) config.options.plugins.limitLines = { lines: [
             { v: 130, line: '#FDA4AF', text: '#BE123C' },
             { v: 85, line: '#6EE7B7', text: '#047857' }
           ] };
