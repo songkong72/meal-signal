@@ -1282,6 +1282,18 @@
     </div>
   </div>
 
+  <!-- The phone has no room left: the last change is not kept yet -->
+  <div id="modalStorage" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="modalStorageTitle">
+    <div class="modal-sheet">
+      <h3 id="modalStorageTitle" class="text-[24px] font-extrabold text-gray-900 leading-snug mb-2">저장하지 못했어요</h3>
+      <p class="text-[18px] leading-relaxed text-gray-700"><span id="storageWhy"></span> 이대로 앱을 닫으면 <strong class="text-gray-900">방금 적은 내용이 사라져요.</strong></p>
+      <p id="storageFullPhotos" class="mt-2 text-[18px] leading-relaxed text-gray-700">오래된 음식 사진을 지우면 저장돼요. 사진만 지우고 기록은 그대로 둬요. 지운 사진은 되살릴 수 없어요.</p>
+      <button type="button" id="btnStorageDrop" class="w-full min-h-[68px] mt-4 rounded-[18px] bg-emerald-700 text-white text-[20px] font-extrabold"></button>
+      <button type="button" id="btnStorageExport" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-white border border-emerald-700 text-emerald-800 text-[19px] font-bold">사진까지 파일로 보관하기</button>
+      <button type="button" data-close="modalStorage" class="w-full min-h-[60px] mt-2.5 rounded-[18px] bg-gray-100 text-gray-800 text-[19px] font-bold">나중에 하기</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="aiBusy" class="hidden fixed inset-0 z-[90] bg-black/40 flex items-center justify-center">
     <div class="bg-white rounded-2xl px-6 py-5 text-center shadow-xl">
@@ -1333,16 +1345,19 @@
         const parts = iso.split('-');
         return `${Number(parts[1])}/${Number(parts[2])}`;
       }
-      const TODAY_ISO = isoOffset(0);
-      const YESTERDAY_ISO = isoOffset(-1);
-      const WEEK_DATES = (() => {
+      /* The app can stay open past midnight: refreshToday() moves these on */
+      let TODAY_ISO, YESTERDAY_ISO, WEEK_DATES;
+      function setToday() {
+        TODAY_ISO = isoOffset(0);
+        YESTERDAY_ISO = isoOffset(-1);
         const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
         const mondayOffset = -((new Date().getDay() + 6) % 7);
-        return dayNames.map((day, i) => {
+        WEEK_DATES = dayNames.map((day, i) => {
           const date = isoOffset(mondayOffset + i);
           return { date, day, num: Number(date.split('-')[2]) };
         });
-      })();
+      }
+      setToday();
 
       /* High-craft inline SVG meal visuals (fallback when user hasn't uploaded a real photo) */
       function getMealSvg(kind) {
@@ -1699,18 +1714,59 @@
         return buildDefaultState();
       }
 
-      function saveState() {
+      /* Returns false when the phone could not keep the records. The person is told (modalStorage)
+         and the "저장했어요" message that callers show right after is held back. */
+      let saveFailed = false, holdToast = false;
+      let storageBlocked = false; // the browser refuses to store anything (not a full phone)
+      function writeState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveFailed = false;
         } catch (e) {
-          /* ignore storage quota errors */
+          saveFailed = true;
+          storageBlocked = !/quota/i.test(e.name);
+        }
+        return !saveFailed;
+      }
+      function saveState() {
+        if (!writeState()) {
+          holdToast = true; setTimeout(() => { holdToast = false; }, 0);
+          openStorageFull();
         }
         familyChanged(); // linked family sees the new reading
         backupChanged();
+        return !saveFailed;
       }
 
-      (function fillMonthSelect() {
+      /* ===== Phone storage is full =====
+         The new record is still in memory. Meal photos take nearly all the space, so the person
+         may let the oldest ones go; the records themselves always stay. */
+      function mealsWithPhoto() { // oldest first
+        return state.meals.filter(m => m.photoDataUrl)
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      }
+      function photosToDrop() { return Math.ceil(mealsWithPhoto().length / 3); }
+      function openStorageFull() {
+        const n = storageBlocked ? 0 : photosToDrop();
+        document.getElementById('storageWhy').textContent = storageBlocked
+          ? '이 브라우저가 기록 저장을 막고 있어요.' : '앱이 쓸 수 있는 저장 공간이 꽉 찼어요.';
+        document.getElementById('storageFullPhotos').classList.toggle('hidden', !n);
+        document.getElementById('btnStorageDrop').classList.toggle('hidden', !n);
+        document.getElementById('btnStorageDrop').textContent = `오래된 음식 사진 ${n}장 지우기`;
+        openModal('modalStorage');
+      }
+      function dropOldPhotos() {
+        const n = photosToDrop();
+        mealsWithPhoto().slice(0, n).forEach(m => { m.photoDataUrl = null; });
+        if (!saveState()) return; // still full: the sheet now offers the next ones
+        closeModal('modalStorage');
+        if (['home', 'history'].includes(activeTab)) switchScreen(activeTab);
+        showToast(`저장했어요. 오래된 사진 ${n}장을 지웠어요`);
+      }
+
+      function fillMonthSelect() {
         const sel = document.getElementById('historyMonthSelect');
+        sel.textContent = '';
         const now = new Date();
         for (let i = 0; i < 3; i++) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -1719,7 +1775,8 @@
           opt.textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월`;
           sel.appendChild(opt);
         }
-      })();
+      }
+      fillMonthSelect();
 
       let state = loadState();
       let activeTab = 'home';
@@ -1733,6 +1790,7 @@
       /* Toast Helper */
       let toastTimer = null;
       function showToast(msg, icon = '✅') {
+        if (holdToast) return; // the records were not saved: modalStorage says so
         const el = document.getElementById('toast');
         document.getElementById('toastMsg').textContent = msg;
         document.getElementById('toastIcon').textContent = icon;
@@ -2717,8 +2775,9 @@
           delete today.photoId; delete today.photoThumb;
         }
         if (oldPhoto && oldPhoto !== today.photoId) PhotoStore.del(oldPhoto).catch(() => {});
-        saveState();
+        const saved = saveState();
         switchScreen('home');
+        if (!saved) return; // modalStorage is open
         if (familySharing()) showToast(`혈압 ${sys}/${dia} 저장했어요. 가족도 볼 수 있어요`, '🩺');
         else if (navigator.share) openBpShare(today);
         else showToast(weight !== null ? `혈압 ${sys}/${dia} · 체중 ${weight}kg 저장했어요` : `혈압 ${sys}/${dia} 저장했어요`, '🩺');
@@ -3534,7 +3593,7 @@
       /* After a restore the numbers are there at once and photos follow, also after the app was closed halfway */
       let bkFilling = false;
       async function bkFill() {
-        if (!bkActive() || bkFilling) return;
+        if (!bkActive() || bkFilling || saveFailed) return; // no room: more photos would not fit
         bkFilling = true;
         const spots = () => [...state.meals.map(m => [m, 'photoDataUrl']), ...state.vitalsHistory.map(v => [v, 'photoThumb'])]
           .filter(([rec, f]) => rec[f + 'Ref']);
@@ -3550,7 +3609,7 @@
               if (pic && !rec[f]) rec[f] = pic;
               delete rec[f + 'Ref'];
             });
-            if (i % 5 === 4 || i === refs.length - 1) saveState();
+            if ((i % 5 === 4 || i === refs.length - 1) && !saveState()) break;
           }
           if (refs.length && ['home', 'history'].includes(activeTab)) switchScreen(activeTab);
           if (bk.pull) {
@@ -4831,6 +4890,8 @@
           e.target.value = '';
         });
         document.getElementById('btnExportData').addEventListener('click', exportData);
+        document.getElementById('btnStorageDrop').addEventListener('click', dropOldPhotos);
+        document.getElementById('btnStorageExport').addEventListener('click', exportData);
         document.getElementById('btnOpenPrintReport').addEventListener('click', openPrintReport);
         document.querySelectorAll('[data-rep-tab]').forEach(btn => btn.addEventListener('click', () => {
           repTab = btn.dataset.repTab; renderReport();
@@ -5003,8 +5064,33 @@
         });
       }
 
+      /* A new day began while the app was open: records must go under the new date.
+         Dates move on at once; the screen follows a moment later, so a tap in progress is not cut off.
+         Numbers and food being typed in are left alone. */
+      function refreshToday() {
+        const before = TODAY_ISO;
+        if (isoOffset(0) === before) return;
+        setToday();
+        fillMonthSelect();
+        if (histSelectedDate === before) histSelectedDate = TODAY_ISO;
+        if (medPicked === before) { medPicked = TODAY_ISO; medMonth = TODAY_ISO.slice(0, 7); }
+        setTimeout(() => {
+          refreshNotifDot();
+          if (activeTab === 'home') renderHome();
+          else if (activeTab === 'history') renderHistory();
+          else if (activeTab === 'report') renderReport();
+          else if (activeTab === 'exercise' && exView === 'menu') renderExercise();
+          else if (activeTab === 'med') renderMedCalendar();
+          else if (activeTab === 'bp') renderMedToday();
+        }, 0);
+      }
+      document.addEventListener('click', refreshToday, true); // before any button does its work
+      document.addEventListener('submit', refreshToday, true);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
+
       /* Update status clock */
       function tickClock() {
+        refreshToday();
         const el = document.getElementById('statusClock');
         if (el) el.textContent = getCurrentHHMM();
         const dateEl = document.getElementById('homeDateLabel');
