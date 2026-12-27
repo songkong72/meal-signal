@@ -1945,6 +1945,13 @@
         const local = location.protocol === 'http:' && (h === 'localhost' || h.endsWith('.localhost') || h === '127.0.0.1');
         return local ? location.origin : familyOn() ? FAMILY_SERVER_URL : '';
       }
+      const GOOGLE_CLIENT_ID = '1099406431168-4q7r02f9b51v5jv5ee8afhlktp2ondp1.apps.googleusercontent.com';
+      function backupServerUrl() {
+        if (STORE_APP) return ''; // Google Play app: no automatic backup or Google login
+        const h = location.hostname;
+        const local = location.protocol === 'http:' && (h === 'localhost' || h.endsWith('.localhost') || h === '127.0.0.1');
+        return local ? location.origin : FAMILY_SERVER_URL;
+      }
       /* This phone only: secret = this phone's key, info = { linkId: { label, phone } },
          viewers / watching = the last answer from the server (shown while offline),
          seen = the warnings already looked at (no red dot for them) */
@@ -3437,12 +3444,13 @@
       /* This phone only: device = this phone's id, sent = what the server already has,
          stop = 'moved' (another phone took over), 'gone' (the server has no such backup)
          or 'lost' (this phone's records were wiped: do not send that over the backup) */
-      const BK_EMPTY = { code: '', device: '', sent: '', at: 0, stop: '', full: false };
+      const BK_EMPTY = { code: '', device: '', sent: '', at: 0, stop: '', full: false, email: '' };
       let bk = (() => {
         try { return { ...BK_EMPTY, ...JSON.parse(localStorage.getItem(BACKUP_KEY) || '{}') }; } catch (e) { return { ...BK_EMPTY }; }
       })();
       function saveBk() { try { localStorage.setItem(BACKUP_KEY, JSON.stringify(bk)); } catch (e) {} }
-      const bkActive = () => !!familyServerUrl() && !!bk.code && !bk.stop;
+      const bkActive = () => !!backupServerUrl() && !!bk.code && !bk.stop;
+      const bkIsGoogle = () => typeof bk.code === 'string' && bk.code.startsWith('g.');
       const bkShow = code => code.replace(/(\d{4})(?=\d)/g, '$1 ');
 
       async function bkCall(action, body = {}, code = bk.code) {
@@ -3450,7 +3458,7 @@
           bk.device = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
           saveBk();
         }
-        const res = await fetch(`${familyServerUrl()}/backup/${action}`, {
+        const res = await fetch(`${backupServerUrl()}/backup/${action}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(code ? { Authorization: `Bearer ${code}` } : {}) },
           body: JSON.stringify({ device: bk.device, ...body }),
@@ -3458,6 +3466,96 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { const err = new Error(data.error || 'failed'); err.status = res.status; throw err; }
         return data;
+      }
+
+      let gsiLoadPromise = null;
+      function loadGoogleGsi() {
+        if (STORE_APP || !GOOGLE_CLIENT_ID) return Promise.resolve(false);
+        if (window.google?.accounts?.id) return Promise.resolve(true);
+        if (!gsiLoadPromise) {
+          gsiLoadPromise = new Promise(resolve => {
+            const s = document.createElement('script');
+            s.src = 'https://accounts.google.com/gsi/client';
+            s.async = true;
+            s.onload = () => resolve(!!window.google?.accounts?.id);
+            s.onerror = () => { gsiLoadPromise = null; resolve(false); };
+            document.head.appendChild(s);
+          });
+        }
+        return gsiLoadPromise;
+      }
+
+      let pendingGoogleToken = '';
+      let pendingGoogleInfo = null;
+      async function applyGoogleRestore(got) {
+        const next = JSON.parse(got.state);
+        if (!next || !Array.isArray(next.meals) || !next.goals || !Array.isArray(next.vitalsHistory)) throw new Error('bad backup');
+        state = next;
+        state.nameAsked = true;
+        bk = { ...BK_EMPTY, device: bk.device, code: got.code, email: got.email || '', at: got.at, pull: true };
+        saveBk();
+        saveState();
+        closeModal('modalBackup'); closeModal('modalName'); closeModal('modalGoals');
+        switchScreen('home');
+        showToast(got.photos?.length ? '구글 계정에서 기록을 되살렸어요. 사진도 곧 나와요' : '구글 계정에서 기록을 되살렸어요', '✅');
+        bkFill();
+      }
+      async function runGoogleBackup(idToken, mode) {
+        if (!idToken || bkWorking) return;
+        bkWorking = true;
+        try {
+          pendingGoogleToken = idToken;
+          const res = await bkCall('google', { idToken, mode }, '');
+          if (res.status === 'ready') {
+            pendingGoogleToken = '';
+            pendingGoogleInfo = null;
+            bk = { ...BK_EMPTY, device: bk.device, code: res.code, email: res.email || '' };
+            saveBk();
+            bkView = 'main';
+            renderBackup();
+            backupChanged(0);
+            showToast('구글 계정 자동 백업을 켰어요', '✅');
+          } else if (res.status === 'exists') {
+            pendingGoogleInfo = { email: res.email || '', at: res.at };
+            bkView = 'gExists';
+            renderBackup();
+          } else if (res.status === 'restored') {
+            pendingGoogleToken = '';
+            pendingGoogleInfo = null;
+            await applyGoogleRestore(res);
+          }
+        } catch (err) {
+          if (err.message === 'empty') showToast('이 구글 계정에 백업된 기록이 없어요', '⚠️');
+          else if (err.status === 401) showToast('구글 로그인 확인에 실패했어요. 다시 눌러 주세요', '⚠️');
+          else bkFail(err);
+        } finally {
+          bkWorking = false;
+        }
+      }
+      async function mountGoogleBtn(containerId, mode) {
+        const host = document.getElementById(containerId);
+        if (!host) return;
+        const ok = await loadGoogleGsi();
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        if (!ok) {
+          el.innerHTML = '<p class="text-[15px] text-center text-gray-500 py-2">구글 로그인을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';
+          return;
+        }
+        el.innerHTML = '';
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: resp => { if (resp?.credential) runGoogleBackup(resp.credential, mode); },
+        });
+        window.google.accounts.id.renderButton(el, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: mode === 'restore' ? 'signin_with' : 'continue_with',
+          locale: 'ko',
+          width: Math.min(340, Math.max(240, el.clientWidth || 300)),
+        });
       }
 
       const bkIds = new Map(); // photo -> its id, so each photo is hashed once
@@ -3599,41 +3697,56 @@
       function renderBackup() {
         const box = document.getElementById('backupBody');
         const title = document.getElementById('modalBackupTitle');
-        title.textContent = { code: '복구 번호', restore: '기록 되살리기', off: '백업을 끌까요?' }[bkView] || '자동 백업';
+        title.textContent = { code: '복구 번호', restore: '기록 되살리기', off: '백업을 끌까요?', gExists: '백업된 기록이 있어요' }[bkView] || '자동 백업';
         if (bkView === 'code') {
           box.innerHTML = bkText('백업을 켰어요. 폰을 바꾸거나 기록이 지워졌을 때 <strong>이 번호로 되살려요.</strong>') + bkNumber()
             + bkText('종이에 적거나 사진으로 찍어 두세요. 번호를 잃어버리면 되살릴 수 없고, 번호를 아는 사람은 기록을 볼 수 있어요.', 'mt-3 text-gray-700')
             + bkBig('noted', '적어 뒀어요');
+        } else if (bkView === 'gExists') {
+          const who = pendingGoogleInfo?.email ? `<strong>${esc(pendingGoogleInfo.email)}</strong>` : '이 구글 계정';
+          const when = pendingGoogleInfo?.at ? ` (${bkWhen(pendingGoogleInfo.at)})` : '';
+          box.innerHTML = bkText(`${who}에 이미 백업된 기록이 있어요${when}.`)
+            + (hasOwnRecords() ? bkText('되살리면 이 폰의 기록이 백업된 기록으로 바뀌어요.', 'mt-2 font-bold text-rose-700') : '')
+            + bkBig('gRestore', '백업된 기록 되살리기')
+            + bkBig('gOverwrite', '지금 이 폰 기록으로 새로 백업', BK_PLAIN)
+            + '<button type="button" data-bk="main" class="w-full min-h-[48px] mt-2 text-[17px] font-bold text-gray-600">취소</button>';
         } else if (bkView === 'restore') {
-          box.innerHTML = bkText('적어 둔 복구 번호 12자리를 넣어 주세요.')
-            + `<input id="inputBackupCode" type="text" inputmode="numeric" autocomplete="off" aria-label="복구 번호 12자리" placeholder="0000 0000 0000" class="w-full min-h-[68px] mt-3 px-2 rounded-[18px] border-2 border-gray-400 text-center text-[28px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />`
+          box.innerHTML = bkText('구글 계정으로 백업했다면 아래 버튼으로 바로 되살려요.')
+            + `<div id="gRestoreBtn" class="mt-3 min-h-[48px] flex justify-center items-center"><span class="text-[15px] text-gray-500">구글 로그인 불러오는 중…</span></div>`
             + (hasOwnRecords() ? bkText('이 폰에 지금 있는 기록은 지워지고, 불러온 기록으로 바뀌어요.', 'mt-3 font-bold text-rose-700') : '')
-            + bkBig('open', '되살리기');
+            + `<details class="mt-4 pt-3 border-t border-gray-200"><summary class="text-[16px] font-bold text-gray-600 cursor-pointer">복구 번호 12자리로 되살리기</summary>`
+            + `<input id="inputBackupCode" type="text" inputmode="numeric" autocomplete="off" aria-label="복구 번호 12자리" placeholder="0000 0000 0000" class="w-full min-h-[64px] mt-3 px-2 rounded-[18px] border-2 border-gray-400 text-center text-[26px] font-extrabold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />`
+            + bkBig('open', '번호로 되살리기') + '</details>';
+          mountGoogleBtn('gRestoreBtn', 'restore');
         } else if (bkView === 'off') {
           box.innerHTML = bkText('서버에 있는 백업이 <strong>모두 지워져요.</strong> 이 폰의 기록은 그대로 남아요.')
             + bkBig('main', '계속 백업하기') + bkBig('drop', '끄고 지우기', 'bg-white border-2 border-rose-600 text-rose-700');
         } else if (bk.stop) {
           box.innerHTML = bk.stop === 'lost'
-            ? bkText('이 폰의 기록이 지워졌어요. 서버에 있는 백업으로 되살릴 수 있어요.') + bkBig('back', '되살리기') + bkBig('reset', '새로 시작하기', BK_PLAIN)
+            ? bkText('이 폰의 기록이 지워졌어요. 서버에 있는 백업으로 되살릴 수 있어요.') + (bkIsGoogle() ? `<div id="gRecoverBtn" class="mt-3 min-h-[48px] flex justify-center items-center"></div>` : bkBig('back', '되살리기')) + bkBig('reset', '새로 시작하기', BK_PLAIN)
             : bkText(bk.stop === 'moved'
             ? '다른 폰에서 기록을 되살려서, 이 폰의 백업은 멈췄어요. 이제 그 폰의 기록이 백업돼요.'
             : '서버에 이 폰의 백업이 없어요. 다시 켜면 새로 백업해요.') + bkBig('reset', '이 폰도 새로 백업하기');
+          if (bk.stop === 'lost' && bkIsGoogle()) mountGoogleBtn('gRecoverBtn', 'restore');
         } else if (bk.code) {
           const vitals = state.vitalsHistory.filter(v => !isSampleVital(v)), meals = state.meals.filter(m => !isSampleMeal(m));
           const late = bkNote === 'wait';
           const head = late ? '인터넷이 연결되면 백업해요' : bkNote || (bk.sent ? '모두 백업됐어요' : '백업하는 중이에요');
           const row = (name, val) => `<div class="flex justify-between gap-3 py-2.5 border-t border-gray-200 text-[18px]"><span class="text-gray-600">${name}</span><strong class="text-gray-900">${val}</strong></div>`;
           box.innerHTML = `<p id="backupState" role="status" class="mb-3 px-4 py-4 rounded-[18px] text-[20px] font-extrabold ${late ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-800'}">${head}</p>`
+            + (bkIsGoogle() && bk.email ? row('구글 계정', esc(bk.email)) : '')
             + (bk.at ? row('마지막 백업', bkWhen(bk.at)) : '')
             + row('혈압 · 체중', `${vitals.length}일`) + row('식단', `${meals.length}번`)
             + (bk.full ? bkText('보관할 수 있는 사진이 가득 찼어요. 숫자 기록은 계속 백업돼요.', 'mt-2 font-bold text-amber-900') : '')
-            + bkBig('code', '복구 번호 보기', 'bg-white border border-emerald-700 text-emerald-700')
+            + (bkIsGoogle() ? '' : bkBig('code', '복구 번호 보기', 'bg-white border border-emerald-700 text-emerald-700'))
             + '<button type="button" data-bk="off" class="w-full min-h-[52px] mt-2 text-[18px] font-bold text-gray-600">백업 끄기</button>';
         } else {
-          box.innerHTML = bkText('한 번만 켜면 기록이 저절로 보관돼요. 폰을 바꾸거나 기록이 지워져도 되살릴 수 있어요.')
-            + `<div class="mt-3 p-4 rounded-[18px] bg-gray-100 text-[17px] leading-relaxed text-gray-800"><strong>서버에 보관하는 것</strong><br>이름, 혈압, 맥박, 체중, ${STORE_APP && !Object.keys(medLog()).length ? '' : '혈압약, '}식단, 하루 목표, 음식·혈압계 사진<br>끄면 바로 지워요. <a href="privacy.html" target="_blank" rel="noopener" class="font-bold text-emerald-700 underline">자세히</a></div>`
-            + bkBig('on', '동의하고 켜기')
-            + bkBig('restore', '전에 쓰던 기록 되살리기', BK_PLAIN);
+          box.innerHTML = bkText('구글 계정으로 한 번만 켜면 기록이 저절로 보관돼요. 폰을 바꿔도 로그인 한 번으로 되살릴 수 있어요.')
+            + `<div class="mt-3 p-4 rounded-[18px] bg-gray-100 text-[16px] leading-relaxed text-gray-800"><strong>서버에 보관하는 것</strong><br>이름, 혈압, 맥박, 체중, 혈압약, 식단, 하루 목표, 음식·혈압계 사진<br>끄면 바로 지워요. <a href="privacy.html" target="_blank" rel="noopener" class="font-bold text-emerald-700 underline">자세히</a></div>`
+            + `<div id="gBackupBtn" class="mt-4 min-h-[48px] flex justify-center items-center"><span class="text-[15px] text-gray-500">구글 로그인 불러오는 중…</span></div>`
+            + bkBig('restore', '전에 쓰던 기록 되살리기', BK_PLAIN)
+            + '<button type="button" data-bk="on" class="w-full min-h-[48px] mt-1 text-[16px] font-bold text-gray-500">구글 계정 없이 복구 번호로 켜기</button>';
+          mountGoogleBtn('gBackupBtn', 'start');
         }
       }
       /* Background progress: never redraw a sheet somebody is typing in */
@@ -3668,7 +3781,7 @@
         bkFill();
       }
       function setupBackup() {
-        if (!familyServerUrl()) return;
+        if (!backupServerUrl()) return;
         document.getElementById('btnBackupOpen').classList.remove('hidden');
         document.getElementById('btnBackupOpen').addEventListener('click', () => { closeModal('modalGoals'); openBackup(); });
         document.getElementById('btnNameRestore').classList.remove('hidden');
@@ -3686,6 +3799,16 @@
             saveBk();
             go('code')();
             backupChanged(0);
+          },
+          gRestore: async () => {
+            if (!pendingGoogleToken) { go('restore')(); return; }
+            bkWorking = false;
+            await runGoogleBackup(pendingGoogleToken, 'restore');
+          },
+          gOverwrite: async () => {
+            if (!pendingGoogleToken) { go('main')(); return; }
+            bkWorking = false;
+            await runGoogleBackup(pendingGoogleToken, 'overwrite');
           },
           open: bkOpen,
           drop: async () => {

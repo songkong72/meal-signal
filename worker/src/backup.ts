@@ -17,6 +17,7 @@ import { DurableObject } from "cloudflare:workers";
 
 export interface BackupEnv {
   BACKUP: DurableObjectNamespace<BackupVault>;
+  GOOGLE_CLIENT_ID?: string;
 }
 
 const KEEP_MS = 365 * 24 * 60 * 60_000; // a backup nobody has used for this long is deleted
@@ -71,9 +72,65 @@ export class BackupVault extends DurableObject<BackupEnv> {
     return true;
   }
 
+  /** Google account sign-in for a vault keyed by Google sub hash. */
+  async googleAuth(device: string, mode: "start" | "restore" | "overwrite"): Promise<Reply> {
+    const now = Date.now();
+    const token = newHexToken();
+    const saveToken = () => {
+      this.sql.exec("CREATE TABLE IF NOT EXISTS session (one INTEGER PRIMARY KEY CHECK (one = 1), token TEXT NOT NULL)");
+      this.sql.exec("INSERT OR REPLACE INTO session (one, token) VALUES (1, ?)", token);
+    };
+    const ensureTables = () => {
+      this.sql.exec("CREATE TABLE IF NOT EXISTS vault (one INTEGER PRIMARY KEY CHECK (one = 1), device TEXT NOT NULL, state TEXT, at INTEGER)");
+      this.sql.exec("CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, data TEXT NOT NULL, size INTEGER NOT NULL)");
+    };
+
+    if (mode === "restore") {
+      if (!this.has("vault")) return fail(404, "empty");
+      const row = this.sql.exec<{ device: string; state: string | null; at: number | null }>("SELECT device, state, at FROM vault").one();
+      if (!row.state) return fail(404, "empty");
+      this.sql.exec("UPDATE vault SET device = ?", device);
+      saveToken();
+      await this.ctx.storage.setAlarm(now + KEEP_MS);
+      return ok({ status: "restored", token, state: row.state, photos: this.photoIds(), at: row.at });
+    }
+
+    if (mode === "overwrite") {
+      ensureTables();
+      this.sql.exec("DELETE FROM photos");
+      this.sql.exec("INSERT OR REPLACE INTO vault (one, device, state, at) VALUES (1, ?, NULL, NULL)", device);
+      saveToken();
+      await this.ctx.storage.setAlarm(now + KEEP_MS);
+      return ok({ status: "ready", token });
+    }
+
+    // mode === "start"
+    if (this.has("vault")) {
+      const row = this.sql.exec<{ device: string; state: string | null; at: number | null }>("SELECT device, state, at FROM vault").one();
+      if (row.state) {
+        if (row.device === device) {
+          saveToken();
+          await this.ctx.storage.setAlarm(now + KEEP_MS);
+          return ok({ status: "ready", token, at: row.at });
+        }
+        return ok({ status: "exists", at: row.at });
+      }
+    }
+    ensureTables();
+    this.sql.exec("INSERT OR REPLACE INTO vault (one, device, state, at) VALUES (1, ?, NULL, NULL)", device);
+    saveToken();
+    await this.ctx.storage.setAlarm(now + KEEP_MS);
+    return ok({ status: "ready", token });
+  }
+
   /** null = there is no backup with this number. */
-  async handle(action: string, body: Record<string, unknown>): Promise<Reply | null> {
+  async handle(action: string, body: Record<string, unknown>, googleToken?: string): Promise<Reply | null> {
     if (!this.has("vault")) return null;
+    if (googleToken) {
+      if (!this.has("session")) return fail(401, "wrong token");
+      const s = this.sql.exec<{ token: string }>("SELECT token FROM session").toArray()[0];
+      if (!s || s.token !== googleToken) return fail(409, "moved");
+    }
     const now = Date.now();
     const row = this.sql.exec<{ device: string; state: string | null; at: number | null }>("SELECT device, state, at FROM vault").one();
     if (action === "open") {
@@ -128,10 +185,27 @@ function newCode(): string {
   return code;
 }
 
+function newHexToken(): string {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function vaultOf(env: BackupEnv, code: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("meal-signal-backup:" + code));
-  const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hash = await sha256Hex("meal-signal-backup:" + code);
   return env.BACKUP.get(env.BACKUP.idFromName("vault:" + hash), { locationHint: "apac" });
+}
+
+async function verifyGoogleToken(idToken: string, expectedAud: string): Promise<{ sub: string; email: string } | null> {
+  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+  if (!res.ok) return null;
+  const info = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!info || info.aud !== expectedAud || typeof info.sub !== "string" || !info.sub) return null;
+  if (info.email_verified !== "true" && info.email_verified !== true) return null;
+  return { sub: info.sub, email: typeof info.email === "string" ? info.email : "" };
 }
 
 /** Handles POST /backup/<action>. */
@@ -142,11 +216,44 @@ export async function handleBackup(request: Request, env: BackupEnv): Promise<Re
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const gate = env.BACKUP.get(env.BACKUP.idFromName("gate:" + ip), { locationHint: "apac" });
 
-  const code = /^Bearer (\d{12})$/.exec(request.headers.get("Authorization") ?? "")?.[1];
-  if (!code && action !== "create") return send(fail(401, "no key"));
   if (Number(request.headers.get("Content-Length") ?? 0) > 6_000_000) return send(fail(413, "too big"));
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object" || !isDevice(body.device)) return send(fail(400, "bad request"));
+
+  if (action === "google") {
+    if (!env.GOOGLE_CLIENT_ID) return send(fail(503, "google not configured"));
+    const idToken = typeof body.idToken === "string" ? body.idToken : "";
+    const mode = body.mode === "restore" || body.mode === "overwrite" ? body.mode : "start";
+    if (!idToken || idToken.length > 8000) return send(fail(400, "bad request"));
+    if (await gate.tooMany("fail")) return send(fail(429, "too many tries"));
+    const verified = await verifyGoogleToken(idToken, env.GOOGLE_CLIENT_ID);
+    if (!verified) {
+      await gate.count("fail");
+      return send(fail(401, "invalid google token"));
+    }
+    const vaultHash = await sha256Hex("meal-signal-google:" + verified.sub);
+    const vault = env.BACKUP.get(env.BACKUP.idFromName("google:" + vaultHash), { locationHint: "apac" });
+    const reply = (await vault.googleAuth(body.device, mode)) as Reply;
+    if (reply.status !== 200) return send(reply);
+    const resBody: Record<string, unknown> = { ...(reply.body as Record<string, unknown>), email: verified.email };
+    if (typeof resBody.token === "string") {
+      resBody.code = `g.${vaultHash}.${resBody.token}`;
+      delete resBody.token;
+    }
+    return send(ok(resBody));
+  }
+
+  const auth = request.headers.get("Authorization") ?? "";
+  const code = /^Bearer (\d{12})$/.exec(auth)?.[1];
+  const gMatch = /^Bearer g\.([0-9a-f]{64})\.([0-9a-f]{32})$/.exec(auth);
+  if (!code && !gMatch && action !== "create") return send(fail(401, "no key"));
+
+  if (gMatch) {
+    const [, vaultHash, gToken] = gMatch;
+    const vault = env.BACKUP.get(env.BACKUP.idFromName("google:" + vaultHash), { locationHint: "apac" });
+    const reply = (await vault.handle(action, body, gToken)) as Reply | null;
+    return send(reply ?? fail(404, "wrong code"));
+  }
 
   if (!code || action === "create") {
     if (await gate.tooMany("new")) return send(fail(429, "too many tries"));

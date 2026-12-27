@@ -5,6 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ALLOWED_ORIGINS = "https://songkong72.github.io"
+GOOGLE_CLIENT_ID = "1099406431168-4q7r02f9b51v5jv5ee8afhlktp2ondp1.apps.googleusercontent.com"
 
 # The Gemini API key is a secret, never put it here:
 #   npx wrangler secret put GEMINI_API_KEY
