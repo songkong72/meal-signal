@@ -534,16 +534,16 @@
           <button type="button" id="homeNutriCard" aria-label="오늘 먹은 영양성분 · 눌러서 목표 수정" class="soft-card mt-3 w-full px-5 py-4 space-y-3 text-left">
             <h2 class="text-[20px] font-extrabold text-gray-900">오늘 먹은 영양성분</h2>
             <div>
-              <div class="flex items-baseline justify-between text-[18px] text-gray-800">
-                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span><span><span class="home-tight-only">오늘 </span>나트륨</span></span>
-                <span class="whitespace-nowrap"><strong id="heroSodium" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroSodiumGoal" class="text-[16px] text-gray-500">/ 2,000mg</span></span>
+              <div class="flex items-center justify-between gap-2 text-[18px] text-gray-800">
+                <span class="font-semibold flex items-center gap-1.5 min-w-0"><span class="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></span><span class="whitespace-nowrap"><span class="home-tight-only">오늘 </span>나트륨</span><span id="heroSodiumPill" class="hidden px-2 py-0.5 rounded-full text-[13px] font-extrabold whitespace-nowrap"></span></span>
+                <span class="whitespace-nowrap shrink-0"><strong id="heroSodium" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroSodiumGoal" class="text-[16px] text-gray-500">/ 2,000mg</span></span>
               </div>
               <div class="mt-2 h-3 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroSodiumBar" class="h-full rounded-full bg-amber-500" style="width:0%"></div></div>
             </div>
             <div>
-              <div class="flex items-baseline justify-between text-[18px] text-gray-800">
-                <span class="font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span><span><span class="home-tight-only">오늘 </span>칼로리</span></span>
-                <span class="whitespace-nowrap"><strong id="heroCalorie" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroCalorieGoal" class="text-[16px] text-gray-500">/ 1,600kcal</span></span>
+              <div class="flex items-center justify-between gap-2 text-[18px] text-gray-800">
+                <span class="font-semibold flex items-center gap-1.5 min-w-0"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span><span class="whitespace-nowrap"><span class="home-tight-only">오늘 </span>칼로리</span><span id="heroCaloriePill" class="hidden px-2 py-0.5 rounded-full text-[13px] font-extrabold whitespace-nowrap"></span></span>
+                <span class="whitespace-nowrap shrink-0"><strong id="heroCalorie" class="text-[24px] font-extrabold text-gray-900">0</strong> <span id="heroCalorieGoal" class="text-[16px] text-gray-500">/ 1,600kcal</span></span>
               </div>
               <div class="mt-2 h-3 rounded-full bg-gray-200/80 overflow-hidden"><div id="heroCalorieBar" class="h-full rounded-full bg-emerald-500" style="width:0%"></div></div>
             </div>
@@ -739,12 +739,12 @@
 
         <div id="resultFoodGrid" class="flex flex-col gap-2.5"></div>
 
-        <section class="soft-card p-4 mt-3.5 flex gap-3">
-          <svg class="w-7 h-7 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/></svg>
-          <div class="min-w-0 flex-1">
-            <h3 id="resAdviceTitle" class="text-[18px] font-extrabold text-emerald-800 mb-1">나를 위한 한 끼 조언</h3>
-            <div id="resAdviceBody" class="text-[17px] text-gray-800 leading-relaxed space-y-2"></div>
+        <section class="soft-card p-4 mt-3.5 space-y-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-6 h-6 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/></svg>
+            <h3 id="resAdviceTitle" class="text-[19px] font-extrabold text-emerald-800">나를 위한 한 끼 조언</h3>
           </div>
+          <div id="resAdviceBody" class="text-[17px] text-gray-800 leading-snug space-y-2.5"></div>
         </section>
 
         <details id="resDetails" class="mt-3">
@@ -1086,57 +1086,57 @@
   <!-- Add/Edit Menu Item Modal -->
   <div id="modalAddItem" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddItemTitle">
     <div class="modal-sheet">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="modalAddItemTitle" class="text-[17px] font-extrabold text-gray-900">음식 추가</h3>
-        <button type="button" data-close="modalAddItem" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 id="modalAddItemTitle" class="text-[22px] font-extrabold text-gray-900">음식 추가</h3>
+        <button type="button" data-close="modalAddItem" aria-label="닫기" class="w-11 h-11 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-[18px] font-bold">✕</button>
       </div>
       <div>
-        <input id="foodSearchInput" type="search" autocomplete="off" aria-label="음식 검색" placeholder="먹은 음식 검색 (예: 김치찌개, 라면)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-[14px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-        <div id="foodSearchResults" class="mt-2 max-h-64 overflow-y-auto"></div>
-        <p class="text-[14px] text-gray-400 mt-2 leading-relaxed">누르면 바로 1인분으로 담겨요. 양과 국물은 결과 화면의 음식 카드에서 바꿀 수 있어요. 값은 1인분 근사치예요.</p>
-        <button type="button" id="btnAddFoodDone" class="w-full mt-3 py-3 rounded-xl bg-emerald-500 text-white text-[14px] font-extrabold hover:bg-emerald-600 transition">완료</button>
+        <input id="foodSearchInput" type="search" autocomplete="off" aria-label="음식 검색" placeholder="음식 이름 검색 (예: 김치찌개)" class="w-full min-h-[54px] px-4 rounded-[16px] border-2 border-emerald-500 bg-emerald-50/40 text-[18px] font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <div id="foodSearchResults" class="mt-3 max-h-72 overflow-y-auto"></div>
+        <p class="text-[15px] text-gray-500 mt-3 leading-relaxed">누르면 바로 1인분으로 담겨요. 양과 국물은 다음 화면에서 고쳐요. 값은 1인분 근사치예요.</p>
+        <button type="button" id="btnAddFoodDone" class="w-full mt-3.5 min-h-[56px] rounded-[18px] bg-emerald-700 text-white text-[19px] font-extrabold active:scale-[0.99] transition">완료</button>
       </div>
-      <details class="mt-3 pt-3 border-t border-gray-100">
-        <summary class="text-[14px] font-bold text-gray-500 cursor-pointer">목록에 없는 음식 직접 입력</summary>
+      <details class="mt-4 pt-3.5 border-t border-gray-200">
+        <summary class="min-h-[44px] flex items-center text-[17px] font-bold text-gray-600 cursor-pointer">목록에 없는 음식 직접 입력</summary>
       <form id="formAddItem" class="space-y-3 mt-3">
         <div>
-          <label class="block text-[14px] font-bold text-gray-600 mb-1">메뉴명</label>
-          <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <label class="block text-[16px] font-bold text-gray-700 mb-1">메뉴명</label>
+          <input id="itemNameInput" type="text" required placeholder="예: 바나나 1개, 김치 50g" class="w-full min-h-[48px] px-3.5 rounded-[14px] border border-gray-300 text-[17px] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
         <div>
-          <label class="block text-[14px] font-bold text-gray-600 mb-1">판정 메모</label>
-          <input id="itemNoteInput" type="text" placeholder="예: 칼륨 풍부 · 나트륨 배출" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          <label class="block text-[16px] font-bold text-gray-700 mb-1">판정 메모</label>
+          <input id="itemNoteInput" type="text" placeholder="예: 칼륨 풍부 · 나트륨 배출" class="w-full min-h-[48px] px-3.5 rounded-[14px] border border-gray-300 text-[17px] focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-[14px] font-bold text-gray-600 mb-1">나트륨 (mg)</label>
-            <input id="itemSodiumInput" type="number" min="0" max="4000" value="250" required class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
+            <label class="block text-[15px] font-bold text-gray-700 mb-1">나트륨(mg)</label>
+            <input id="itemSodiumInput" type="number" min="0" max="4000" value="250" required class="w-full min-h-[48px] px-2.5 rounded-[14px] border border-gray-300 text-[17px] font-bold" />
           </div>
           <div>
-            <label class="block text-[14px] font-bold text-gray-600 mb-1">칼로리 (kcal)</label>
-            <input id="itemCalorieInput" type="number" min="0" max="2000" value="120" required class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
+            <label class="block text-[15px] font-bold text-gray-700 mb-1">칼로리(kcal)</label>
+            <input id="itemCalorieInput" type="number" min="0" max="2000" value="120" required class="w-full min-h-[48px] px-2.5 rounded-[14px] border border-gray-300 text-[17px] font-bold" />
           </div>
           <div>
-            <label class="block text-[14px] font-bold text-gray-600 mb-1">칼륨 (mg)</label>
-            <input id="itemPotassiumInput" type="number" min="0" max="2000" value="180" required class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
+            <label class="block text-[15px] font-bold text-gray-700 mb-1">칼륨(mg)</label>
+            <input id="itemPotassiumInput" type="number" min="0" max="2000" value="180" required class="w-full min-h-[48px] px-2.5 rounded-[14px] border border-gray-300 text-[17px] font-bold" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-[14px] font-bold text-gray-600 mb-1">탄수화물 (g)</label>
-            <input id="itemCarbInput" type="number" min="0" max="300" value="18" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
+            <label class="block text-[15px] font-bold text-gray-700 mb-1">탄수화물(g)</label>
+            <input id="itemCarbInput" type="number" min="0" max="300" value="18" class="w-full min-h-[48px] px-2.5 rounded-[14px] border border-gray-300 text-[17px] font-bold" />
           </div>
           <div>
-            <label class="block text-[14px] font-bold text-gray-600 mb-1">단백질 (g)</label>
-            <input id="itemProInput" type="number" min="0" max="200" value="8" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
+            <label class="block text-[15px] font-bold text-gray-700 mb-1">단백질(g)</label>
+            <input id="itemProInput" type="number" min="0" max="200" value="8" class="w-full min-h-[48px] px-2.5 rounded-[14px] border border-gray-300 text-[17px] font-bold" />
           </div>
           <div>
-            <label class="block text-[14px] font-bold text-gray-600 mb-1">지방 (g)</label>
-            <input id="itemFatInput" type="number" min="0" max="150" value="3" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-[15px] font-bold" />
+            <label class="block text-[15px] font-bold text-gray-700 mb-1">지방(g)</label>
+            <input id="itemFatInput" type="number" min="0" max="150" value="3" class="w-full min-h-[48px] px-2.5 rounded-[14px] border border-gray-300 text-[17px] font-bold" />
           </div>
         </div>
         <div class="flex gap-2 pt-2">
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white text-[15px] font-extrabold hover:bg-emerald-600 transition">메뉴 추가하기</button>
+          <button type="submit" class="flex-1 min-h-[54px] rounded-[16px] bg-emerald-700 text-white text-[18px] font-extrabold active:scale-[0.99] transition">메뉴 추가하기</button>
         </div>
       </form>
       </details>
@@ -2901,8 +2901,34 @@
         const sPct = Math.min(100, Math.round((totals.sodium / sGoal) * 100));
         const cPct = Math.min(100, Math.round((totals.calories / cGoal) * 100));
 
+        const setNutriPill = (elId, valElId, val, goal) => {
+          const pill = document.getElementById(elId);
+          const num = document.getElementById(valElId);
+          if (!pill || !num) return;
+          if (!val) {
+            pill.className = 'hidden';
+            num.className = 'text-[24px] font-extrabold text-gray-900';
+            return;
+          }
+          const ratio = val / goal;
+          if (ratio > 1) {
+            pill.textContent = '초과';
+            pill.className = 'px-2 py-0.5 rounded-full text-[13px] font-extrabold whitespace-nowrap bg-rose-100 text-rose-700';
+            num.className = 'text-[24px] font-extrabold text-rose-600';
+          } else if (ratio >= 0.8) {
+            pill.textContent = '주의';
+            pill.className = 'px-2 py-0.5 rounded-full text-[13px] font-extrabold whitespace-nowrap bg-amber-100 text-amber-800';
+            num.className = 'text-[24px] font-extrabold text-gray-900';
+          } else {
+            pill.textContent = '적정';
+            pill.className = 'px-2 py-0.5 rounded-full text-[13px] font-extrabold whitespace-nowrap bg-emerald-100 text-emerald-800';
+            num.className = 'text-[24px] font-extrabold text-gray-900';
+          }
+        };
+
         document.getElementById('heroSodium').textContent = totals.sodium.toLocaleString();
         document.getElementById('heroSodiumGoal').textContent = `/ ${sGoal.toLocaleString()}mg`;
+        setNutriPill('heroSodiumPill', 'heroSodium', totals.sodium, sGoal);
         const hBar = document.getElementById('heroSodiumBar');
         hBar.style.width = `${sPct}%`;
         // Sodium keeps its own orange colour so it never looks like the calorie bar; red once over the goal
@@ -2910,6 +2936,7 @@
 
         document.getElementById('heroCalorie').textContent = totals.calories.toLocaleString();
         document.getElementById('heroCalorieGoal').textContent = `/ ${cGoal.toLocaleString()}kcal`;
+        setNutriPill('heroCaloriePill', 'heroCalorie', totals.calories, cGoal);
         const hcBar = document.getElementById('heroCalorieBar');
         hcBar.style.width = `${cPct}%`;
         hcBar.className = `h-full rounded-full transition-all duration-300 ${cPct >= 100 ? 'bg-rose-500' : 'bg-emerald-500'}`;
@@ -3077,15 +3104,15 @@
         const r = rateItem(f.sodium);
         const idx = window.FOOD_DB.indexOf(f);
         return `
-          <button type="button" data-food-idx="${idx}" class="w-full text-left px-3 py-2.5 mb-1.5 rounded-xl border border-gray-300 bg-white flex items-center justify-between gap-2 active:bg-emerald-50">
-            <span class="min-w-0">
-              <span class="block text-[15px] font-bold text-gray-900 truncate">${esc(f.name)}</span>
-              <span class="block text-[14px] text-gray-500 truncate">${esc(f.serving)} · ${f.calories}kcal · 나트륨 ${f.sodium.toLocaleString()}mg</span>
+          <button type="button" data-food-idx="${idx}" class="w-full min-h-[64px] text-left px-3.5 py-3 mb-2 rounded-[16px] border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-2.5 active:bg-emerald-50">
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center gap-1.5">
+                <span class="text-[18px] font-extrabold text-gray-900 truncate">${esc(f.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[13px] font-bold shrink-0 ${r.cls}">${r.label}</span>
+              </span>
+              <span class="block text-[15px] text-gray-600 mt-0.5 truncate">${esc(f.serving)} · ${f.calories}kcal · 나트륨 ${f.sodium.toLocaleString()}mg</span>
             </span>
-            <span class="flex items-center gap-1.5 shrink-0">
-              <span class="px-1.5 py-0.5 rounded-full text-[14px] font-bold ${r.cls}">${r.label}</span>
-              <span class="w-7 h-7 rounded-full bg-emerald-500 text-white text-[16px] font-bold flex items-center justify-center">+</span>
-            </span>
+            <span class="min-h-[44px] px-3.5 rounded-[12px] bg-emerald-700 text-white text-[16px] font-extrabold flex items-center justify-center shrink-0">담기</span>
           </button>`;
       }
 
@@ -3096,10 +3123,10 @@
         if (!q) {
           const quick = quickFoods();
           wrap.innerHTML = `
-            <div class="text-[14px] font-bold text-gray-500 mb-1.5 px-0.5">${quick.title}</div>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="text-[16px] font-bold text-gray-600 mb-2 px-0.5">${quick.title}</div>
+            <div class="flex flex-wrap gap-2">
               ${quick.names.map(n => findFood(n)).filter(Boolean).map(f => `
-                <button type="button" data-food-idx="${db.indexOf(f)}" class="px-3 py-2 rounded-full border border-emerald-200 bg-white text-[15px] font-bold text-gray-800 active:bg-emerald-50">+ ${esc(f.name)}</button>
+                <button type="button" data-food-idx="${db.indexOf(f)}" class="min-h-[48px] px-4 py-2 rounded-full border border-emerald-300 bg-white text-[17px] font-bold text-gray-800 active:bg-emerald-50">+ ${esc(f.name)}</button>
               `).join('')}
             </div>`;
         } else {
@@ -3108,7 +3135,7 @@
           list = list.slice(0, 12);
           wrap.innerHTML = list.length
             ? list.map(foodRowHtml).join('')
-            : `<p class="text-[14px] text-gray-500 px-1">‘${esc(q)}’ 검색 결과가 없어요. 아래 ‘직접 입력’을 이용해 주세요.</p>`;
+            : `<p class="text-[16px] text-gray-600 px-1 py-2">‘${esc(q)}’ 검색 결과가 없어요. 아래 ‘직접 입력’을 이용해 주세요.</p>`;
         }
         wrap.querySelectorAll('[data-food-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4101,14 +4128,24 @@
         // Advice
         document.getElementById('resAdviceTitle').textContent = state.userName ? `${withNim(state.userName)}을 위한 조언` : '나를 위한 한 끼 조언';
         const hiRed = t => `<strong class="text-rose-600 font-extrabold">${t}</strong>`;
-        const hiOk = t => `<strong class="text-emerald-700 font-extrabold">${t}</strong>`;
-        const bpAdvice = bpR.key === 'good'
-          ? `${STORE_APP ? '나트륨은' : '혈압은'} ${hiOk('양호')} — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
-          : `${STORE_APP ? '나트륨은' : '혈압은'} ${hiRed(bpR.label)} — 국물과 양념 때문에 한 끼 나트륨이 ${hiRed(`하루 권장량의 ${sPct}%`)}예요. ${hiRed('국물은 남기고 건더기 위주')}로 드세요.`;
+        const adviceBox = (tone, label, body) => {
+          const styles = {
+            danger:  { box: 'bg-rose-50/70 border-rose-200',       chip: 'bg-rose-600 text-white' },
+            caution: { box: 'bg-amber-50/70 border-amber-200',     chip: 'bg-amber-600 text-white' },
+            good:    { box: 'bg-emerald-50/70 border-emerald-200', chip: 'bg-emerald-700 text-white' },
+            neutral: { box: 'bg-gray-50 border-gray-200',          chip: 'bg-gray-700 text-white' },
+          }[tone];
+          return `<div class="p-3 rounded-[14px] border ${styles.box}"><span class="inline-block px-2 py-0.5 rounded-md text-[14px] font-extrabold mb-1 ${styles.chip}">${label}</span><p>${body}</p></div>`;
+        };
+        const bpTitle = `${STORE_APP ? '나트륨' : '혈압'} · ${bpR.label}`;
+        const bpBody = bpR.key === 'good'
+          ? `한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
+          : `국물과 양념 때문에 한 끼 나트륨이 ${hiRed(`하루 권장량의 ${sPct}%`)}예요. ${hiRed('국물은 남기고 건더기 위주')}로 드세요.`;
         const remCal = Math.max(200, cGoal - totals.calories);
-        const dietAdvice = dietR.key === 'good'
-          ? `다이어트는 ${hiOk('양호')} — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
-          : `다이어트는 ${hiRed(dietR.label)} — ${hiRed(`하루 목표의 ${cPct}%`)}를 차지해요. 남은 끼니는 약 ${remCal.toLocaleString()}kcal 이내로 채소·단백질 위주로 조절해 보세요.`;
+        const dietTitle = `칼로리 · ${dietR.label}`;
+        const dietBody = dietR.key === 'good'
+          ? `${totals.calories.toLocaleString()}kcal(목표의 ${cPct}%), 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니도 가볍게 드세요.`
+          : `${hiRed(`하루 목표의 ${cPct}%`)}를 차지해요. 남은 끼니는 약 ${remCal.toLocaleString()}kcal 이내로 채소·단백질 위주로 조절해 보세요.`;
 
         const hasVeg = draftMeal.items.some(it => {
           const n = `${it.name || ''} ${it.food || ''}`;
@@ -4121,16 +4158,13 @@
         const waterTip = bpR.key === 'good'
           ? '싱겁게 잘 드셨고, 식사 사이 물도 한 잔씩 챙겨 드세요.'
           : `짠 음식을 드신 뒤에는 ${hiRed('물을 한두 잔 천천히')} 챙겨 드세요.`;
-        const habitAdvice = draftMeal.items.length
-          ? `<p class="pt-2 border-t border-gray-200"><strong class="text-emerald-800">식습관 팁 —</strong> ${vegTip} ${waterTip}</p>`
-          : '';
 
-        document.getElementById('resAdviceBody').innerHTML = `
-          <p>${bpAdvice}</p>
-          ${totals.potassium < 650 ? `<p class="font-bold text-gray-800">${hiRed('칼륨이 적어요.')} 바나나·시금치·고구마를 곁들이면 몸속 나트륨을 내보내는 데 도움이 돼요.</p>` : ''}
-          <p>${dietAdvice}</p>
-          ${habitAdvice}
-        `;
+        document.getElementById('resAdviceBody').innerHTML = [
+          adviceBox(bpR.key, bpTitle, bpBody),
+          totals.potassium < 650 ? adviceBox('caution', '칼륨 부족', '바나나·시금치·고구마를 곁들이면 몸속 나트륨을 내보내는 데 도움이 돼요.') : '',
+          adviceBox(dietR.key, dietTitle, dietBody),
+          draftMeal.items.length ? adviceBox('neutral', '식습관 팁', `${vegTip} ${waterTip}`) : '',
+        ].join('');
 
         // Button state (save vs update)
         document.getElementById('btnSaveMealLabel').textContent = viewingSavedId ? '수정 내용 저장하기' : '이 식단 저장하기';
