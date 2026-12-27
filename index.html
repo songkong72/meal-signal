@@ -3933,10 +3933,26 @@
           ? `다이어트는 양호 — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
           : `다이어트는 ${dietR.label} — 하루 목표의 ${cPct}%를 차지해요. 남은 끼니는 약 ${remCal.toLocaleString()}kcal 이내로 채소·단백질 위주로 조절해 보세요.`;
 
+        const hasVeg = draftMeal.items.some(it => {
+          const n = `${it.name || ''} ${it.food || ''}`;
+          if (/김치|깍두기|장아찌|단무지|피클|쌈장|보쌈|스파게티|파스타|오이소박이/.test(n)) return false;
+          return /나물|샐러드|채소|야채|쌈채소|상추|깻잎|시금치|콩나물|숙주|브로콜리|오이|가지|호박|버섯|토마토|양배추|무생채|도라지|고사리|연근|우엉|풋고추|오이고추|아삭이고추|청양고추|겉절이|비빔밥/.test(n);
+        });
+        const vegTip = hasVeg
+          ? '채소 반찬을 잘 챙겨 드셨어요.'
+          : '채소 반찬이 빠져 있어요. 나물이나 샐러드를 한 접시 곁들이면 좋아요.';
+        const waterTip = bpR.key === 'good'
+          ? '싱겁게 잘 드셨고, 식사 사이 물도 한 잔씩 챙겨 드세요.'
+          : '짠 음식을 드신 뒤에는 물을 한두 잔 천천히 챙겨 드세요.';
+        const habitAdvice = draftMeal.items.length
+          ? `<p class="pt-2 border-t border-gray-200"><strong class="text-emerald-800">식습관 팁 —</strong> ${vegTip} ${waterTip}</p>`
+          : '';
+
         document.getElementById('resAdviceBody').innerHTML = `
           <p>${bpAdvice}</p>
           ${totals.potassium < 650 ? `<p class="font-bold text-emerald-800">칼륨이 적어요. 바나나·시금치·고구마를 곁들이면 몸속 나트륨을 내보내는 데 도움이 돼요.</p>` : ''}
           <p>${dietAdvice}</p>
+          ${habitAdvice}
         `;
 
         // Button state (save vs update)
