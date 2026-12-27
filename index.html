@@ -4766,7 +4766,7 @@
       }
       const exLevel = () => EX_LEVELS[state.exerciseLevel] || EX_LEVELS.easy; // the last pick is remembered
       function exBlend(move, ms) {
-        const at = ms / move.beat, i = Math.floor(at), k = (1 - Math.cos((at - i) * Math.PI)) / 2;
+        const at = Math.max(0, ms) / move.beat, i = Math.floor(at), k = (1 - Math.cos((at - i) * Math.PI)) / 2;
         const a = move.poses[i % move.poses.length], b = move.poses[(i + 1) % move.poses.length];
         return Object.fromEntries(Object.keys(a).map(j => [j, [0, 1].map(n => Math.round((a[j][n] + (b[j][n] - a[j][n]) * k) * 10) / 10)]));
       }
@@ -4851,10 +4851,10 @@
         const svg = document.getElementById('exPreviewSvg');
         if (svg) svg.innerHTML = exFigure(move, move.poses[move.still || 0]);
         openModal('modalExPreview');
-        let elapsed = 0, last = performance.now();
+        let elapsed = 0, last = null;
         const step = (now) => {
           if (!document.getElementById('modalExPreview').classList.contains('open')) { exPreviewAnim = null; return; }
-          elapsed += Math.min(100, now - last);
+          if (last !== null) elapsed += Math.max(0, Math.min(100, now - last));
           last = now;
           if (svg) svg.innerHTML = exFigure(move, exBlend(move, elapsed));
           exPreviewAnim = requestAnimationFrame(step);
