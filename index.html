@@ -3269,14 +3269,27 @@
       async function callAi(path, dataUrl, extra = {}) {
         const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl || '');
         if (!m) throw new Error('bad image');
-        const res = await fetch(aiServerUrl() + path, {
-          signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined,
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image: m[2], mediaType: m[1], ...extra })
-        });
-        if (!res.ok) throw new Error('ai ' + res.status);
-        return res.json();
+        const payload = JSON.stringify({ image: m[2], mediaType: m[1], ...extra });
+        let lastErr;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch(aiServerUrl() + path, {
+              signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined,
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payload
+            });
+            if (res.ok) return res.json();
+            lastErr = new Error('ai ' + res.status);
+            if (res.status === 400 || res.status === 401 || res.status === 403) throw lastErr;
+          } catch (err) {
+            lastErr = err;
+            if (err && /^ai 40[013]$/.test(err.message)) throw err;
+          }
+          // After returning from the native camera app, the first socket can wake up late: retry once
+          if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+        }
+        throw lastErr;
       }
 
       /* Photo of a meal -> foods filled in, user only fixes what is wrong */
@@ -3318,36 +3331,38 @@
       /* Photo of a blood pressure monitor -> numbers filled in */
       async function analyzeBpPhoto(file) {
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const photo = await shrinkPhoto(reader.result, 1024);
-          const inModal = document.getElementById('modalGoals').classList.contains('open');
-          if (photo && !inModal) {
-            pendingBpPhoto = { full: photo, thumb: await shrinkPhoto(photo, 200) };
-            if (activeTab !== 'bp') switchScreen('bp'); else renderBpPhotoNote();
+        setAiBusy(true, '사진을 준비하는 중…');
+        const photo = await shrinkPhotoFile(file, 1280, 0.85);
+        if (!photo) {
+          setAiBusy(false);
+          showToast('사진을 읽지 못했어요. 다시 찍어 주세요', '⚠️');
+          return;
+        }
+        const inModal = document.getElementById('modalGoals').classList.contains('open');
+        if (!inModal) {
+          pendingBpPhoto = { full: photo, thumb: await shrinkPhoto(photo, 200) };
+          if (activeTab !== 'bp') switchScreen('bp'); else renderBpPhotoNote();
+        }
+        setAiBusy(true, '혈압계 숫자를 읽는 중…');
+        try {
+          const r = await callAi('/analyze/bp', photo);
+          setAiBusy(false);
+          const sys = Number(r.sys), dia = Number(r.dia);
+          if (!r.found || sys < 60 || sys > 260 || dia < 30 || dia > 160 || dia >= sys) {
+            showToast('숫자를 못 읽었어요. 화면이 잘 보이게 다시 찍어 주세요', '📷');
+            return;
           }
-          setAiBusy(true, '혈압계 숫자를 읽는 중…');
-          try {
-            const r = await callAi('/analyze/bp', photo);
-            setAiBusy(false);
-            const sys = Number(r.sys), dia = Number(r.dia);
-            if (!r.found || sys < 60 || sys > 260 || dia < 30 || dia > 160 || dia >= sys) {
-              showToast('숫자를 못 읽었어요. 화면이 잘 보이게 다시 찍어 주세요', '📷');
-              return;
-            }
-            closeModal('modalGoals');
-            if (activeTab !== 'bp') switchScreen('bp');
-            document.getElementById('bpInSys').value = sys;
-            document.getElementById('bpInDia').value = dia;
-            if (Number(r.pulse) >= 30 && Number(r.pulse) <= 220) document.getElementById('bpInPulse').value = Number(r.pulse);
-            updateBpStatus();
-            showToast(`${sys}/${dia} 읽었어요. 맞으면 저장을 눌러 주세요`, '🩺');
-          } catch (err) {
-            setAiBusy(false);
-            showToast('읽기에 실패했어요. 직접 입력해 주세요', '⚠️');
-          }
-        };
-        reader.readAsDataURL(file);
+          closeModal('modalGoals');
+          if (activeTab !== 'bp') switchScreen('bp');
+          document.getElementById('bpInSys').value = sys;
+          document.getElementById('bpInDia').value = dia;
+          if (Number(r.pulse) >= 30 && Number(r.pulse) <= 220) document.getElementById('bpInPulse').value = Number(r.pulse);
+          updateBpStatus();
+          showToast(`${sys}/${dia} 읽었어요. 맞으면 저장을 눌러 주세요`, '🩺');
+        } catch (err) {
+          setAiBusy(false);
+          showToast('읽기에 실패했어요. 직접 입력해 주세요', '⚠️');
+        }
       }
 
       /* ===== Touch gestures (phones) =====
@@ -3740,19 +3755,56 @@
       }
 
       /* Shrink photos so they fit in localStorage */
-      function shrinkPhoto(dataUrl, maxSide = 640) {
+      function drawResizedJpeg(source, w, h, maxSide = 640, quality = 0.75) {
+        if (!w || !h) return null;
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', quality);
+      }
+
+      function shrinkPhoto(dataUrl, maxSide = 640, quality = 0.75) {
         return new Promise(resolve => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.75));
+            try { resolve(drawResizedJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxSide, quality)); }
+            catch (e) { resolve(null); }
           };
           img.onerror = () => resolve(null);
           img.src = dataUrl;
+        });
+      }
+
+      /* Decode camera/gallery File once without giant base64 strings (prevents Android camera OOM/fail) */
+      async function shrinkPhotoFile(file, maxSide = 1280, quality = 0.85) {
+        if (!file) return null;
+        if (typeof createImageBitmap === 'function') {
+          try {
+            const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            const out = drawResizedJpeg(bmp, bmp.width, bmp.height, maxSide, quality);
+            bmp.close();
+            if (out) return out;
+          } catch (e) { /* fall through to object URL */ }
+        }
+        try {
+          const url = URL.createObjectURL(file);
+          try {
+            const out = await shrinkPhoto(url, maxSide, quality);
+            if (out) return out;
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        } catch (e) { /* fall through to FileReader */ }
+        return new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => shrinkPhoto(reader.result, maxSide, quality).then(resolve);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
         });
       }
 
@@ -3925,13 +3977,15 @@
 
         // Advice
         document.getElementById('resAdviceTitle').textContent = state.userName ? `${withNim(state.userName)}을 위한 조언` : '나를 위한 한 끼 조언';
+        const hiRed = t => `<strong class="text-rose-600 font-extrabold">${t}</strong>`;
+        const hiOk = t => `<strong class="text-emerald-700 font-extrabold">${t}</strong>`;
         const bpAdvice = bpR.key === 'good'
-          ? `${STORE_APP ? '나트륨은' : '혈압은'} 양호 — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
-          : `${STORE_APP ? '나트륨은' : '혈압은'} ${bpR.label} — 국물과 양념 때문에 한 끼 나트륨이 하루 권장량의 ${sPct}%예요. 국물은 남기고 건더기 위주로 드세요.`;
+          ? `${STORE_APP ? '나트륨은' : '혈압은'} ${hiOk('양호')} — 한 끼 나트륨이 하루 권장량의 ${sPct}%로 잘 조절되었어요. 현재 식습관을 유지해 보세요.`
+          : `${STORE_APP ? '나트륨은' : '혈압은'} ${hiRed(bpR.label)} — 국물과 양념 때문에 한 끼 나트륨이 ${hiRed(`하루 권장량의 ${sPct}%`)}예요. ${hiRed('국물은 남기고 건더기 위주')}로 드세요.`;
         const remCal = Math.max(200, cGoal - totals.calories);
         const dietAdvice = dietR.key === 'good'
-          ? `다이어트는 양호 — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
-          : `다이어트는 ${dietR.label} — 하루 목표의 ${cPct}%를 차지해요. 남은 끼니는 약 ${remCal.toLocaleString()}kcal 이내로 채소·단백질 위주로 조절해 보세요.`;
+          ? `다이어트는 ${hiOk('양호')} — ${totals.calories.toLocaleString()}kcal는 하루 목표의 ${cPct}%로 적당하고, 단백질 ${proPct}%로 균형이 좋아요. 다음 끼니는 국물 없이 가볍게 드세요.`
+          : `다이어트는 ${hiRed(dietR.label)} — ${hiRed(`하루 목표의 ${cPct}%`)}를 차지해요. 남은 끼니는 약 ${remCal.toLocaleString()}kcal 이내로 채소·단백질 위주로 조절해 보세요.`;
 
         const hasVeg = draftMeal.items.some(it => {
           const n = `${it.name || ''} ${it.food || ''}`;
@@ -3940,17 +3994,17 @@
         });
         const vegTip = hasVeg
           ? '채소 반찬을 잘 챙겨 드셨어요.'
-          : '채소 반찬이 빠져 있어요. 나물이나 샐러드를 한 접시 곁들이면 좋아요.';
+          : `${hiRed('채소 반찬이 빠져 있어요.')} 나물이나 샐러드를 한 접시 곁들이면 좋아요.`;
         const waterTip = bpR.key === 'good'
           ? '싱겁게 잘 드셨고, 식사 사이 물도 한 잔씩 챙겨 드세요.'
-          : '짠 음식을 드신 뒤에는 물을 한두 잔 천천히 챙겨 드세요.';
+          : `짠 음식을 드신 뒤에는 ${hiRed('물을 한두 잔 천천히')} 챙겨 드세요.`;
         const habitAdvice = draftMeal.items.length
           ? `<p class="pt-2 border-t border-gray-200"><strong class="text-emerald-800">식습관 팁 —</strong> ${vegTip} ${waterTip}</p>`
           : '';
 
         document.getElementById('resAdviceBody').innerHTML = `
           <p>${bpAdvice}</p>
-          ${totals.potassium < 650 ? `<p class="font-bold text-emerald-800">칼륨이 적어요. 바나나·시금치·고구마를 곁들이면 몸속 나트륨을 내보내는 데 도움이 돼요.</p>` : ''}
+          ${totals.potassium < 650 ? `<p class="font-bold text-gray-800">${hiRed('칼륨이 적어요.')} 바나나·시금치·고구마를 곁들이면 몸속 나트륨을 내보내는 데 도움이 돼요.</p>` : ''}
           <p>${dietAdvice}</p>
           ${habitAdvice}
         `;
@@ -4731,22 +4785,25 @@
       }
 
       /* Handle Image File Upload */
-      function handlePhotoSelected(file, sourceLabel) {
+      async function handlePhotoSelected(file, sourceLabel) {
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          shrinkPhoto(ev.target.result).then(async small => {
-            if (aiEnabled() && small) {
-              startBlankMeal(small, sourceLabel, false);
-              // Side dishes are small in the frame: the AI gets a sharper copy than the one we save
-              analyzeMealPhoto((await shrinkPhoto(ev.target.result, 1280)) || small);
-            } else {
-              startBlankMeal(small, sourceLabel);
-              showToast('사진을 저장했어요. 먹은 음식을 골라 주세요', '📸');
-            }
-          });
-        };
-        reader.readAsDataURL(file);
+        const useAi = aiEnabled();
+        if (useAi) setAiBusy(true, '사진을 준비하는 중…');
+        // Decode the camera photo once at crisp 1280px (0.85) for AI, then make the 640px copy from it
+        const aiCopy = await shrinkPhotoFile(file, 1280, 0.85);
+        if (!aiCopy) {
+          if (useAi) setAiBusy(false);
+          showToast('사진을 읽지 못했어요. 다시 찍어 주세요', '⚠️');
+          return;
+        }
+        const small = (await shrinkPhoto(aiCopy, 640, 0.75)) || aiCopy;
+        if (useAi) {
+          startBlankMeal(small, sourceLabel, false);
+          await analyzeMealPhoto(aiCopy);
+        } else {
+          startBlankMeal(small, sourceLabel);
+          showToast('사진을 저장했어요. 먹은 음식을 골라 주세요', '📸');
+        }
       }
 
       /* ==================== BIND EVENTS ==================== */
@@ -4784,13 +4841,17 @@
           document.getElementById('galleryInput').click();
         });
 
-        document.getElementById('cameraInput').addEventListener('change', (e) => {
-          handlePhotoSelected(e.target.files?.[0], '방금 촬영');
-          e.target.value = '';
+        document.getElementById('cameraInput').addEventListener('change', async (e) => {
+          const input = e.target;
+          const file = input.files?.[0];
+          try { await handlePhotoSelected(file, '방금 촬영'); }
+          finally { input.value = ''; }
         });
-        document.getElementById('galleryInput').addEventListener('change', (e) => {
-          handlePhotoSelected(e.target.files?.[0], '앨범 불러오기');
-          e.target.value = '';
+        document.getElementById('galleryInput').addEventListener('change', async (e) => {
+          const input = e.target;
+          const file = input.files?.[0];
+          try { await handlePhotoSelected(file, '앨범 불러오기'); }
+          finally { input.value = ''; }
         });
 
         // Result screen controls
@@ -4805,7 +4866,12 @@
         document.getElementById('btnBpBack').addEventListener('click', () => switchScreen('home'));
         document.getElementById('btnBpShoot').addEventListener('click', () => document.getElementById('bpCameraInput').click());
         document.getElementById('btnBpAlbum').addEventListener('click', () => document.getElementById('bpGalleryInput').click());
-        document.getElementById('bpGalleryInput').addEventListener('change', (e) => { analyzeBpPhoto(e.target.files[0]); e.target.value = ''; });
+        document.getElementById('bpGalleryInput').addEventListener('change', async (e) => {
+          const input = e.target;
+          const file = input.files?.[0];
+          try { await analyzeBpPhoto(file); }
+          finally { input.value = ''; }
+        });
         document.getElementById('btnBpSave').addEventListener('click', saveBp);
         document.getElementById('btnBpShare').addEventListener('click', shareBp);
         document.getElementById('btnMedYes').addEventListener('click', () => {
@@ -4842,9 +4908,11 @@
           el.value = step < 1 ? next.toFixed(1) : String(Math.round(next));
           updateBpStatus();
         }));
-        document.getElementById('bpCameraInput').addEventListener('change', (e) => {
-          analyzeBpPhoto(e.target.files[0]);
-          e.target.value = '';
+        document.getElementById('bpCameraInput').addEventListener('change', async (e) => {
+          const input = e.target;
+          const file = input.files?.[0];
+          try { await analyzeBpPhoto(file); }
+          finally { input.value = ''; }
         });
         document.getElementById('btnExportData').addEventListener('click', exportData);
         document.getElementById('btnOpenPrintReport').addEventListener('click', openPrintReport);
