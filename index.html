@@ -1240,6 +1240,31 @@
     </div>
   </div>
 
+  <!-- Exercise move animated preview modal -->
+  <div id="modalExPreview" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exPreviewTitle">
+    <div class="modal-sheet">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap mb-1">
+            <span id="exPreviewPosture" class="px-2.5 py-0.5 rounded-md bg-gray-800 text-white text-[13px] font-bold"></span>
+            <span id="exPreviewLevel" class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-[13px] font-bold"></span>
+          </div>
+          <h3 id="exPreviewTitle" class="text-[24px] leading-tight font-extrabold text-gray-900"></h3>
+        </div>
+        <button type="button" data-close="modalExPreview" aria-label="닫기" class="w-11 h-11 shrink-0 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-[18px] font-bold">✕</button>
+      </div>
+      <div class="h-[220px] rounded-[18px] bg-emerald-50/60 border border-emerald-200 p-2 flex items-center justify-center">
+        <svg id="exPreviewSvg" viewBox="6 2 190 196" class="h-full max-w-full" aria-hidden="true"></svg>
+      </div>
+      <div class="mt-3">
+        <div class="text-[15px] font-extrabold text-gray-700 mb-1.5">자극되는 근육</div>
+        <div id="exPreviewMuscles" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <p id="exPreviewTip" class="mt-3 rounded-[14px] bg-gray-50 border border-gray-200 px-3.5 py-3 text-[17px] font-semibold text-gray-800 leading-snug"></p>
+      <button type="button" data-close="modalExPreview" class="mt-4 w-full min-h-[56px] rounded-[18px] bg-emerald-700 text-white text-[19px] font-extrabold">확인했어요</button>
+    </div>
+  </div>
+
   <div id="modalFamilyPhone" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalFamilyPhoneTitle">
     <div class="modal-sheet">
       <h3 id="modalFamilyPhoneTitle" class="text-[24px] font-extrabold text-gray-900 mb-1"></h3>
@@ -4606,76 +4631,94 @@
       const exMirror = (p) => Object.fromEntries(Object.entries(exSwap(p)).map(([k, [x, y]]) => [k, [200 - x, y]]));
       const exShift = (p, dx) => Object.fromEntries(Object.entries(p).map(([k, [x, y]]) => [k, [x + dx, y]]));
       const EX_EASY = [
-        { name: '무릎 높이 들며 걷기', part: 'warm', tip: '제자리에서 팔도 함께 흔드세요', beat: 550, poses: [
+        { name: '무릎 높이 들며 걷기', part: 'warm', posture: 'stand', muscles: ['전신 유산소', '허벅지', '아랫배'], tip: '제자리에서 팔도 함께 흔드세요', beat: 550, poses: [
           { ...EX_STAND, k1: [136, 118], f1: [134, 156], e1: [80, 92], h1: [92, 110], e2: [122, 92], h2: [140, 74] }, EX_STAND,
           { ...EX_STAND, k2: [136, 118], f2: [134, 156], e1: [122, 92], h1: [140, 74], e2: [80, 92], h2: [92, 110] }, EX_STAND] },
-        { name: '의자에서 일어서기', part: 'leg', tip: '천천히 일어났다가 천천히 앉으세요', beat: 1100, prop: EX_CHAIR, poses: [
+        { name: '의자에서 일어서기', part: 'leg', posture: 'chair', muscles: ['허벅지 앞쪽', '엉덩이'], tip: '천천히 일어났다가 천천히 앉으세요', beat: 1100, prop: EX_CHAIR, poses: [
           { head: [76, 46], sh: [66, 80], hip: [60, 124], k1: [108, 128], f1: [106, 187], e1: [92, 98], h1: [118, 94] },
           { head: [116, 50], sh: [102, 82], hip: [80, 116], k1: [116, 130], f1: [106, 187], e1: [130, 92], h1: [156, 88] },
           { head: [110, 38], sh: [106, 72], hip: [104, 112], k1: [108, 150], f1: [106, 187], e1: [130, 86], h1: [154, 82] },
           { head: [116, 50], sh: [102, 82], hip: [80, 116], k1: [116, 130], f1: [106, 187], e1: [130, 92], h1: [156, 88] }] },
-        { name: '팔꿈치와 무릎 맞대기', part: 'core', tip: '배에 힘을 주고 무릎을 올리세요', beat: 900, poses: [
+        { name: '팔꿈치와 무릎 맞대기', part: 'core', posture: 'stand', muscles: ['복근(배)', '옆구리', '고관절'], tip: '배에 힘을 주고 무릎을 올리세요', beat: 900, poses: [
           { ...EX_GUARD, head: [112, 44], sh: [103, 76], k1: [136, 106], f1: [138, 144], e2: [134, 94], h2: [124, 62] }, EX_GUARD, // the opposite elbow comes down
           { ...EX_GUARD, head: [112, 44], sh: [103, 76], k2: [136, 106], f2: [138, 144], e1: [134, 94], h1: [124, 62] }, EX_GUARD] },
-        { name: '벽 밀기', part: 'arm', tip: '몸을 곧게 펴고 벽으로 다가가세요', beat: 1200, prop: 'M176 26V186', poses: [
+        { name: '벽 밀기', part: 'arm', posture: 'stand', muscles: ['가슴', '팔 뒤쪽(삼두)', '어깨'], tip: '몸을 곧게 펴고 벽으로 다가가세요', beat: 1200, prop: 'M176 26V186', poses: [
           { head: [108, 46], sh: [96, 76], hip: [76, 124], k1: [61, 154], f1: [46, 187], e1: [130, 82], h1: [164, 84] },
           { head: [134, 58], sh: [118, 86], hip: [90, 128], k1: [68, 156], f1: [46, 187], e1: [138, 112], h1: [164, 84] }] },
-        { name: '의자 잡고 반쯤 앉기', part: 'leg', tip: '무릎이 편한 만큼만 앉으세요', beat: 1200, prop: EX_CHAIR_HOLD, poses: [
+        { name: '의자 잡고 반쯤 앉기', part: 'leg', posture: 'chair', muscles: ['허벅지 앞쪽', '엉덩이', '종아리'], tip: '무릎이 편한 만큼만 앉으세요', beat: 1200, prop: EX_CHAIR_HOLD, poses: [
           { head: [100, 38], sh: [94, 72], hip: [92, 112], k1: [95, 150], f1: [94, 187], e1: [116, 92], h1: [148, 90] },
           { head: [106, 52], sh: [94, 84], hip: [74, 126], k1: [110, 138], f1: [94, 187], e1: [120, 100], h1: [148, 92] }] },
-        { name: '옆으로 걷기', part: 'warm', tip: '한 발씩 옆으로 갔다가 돌아오세요', beat: 600, front: true, poses: [
+        { name: '옆으로 걷기', part: 'warm', posture: 'stand', muscles: ['전신 유산소', '허벅지 바깥쪽', '엉덩이'], tip: '한 발씩 옆으로 갔다가 돌아오세요', beat: 600, front: true, poses: [
           exShift({ ...EX_FRONT, k1: [95, 150], f1: [94, 187], k2: [105, 150], f2: [106, 187] }, -24),
           { ...EX_FRONT, k1: [84, 150], f1: [70, 187], k2: [116, 150], f2: [130, 187], e1: [66, 92], h1: [78, 112], e2: [134, 92], h2: [122, 112] },
           exShift({ ...EX_FRONT, k1: [95, 150], f1: [94, 187], k2: [105, 150], f2: [106, 187] }, 24),
           { ...EX_FRONT, k1: [84, 150], f1: [70, 187], k2: [116, 150], f2: [130, 187], e1: [66, 92], h1: [78, 112], e2: [134, 92], h2: [122, 112] }] },
-        { name: '뒤꿈치 들기', part: 'leg', tip: '의자를 잡고 천천히 올렸다 내리세요', beat: 1000, still: 1, prop: EX_CHAIR_HOLD, poses: [
+        { name: '뒤꿈치 들기', part: 'leg', posture: 'chair', muscles: ['종아리', '발목 균형'], tip: '의자를 잡고 천천히 올렸다 내리세요', beat: 1000, still: 1, prop: EX_CHAIR_HOLD, poses: [
           { head: [100, 38], sh: [94, 72], hip: [92, 112], k1: [95, 150], f1: [94, 187], t1: [14, 0], e1: [116, 92], h1: [148, 90] },
           { head: [102, 26], sh: [96, 60], hip: [94, 100], k1: [97, 138], f1: [93, 175], t1: [12, 11], e1: [120, 82], h1: [148, 90] }] },
-        { name: '옆으로 다리 들기', part: 'leg', swap: true, tip: '의자를 잡고 천천히 올렸다 내리세요', beat: 1000, still: 1, front: true, prop: 'M54 108V186M22 108V186M22 108H54M22 144H54', poses: [
+        { name: '옆으로 다리 들기', part: 'leg', posture: 'chair', muscles: ['엉덩이 옆쪽', '허벅지 바깥쪽'], swap: true, tip: '의자를 잡고 천천히 올렸다 내리세요', beat: 1000, still: 1, front: true, prop: 'M54 108V186M22 108V186M22 108H54M22 144H54', poses: [
           { ...EX_FRONT, e1: [72, 98], h1: [54, 106], e2: [132, 96], h2: [116, 112] },
           { ...EX_FRONT, sh: [97, 76], head: [96, 40], e1: [70, 98], h1: [54, 106], e2: [130, 96], h2: [114, 112], k2: [132, 144], f2: [158, 168] }] },
-        { name: '앉아서 무릎 펴기', part: 'leg', tip: '다리를 쭉 펴고 천천히 내리세요', beat: 1000, prop: EX_CHAIR, poses: [
+        { name: '앉아서 무릎 펴기', part: 'leg', posture: 'chair', muscles: ['허벅지 앞쪽', '무릎 주변'], tip: '다리를 쭉 펴고 천천히 내리세요', beat: 1000, prop: EX_CHAIR, poses: [
           { ...EX_SIT, f1: [158, 122], t1: [4, -13] }, EX_SIT, { ...EX_SIT, f2: [158, 122], t2: [4, -13] }, EX_SIT] },
-        { name: '앉아서 무릎 당기기', part: 'core', tip: '배에 힘을 주고 무릎을 가슴 쪽으로', beat: 1000, prop: EX_CHAIR, poses: [
+        { name: '앉아서 무릎 당기기', part: 'core', posture: 'chair', muscles: ['아랫배(복근)', '허벅지 앞쪽'], tip: '배에 힘을 주고 무릎을 가슴 쪽으로', beat: 1000, prop: EX_CHAIR, poses: [
           { ...EX_SIT, k1: [104, 98], f1: [116, 142] }, EX_SIT, { ...EX_SIT, k2: [104, 98], f2: [116, 142] }, EX_SIT] },
-        { name: '옆구리 굽히기', part: 'core', tip: '한 팔을 올리고 옆으로 천천히', beat: 1300, front: true, poses: [
+        { name: '옆구리 굽히기', part: 'core', posture: 'stand', muscles: ['옆구리', '허리 유연성', '어깨'], tip: '한 팔을 올리고 옆으로 천천히', beat: 1300, front: true, poses: [
           { ...EX_FRONT, sh: [111, 78], head: [128, 48], k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187], e1: [90, 42], h1: [120, 16], e2: [136, 104], h2: [134, 128] },
           { ...EX_FRONT, k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187] },
           exMirror({ ...EX_FRONT, sh: [111, 78], head: [128, 48], k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187], e1: [90, 42], h1: [120, 16], e2: [136, 104], h2: [134, 128] }),
           { ...EX_FRONT, k1: [86, 150], f1: [80, 187], k2: [114, 150], f2: [120, 187] }] },
-        { name: '두 팔 크게 올리기', part: 'arm', tip: '옆으로 크게 원을 그리며 올리세요', beat: 900, still: 1, front: true, poses: [
+        { name: '두 팔 크게 올리기', part: 'arm', posture: 'stand', muscles: ['어깨', '등 위쪽', '팔'], tip: '옆으로 크게 원을 그리며 올리세요', beat: 900, still: 1, front: true, poses: [
           EX_FRONT, { ...EX_FRONT, e1: [58, 74], h1: [30, 66], e2: [142, 74], h2: [170, 66] },
           { ...EX_FRONT, e1: [68, 48], h1: [78, 20], e2: [132, 48], h2: [122, 20] }, { ...EX_FRONT, e1: [58, 74], h1: [30, 66], e2: [142, 74], h2: [170, 66] }] }
       ];
       const EX_NORMAL = [
-        { ...EX_EASY[0], name: '빠르게 제자리 걷기', part: 'warm', tip: '숨이 조금 찰 만큼 빠르게 걸으세요', beat: 330 },
-        { name: '스쿼트', part: 'leg', tip: '의자에 앉듯이 엉덩이를 뒤로 빼세요', beat: 1200, still: 1, poses: [
+        { ...EX_EASY[0], name: '빠르게 제자리 걷기', part: 'warm', posture: 'stand', muscles: ['전신 유산소', '허벅지', '종아리'], tip: '숨이 조금 찰 만큼 빠르게 걸으세요', beat: 330 },
+        { name: '스쿼트', part: 'leg', posture: 'stand', muscles: ['허벅지 앞쪽', '엉덩이(둔근)', '코어'], tip: '의자에 앉듯이 엉덩이를 뒤로 빼세요', beat: 1200, still: 1, poses: [
           { head: [102, 38], sh: [100, 72], hip: [98, 112], k1: [100, 150], f1: [98, 187], e1: [120, 92], h1: [138, 82] },
           { head: [112, 62], sh: [98, 94], hip: [68, 136], k1: [116, 142], f1: [98, 187], e1: [124, 100], h1: [150, 94] }] },
-        { name: '무릎 대고 팔굽혀펴기', part: 'arm', tip: '무릎부터 머리까지 곧게 펴세요', beat: 1200, turn: 60, toe: [-6, -9], poses: [
+        { name: '무릎 대고 팔굽혀펴기', part: 'arm', posture: 'mat', muscles: ['가슴', '팔 뒤쪽(삼두)', '어깨'], tip: '무릎부터 머리까지 곧게 펴세요', beat: 1200, turn: 60, toe: [-6, -9], poses: [
           { head: [146, 92], sh: [122, 110], hip: [84, 146], k1: [50, 182], f1: [24, 174], e1: [126, 148], h1: [130, 186] },
           { head: [154, 142], sh: [126, 152], hip: [86, 164], k1: [50, 182], f1: [24, 174], e1: [106, 162], h1: [130, 186] }] },
-        { name: '누워서 엉덩이 들기', part: 'leg', tip: '엉덩이에 힘을 주고 천천히 올리세요', beat: 1200, still: 1, turn: -90, poses: [
+        { name: '누워서 엉덩이 들기', part: 'leg', posture: 'mat', muscles: ['엉덩이(둔근)', '허벅지 뒤쪽', '허리 코어'], tip: '엉덩이에 힘을 주고 천천히 올리세요', beat: 1200, still: 1, turn: -90, poses: [
           { head: [34, 172], sh: [62, 176], hip: [106, 176], k1: [136, 138], f1: [146, 187], e1: [86, 188], h1: [108, 188] },
           { head: [34, 172], sh: [62, 174], hip: [106, 142], k1: [142, 132], f1: [146, 187], e1: [86, 188], h1: [108, 188] }] },
-        { name: '플랭크 (버티기)', part: 'core', tip: '배에 힘을 주고, 숨은 편하게 쉬세요', beat: 1600, turn: 70, toe: [2, 3], poses: [
+        { name: '플랭크 (버티기)', part: 'core', posture: 'mat', muscles: ['배 전체(코어)', '어깨', '등'], tip: '배에 힘을 주고, 숨은 편하게 쉬세요', beat: 1600, turn: 70, toe: [2, 3], poses: [
           { head: [154, 134], sh: [130, 146], hip: [86, 158], k1: [56, 170], f1: [26, 186], e1: [132, 187], h1: [160, 187] },
           { head: [154, 132], sh: [130, 144], hip: [86, 155], k1: [56, 169], f1: [26, 186], e1: [132, 187], h1: [160, 187] }] },
-        { name: '팔 벌려 옆으로 딛기', part: 'warm', tip: '뛰지 말고 한 발씩 옆으로 딛으세요', beat: 500, front: true, poses: [
+        { name: '팔 벌려 옆으로 딛기', part: 'warm', posture: 'stand', muscles: ['전신 유산소', '어깨', '하체'], tip: '뛰지 말고 한 발씩 옆으로 딛으세요', beat: 500, front: true, poses: [
           { ...EX_FRONT, k2: [122, 150], f2: [140, 187], e1: [66, 48], h1: [76, 20], e2: [134, 48], h2: [124, 20] }, EX_FRONT,
           { ...EX_FRONT, k1: [78, 150], f1: [60, 187], e1: [66, 48], h1: [76, 20], e2: [134, 48], h2: [124, 20] }, EX_FRONT] },
-        { name: '런지', part: 'leg', tip: '한 발 앞으로 딛고 무릎을 굽히세요', beat: 1100, poses: [EX_LUNGE, EX_LUNGE_UP, exSwap(EX_LUNGE), EX_LUNGE_UP] },
-        { name: '엎드려 무릎 당기기', part: 'arm', tip: '팔로 버티고 무릎을 번갈아 당기세요', beat: 800, toe: [3, 7], poses: [EX_CLIMB, exSwap(EX_CLIMB)], turn: 60 },
-        { name: '누워서 자전거 타기', part: 'core', tip: '두 다리를 번갈아 천천히 저으세요', beat: 900, turn: -60, toe: [3, -11], poses: [EX_CYCLE, exSwap(EX_CYCLE)] },
-        { name: '누워서 다리 들기', part: 'core', tip: '허리가 뜨지 않을 만큼만 내리세요', beat: 1300, still: 1, turn: -90, poses: [
+        { name: '런지', part: 'leg', posture: 'stand', muscles: ['허벅지 앞뒤', '엉덩이(둔근)', '균형'], tip: '한 발 앞으로 딛고 무릎을 굽히세요', beat: 1100, poses: [EX_LUNGE, EX_LUNGE_UP, exSwap(EX_LUNGE), EX_LUNGE_UP] },
+        { name: '엎드려 무릎 당기기', part: 'arm', posture: 'mat', muscles: ['배 전체(코어)', '팔·어깨', '전신'], tip: '팔로 버티고 무릎을 번갈아 당기세요', beat: 800, toe: [3, 7], poses: [EX_CLIMB, exSwap(EX_CLIMB)], turn: 60 },
+        { name: '누워서 자전거 타기', part: 'core', posture: 'mat', muscles: ['아랫배(복근)', '옆구리', '고관절'], tip: '두 다리를 번갈아 천천히 저으세요', beat: 900, turn: -60, toe: [3, -11], poses: [EX_CYCLE, exSwap(EX_CYCLE)] },
+        { name: '누워서 다리 들기', part: 'core', posture: 'mat', muscles: ['아랫배(복근)', '허리 코어'], tip: '허리가 뜨지 않을 만큼만 내리세요', beat: 1300, still: 1, turn: -90, poses: [
           { head: [34, 172], sh: [62, 176], hip: [104, 176], k1: [140, 166], f1: [174, 156], t1: [-3, -13], e1: [84, 188], h1: [108, 188] },
           { head: [34, 172], sh: [62, 176], hip: [104, 176], k1: [122, 140], f1: [134, 104], t1: [-13, -4], e1: [84, 188], h1: [108, 188] }] },
-        { name: '옆으로 버티기', part: 'core', swap: true, tip: '힘들면 무릎을 바닥에 대세요', beat: 1600, face: true, turn: 62, toe: [3, 3], poses: [
+        { name: '옆으로 버티기', part: 'core', posture: 'mat', muscles: ['옆구리(복사근)', '어깨', '엉덩이'], swap: true, tip: '힘들면 무릎을 바닥에 대세요', beat: 1600, face: true, turn: 62, toe: [3, 3], poses: [
           { head: [152, 118], sh: [128, 134], hip: [86, 156], k1: [56, 170], f1: [26, 184], e1: [130, 187], h1: [158, 187], e2: [126, 102], h2: [124, 72] },
           { head: [152, 115], sh: [128, 131], hip: [86, 152], k1: [56, 168], f1: [26, 184], e1: [130, 187], h1: [158, 187], e2: [126, 99], h2: [124, 69] }] },
-        { name: '엎드려 팔다리 뻗기', part: 'core', tip: '반대쪽 팔과 다리를 함께 뻗으세요', beat: 1200, turn: 50, poses: [
+        { name: '엎드려 팔다리 뻗기', part: 'core', posture: 'mat', muscles: ['허리·등 코어', '엉덩이', '어깨'], tip: '반대쪽 팔과 다리를 함께 뻗으세요', beat: 1200, turn: 50, poses: [
           { ...EX_ALL4, e2: [150, 112], h2: [180, 104], k1: [44, 122], f1: [14, 116], t1: [-2, -11] }, EX_ALL4,
           { ...EX_ALL4, e1: [150, 112], h1: [180, 104], k2: [44, 122], f2: [14, 116], t2: [-2, -11] }, EX_ALL4] }
+      ];
+      const EX_PARTS = [
+        { key: 'all', label: '전체' },
+        { key: 'warm', label: '전신·유산소' },
+        { key: 'leg', label: '하체·엉덩이' },
+        { key: 'core', label: '배·코어' },
+        { key: 'arm', label: '팔·어깨' }
+      ];
+      const EX_POSTURES = [
+        { key: 'all', label: '전체 자세' },
+        { key: 'stand', label: '서서·맨몸' },
+        { key: 'chair', label: '의자' },
+        { key: 'mat', label: '누워서·매트' }
+      ];
+      const EX_POSTURE_LABEL = { stand: '서서·맨몸', chair: '의자', mat: '누워서·매트' };
+      const EX_ALL_MOVES = [
+        ...EX_EASY.map(m => ({ ...m, levelLabel: '쉬운 5분' })),
+        ...EX_NORMAL.map(m => ({ ...m, levelLabel: '보통 10분' }))
       ];
       const EX_LEVELS = {
         easy: { tab: '쉬운 5분', min: 5, note: '눕지 않고 하는<br>쉬운 동작 5개', all: EX_EASY, plan: ['warm', 'leg', 'core', 'arm', 'leg'], rounds: 1 },
@@ -4739,9 +4782,50 @@
 
       let exView = 'menu'; // menu | run | done
       let exRun = null;    // { step, phase: 'ready' | 'work' | 'rest', left: ms, paused, done: active ms, last, tick, frame }
-      let exMore = false;  // the list shows all 12 moves
+      let exMore = false;  // the list shows all 24 moves by category
+      let exPartFilter = 'all';
+      let exPostureFilter = 'all';
+      let exPreviewAnim = null;
       let exAll = false;   // the last workout was done to the end
       let exLock = null, exAudio = null;
+      const exVoiceOn = () => state.exerciseVoice !== false;
+      function exSpeak(text) {
+        if (!exVoiceOn() || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) { /* speech unavailable: screen & beep still work */ }
+      }
+      function exStopSpeech() {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      function exStopPreview() {
+        if (exPreviewAnim) { cancelAnimationFrame(exPreviewAnim); exPreviewAnim = null; }
+      }
+      function openExPreview(move, levelLabel) {
+        exStopPreview();
+        document.getElementById('exPreviewPosture').textContent = EX_POSTURE_LABEL[move.posture] || '맨몸';
+        document.getElementById('exPreviewLevel').textContent = levelLabel || move.levelLabel || exLevel().tab;
+        document.getElementById('exPreviewTitle').textContent = move.name;
+        document.getElementById('exPreviewTip').textContent = move.tip;
+        document.getElementById('exPreviewMuscles').innerHTML = (move.muscles || []).map(ms =>
+          `<span class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[15px] font-extrabold">${esc(ms)}</span>`
+        ).join('');
+        openModal('modalExPreview');
+        let elapsed = 0, last = performance.now();
+        const svg = document.getElementById('exPreviewSvg');
+        const step = (now) => {
+          if (!document.getElementById('modalExPreview').classList.contains('open')) { exPreviewAnim = null; return; }
+          elapsed += Math.min(100, now - last);
+          last = now;
+          if (svg) svg.innerHTML = exFigure(move, exBlend(move, elapsed));
+          exPreviewAnim = requestAnimationFrame(step);
+        };
+        exPreviewAnim = requestAnimationFrame(step);
+      }
       const exIntroKey = () => (exLevel() === EX_LEVELS.easy ? 'exerciseIntro' : 'exerciseIntroNormal'); // the safety note is shown once per level
 
       function exGo(view) { exView = view; switchScreen('exercise'); }
@@ -4763,9 +4847,23 @@
           document.getElementById('btnExWeight').addEventListener('click', () => switchScreen('bp'));
           return;
         }
-        const rest = level.all.filter(m => !today.includes(m));
-        const exRow = (m, i) => `<div class="flex items-center gap-3 py-2 ${i ? 'border-t border-gray-100' : ''}"><div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div><span class="flex-1 min-w-0 text-[18px] font-bold text-gray-900">${m.name}</span><span class="text-[17px] text-gray-600">${EX_WORK}초</span></div>`;
-        el.innerHTML = `<div class="screen-header mb-3"><h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">실내 운동</h1></div>
+        const exRow = (m, i, listKey) => `<button type="button" data-ex-pv="${listKey}:${i}" class="w-full flex items-center gap-3 py-2.5 text-left active:bg-emerald-50/60 ${i ? 'border-t border-gray-100' : ''}">
+          <div class="w-[60px] h-[60px] shrink-0 rounded-[14px] bg-emerald-50 p-1">${exSvg(m, 'w-full h-full')}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[18px] font-extrabold text-gray-900">${m.name}</span>
+              <span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 text-[13px] font-bold">${EX_POSTURE_LABEL[m.posture] || '맨몸'}</span>
+            </div>
+            <div class="text-[14px] font-bold text-rose-700 mt-0.5 truncate">자극: ${(m.muscles || []).slice(0, 2).join(' · ')}</div>
+          </div>
+          <span class="text-[15px] font-bold text-emerald-700 shrink-0 whitespace-nowrap">보기 ›</span>
+        </button>`;
+        const browseList = EX_ALL_MOVES.filter(m =>
+          (exPartFilter === 'all' || m.part === exPartFilter)
+          && (exPostureFilter === 'all' || m.posture === exPostureFilter)
+        );
+        const voiceBtnHtml = `<button type="button" id="btnExVoiceMenu" class="shrink-0 min-h-[44px] px-3 rounded-[14px] border text-[15px] font-extrabold whitespace-nowrap ${exVoiceOn() ? 'bg-emerald-50 border-emerald-600 text-emerald-800' : 'bg-gray-100 border-gray-300 text-gray-600'}">${exVoiceOn() ? '🔊 음성 켜짐' : '🔇 음성 꺼짐'}</button>`;
+        el.innerHTML = `<div class="screen-header flex items-center justify-between gap-2 mb-3"><h1 class="text-[30px] font-extrabold text-gray-900 tracking-tight">실내 운동</h1>${voiceBtnHtml}</div>
           <div class="seg-track grid grid-cols-2 gap-1 mb-3" role="tablist">${Object.entries(EX_LEVELS).map(([k, v]) => `<button type="button" role="tab" data-ex-level="${k}" aria-selected="${v === level}" class="rep-tab">${v.tab}</button>`).join('')}</div>
           <section class="green-card rounded-[20px] text-white p-4">
             <div class="flex items-center gap-3">
@@ -4780,12 +4878,23 @@
               <h2 class="text-[20px] font-extrabold text-gray-900">오늘 할 동작</h2>
               <button type="button" id="btnExShuffle" class="shrink-0 min-h-[48px] px-3.5 rounded-[14px] bg-white border border-emerald-700 text-emerald-700 text-[17px] font-bold flex items-center gap-1.5 whitespace-nowrap"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4v6h6M4 13a8 8 0 0 0 14.5 3.5L21 14M21 20v-6h-6"/></svg>다른 동작</button>
             </div>
-            <p class="mb-1 text-[16px] text-gray-600">${level.rounds > 1 ? '두 번씩 해요 · ' : ''}날마다 저절로 바뀌어요</p>
-            ${today.map(exRow).join('')}
-            ${exMore ? `<h3 class="mt-4 text-[18px] font-extrabold text-gray-900">나머지 동작 ${rest.length}개</h3>${rest.map(exRow).join('')}` : ''}
-            <button type="button" id="btnExMore" aria-expanded="${exMore}" class="mt-2 w-full min-h-[52px] rounded-[14px] bg-gray-100 text-gray-800 text-[18px] font-bold flex items-center justify-center gap-1.5">${exMore ? '접기' : `전체 동작 ${level.all.length}개 보기`}<svg class="w-5 h-5 ${exMore ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <p class="mb-1 text-[15px] text-gray-600">${level.rounds > 1 ? '두 번씩 해요 · ' : ''}동작을 누르면 움직이는 자세와 자극 근육을 볼 수 있어요</p>
+            ${today.map((m, i) => exRow(m, i, 'today')).join('')}
+            ${exMore ? `
+              <div class="mt-4 pt-4 border-t border-gray-200">
+                <h3 class="text-[19px] font-extrabold text-gray-900 mb-2">부위별 전체 동작 (${browseList.length}개)</h3>
+                <div class="flex flex-wrap gap-1.5 mb-2.5">${EX_PARTS.map(p => `<button type="button" data-ex-part="${p.key}" class="min-h-[42px] px-3.5 rounded-full text-[15px] font-extrabold border ${exPartFilter === p.key ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-white border-gray-300 text-gray-700'}">${p.label}</button>`).join('')}</div>
+                <div class="grid grid-cols-4 gap-1.5 mb-2">${EX_POSTURES.map(p => `<button type="button" data-ex-posture="${p.key}" class="min-h-[40px] px-1 rounded-[12px] text-[14px] font-bold whitespace-nowrap ${exPostureFilter === p.key ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-700'}">${p.label}</button>`).join('')}</div>
+                ${browseList.length ? browseList.map((m, i) => exRow(m, i, 'all')).join('') : '<p class="py-4 text-center text-[16px] text-gray-500">해당 조건의 동작이 없어요</p>'}
+              </div>
+            ` : ''}
+            <button type="button" id="btnExMore" aria-expanded="${exMore}" class="mt-2.5 w-full min-h-[52px] rounded-[14px] bg-gray-100 text-gray-800 text-[18px] font-bold flex items-center justify-center gap-1.5">${exMore ? '전체 동작 접기' : `부위별 전체 동작 ${EX_ALL_MOVES.length}개 보기`}<svg class="w-5 h-5 ${exMore ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
           </section>
           <p class="mt-3 px-1 text-[16px] leading-relaxed text-gray-600">배 운동만으로 뱃살만 빠지지는 않아요. 식단, 체중 기록과 함께 꾸준히 해 보세요.</p>`;
+        document.getElementById('btnExVoiceMenu').addEventListener('click', () => {
+          state.exerciseVoice = !exVoiceOn(); saveState(); renderExercise();
+          showToast(exVoiceOn() ? '운동 음성 안내를 켰어요' : '운동 음성 안내를 껐어요', exVoiceOn() ? '🔊' : '🔇');
+        });
         document.getElementById('btnExStart').addEventListener('click', () => {
           if (state[exIntroKey()]) { exStart(); return; }
           const easy = level === EX_LEVELS.easy;
@@ -4802,32 +4911,56 @@
         el.querySelectorAll('[data-ex-level]').forEach(btn => btn.addEventListener('click', () => {
           state.exerciseLevel = btn.dataset.exLevel; saveState(); renderExercise();
         }));
+        el.querySelectorAll('[data-ex-part]').forEach(btn => btn.addEventListener('click', () => {
+          exPartFilter = btn.dataset.exPart; renderExercise();
+        }));
+        el.querySelectorAll('[data-ex-posture]').forEach(btn => btn.addEventListener('click', () => {
+          exPostureFilter = btn.dataset.exPosture; renderExercise();
+        }));
+        el.querySelectorAll('[data-ex-pv]').forEach(btn => btn.addEventListener('click', () => {
+          const [kind, idx] = btn.dataset.exPv.split(':');
+          const m = kind === 'today' ? today[Number(idx)] : browseList[Number(idx)];
+          if (m) openExPreview(m, kind === 'today' ? level.tab : m.levelLabel);
+        }));
       }
 
       function renderExRun() {
         const run = exRun, move = run.steps[run.step], work = run.phase === 'work', half = run.steps.length > 5 && run.step === run.steps.length / 2;
         const el = document.getElementById('screen-exercise');
-        el.innerHTML = `<div class="flex items-center justify-between pt-3">
-            <button type="button" id="btnExStop" data-back class="min-h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[18px] font-bold text-gray-800">그만하기</button>
-            <span class="text-[20px] font-extrabold text-gray-900">${run.step + 1} <span class="text-gray-500 font-semibold">/ ${run.steps.length}</span></span>
+        el.innerHTML = `<div class="flex items-center justify-between gap-2 pt-3">
+            <button type="button" id="btnExStop" data-back class="min-h-[48px] px-3.5 rounded-[14px] bg-white border border-gray-300 text-[17px] font-bold text-gray-800 shrink-0">그만하기</button>
+            <button type="button" id="btnExVoiceRun" class="min-h-[44px] px-3 rounded-[14px] border text-[15px] font-extrabold whitespace-nowrap ${exVoiceOn() ? 'bg-emerald-50 border-emerald-600 text-emerald-800' : 'bg-gray-100 border-gray-300 text-gray-600'}">${exVoiceOn() ? '🔊 음성 켜짐' : '🔇 음성 꺼짐'}</button>
+            <span class="text-[19px] font-extrabold text-gray-900 shrink-0">${run.step + 1} <span class="text-gray-500 font-semibold">/ ${run.steps.length}</span></span>
           </div>
-          <div class="flex gap-1.5 mt-3" aria-hidden="true">${run.steps.map((_, i) => `<span class="flex-1 h-2.5 rounded-full ${i < run.step || (i === run.step && work) ? 'bg-emerald-600' : 'bg-gray-200'}"></span>`).join('')}</div>
-          <div class="ex-stage soft-card mt-3 p-3 flex items-center justify-center">${exSvg(move, 'h-full max-w-full', 'exFigure')}</div>
-          <p id="exStatus" class="mt-3 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : half ? '절반 했어요! · 다음 동작' : '쉬는 시간 · 다음 동작'}</p>
-          <h1 class="text-center text-[28px] leading-tight font-extrabold text-gray-900">${move.name}</h1>
-          <p class="mt-1 text-center text-[19px] text-gray-700">${move.tip}</p>
-          <div class="text-center mt-1 leading-none"><span id="exCount" class="text-[76px] font-extrabold tracking-tight ${work ? 'text-emerald-700' : 'text-amber-600'}"></span><span class="text-[24px] font-bold text-gray-600 ml-1">초</span></div>
-          <div class="mt-3 grid grid-cols-2 gap-3">
+          <div class="flex gap-1.5 mt-2.5" aria-hidden="true">${run.steps.map((_, i) => `<span class="flex-1 h-2.5 rounded-full ${i < run.step || (i === run.step && work) ? 'bg-emerald-600' : 'bg-gray-200'}"></span>`).join('')}</div>
+          <div class="ex-stage soft-card mt-2.5 p-3 flex items-center justify-center">${exSvg(move, 'h-full max-w-full', 'exFigure')}</div>
+          <p id="exStatus" class="mt-2.5 text-center text-[18px] font-bold ${work ? 'text-emerald-700' : 'text-amber-700'}">${work ? '따라 하세요' : run.phase === 'ready' ? '곧 시작해요' : half ? '절반 했어요! · 다음 동작' : '쉬는 시간 · 다음 동작'}</p>
+          <h1 class="text-center text-[26px] leading-tight font-extrabold text-gray-900">${move.name}</h1>
+          <p class="mt-0.5 text-center text-[15px] font-bold text-rose-700">자극: ${(move.muscles || []).join(' · ')}</p>
+          <p class="mt-0.5 text-center text-[18px] text-gray-700">${move.tip}</p>
+          <div class="text-center mt-1 leading-none"><span id="exCount" class="text-[72px] font-extrabold tracking-tight ${work ? 'text-emerald-700' : 'text-amber-600'}"></span><span class="text-[24px] font-bold text-gray-600 ml-1">초</span></div>
+          <div class="mt-2.5 grid grid-cols-2 gap-3">
             <button type="button" id="btnExPause" class="min-h-[64px] rounded-[18px] bg-white border border-emerald-700 text-emerald-700 text-[21px] font-extrabold"></button>
             <button type="button" id="btnExNext" class="min-h-[64px] rounded-[18px] bg-emerald-700 text-white text-[21px] font-extrabold">${work ? '다음' : '바로 시작'}</button>
           </div>`;
         document.getElementById('btnExStop').addEventListener('click', exFinish);
+        document.getElementById('btnExVoiceRun').addEventListener('click', () => {
+          state.exerciseVoice = !exVoiceOn(); saveState();
+          if (!exVoiceOn()) exStopSpeech();
+          const b = document.getElementById('btnExVoiceRun');
+          b.textContent = exVoiceOn() ? '🔊 음성 켜짐' : '🔇 음성 꺼짐';
+          b.className = `min-h-[44px] px-3 rounded-[14px] border text-[15px] font-extrabold whitespace-nowrap ${exVoiceOn() ? 'bg-emerald-50 border-emerald-600 text-emerald-800' : 'bg-gray-100 border-gray-300 text-gray-600'}`;
+        });
         document.getElementById('btnExPause').addEventListener('click', () => exPause(!exRun.paused));
         document.getElementById('btnExNext').addEventListener('click', () => { exPause(false); exAdvance(); });
         exPaint();
       }
       function exPaint() {
-        document.getElementById('exCount').textContent = Math.max(1, Math.ceil(exRun.left / 1000));
+        const sec = Math.max(1, Math.ceil(exRun.left / 1000));
+        const cEl = document.getElementById('exCount');
+        cEl.textContent = sec;
+        const work = exRun.phase === 'work';
+        cEl.className = `text-[72px] font-extrabold tracking-tight ${sec <= 3 ? 'text-rose-600' : work ? 'text-emerald-700' : 'text-amber-600'}`;
         document.getElementById('btnExPause').textContent = exRun.paused ? '이어 하기' : '멈춤';
       }
       /* A short sound and a buzz, since the phone is not in the hand (the media volume sets how loud) */
@@ -4841,6 +4974,16 @@
           o.connect(g); g.connect(exAudio.destination); o.start(t); o.stop(t + 0.5);
         } catch (e) { /* no sound: the screen still shows it */ }
       }
+      function exTickCue() {
+        if (navigator.vibrate) navigator.vibrate(45);
+        if (!exAudio) return;
+        try {
+          const o = exAudio.createOscillator(), g = exAudio.createGain(), t = exAudio.currentTime;
+          o.frequency.value = 660;
+          g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          o.connect(g); g.connect(exAudio.destination); o.start(t); o.stop(t + 0.14);
+        } catch (e) {}
+      }
       async function exKeepAwake() {
         try { if (navigator.wakeLock && !exLock) { const lock = await navigator.wakeLock.request('screen'); if (exRun) { exLock = lock; lock.addEventListener('release', () => { exLock = null; }); } else lock.release(); } } catch (e) { /* not allowed: fine */ }
       }
@@ -4849,11 +4992,13 @@
         exHalt();
         try { const A = window.AudioContext || window.webkitAudioContext; if (A) { exAudio = exAudio || new A(); exAudio.resume(); } } catch (e) { exAudio = null; }
         const level = exLevel(), today = exToday(level);
-        exRun = { steps: Array.from({ length: level.rounds }, () => today).flat(), step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0 };
+        exRun = { steps: Array.from({ length: level.rounds }, () => today).flat(), step: 0, phase: 'ready', left: EX_READY * 1000, paused: false, done: 0, last: performance.now(), anim: 0, lastBeepSec: 0 };
         exRun.tick = setInterval(exTick, 200);
         exRun.frame = requestAnimationFrame(exAnimate);
         exKeepAwake();
         exGo('run');
+        const first = exRun.steps[0];
+        exSpeak(`곧 시작해요. 첫 동작은 ${first.name}. ${first.tip}`);
       }
       function exTick() {
         const run = exRun, now = performance.now(), passed = now - run.last;
@@ -4862,10 +5007,21 @@
         if (run.phase === 'work') run.done += Math.min(passed, run.left);
         run.left -= passed;
         if (run.left <= 0) { exAdvance(); return; }
+        const sec = Math.ceil(run.left / 1000);
+        if (sec <= 3 && sec >= 1 && run.lastBeepSec !== sec) {
+          run.lastBeepSec = sec;
+          exTickCue();
+          if (run.phase === 'work') {
+            const st = document.getElementById('exStatus');
+            if (st) { st.textContent = '거의 다 왔어요!'; st.className = 'mt-2.5 text-center text-[18px] font-bold text-rose-600'; }
+          }
+          exSpeak(String(sec));
+        }
         // one-sided moves: change sides halfway, with a sound, and the picture turns round
         if (run.phase === 'work' && run.steps[run.step].swap && !run.swapped && run.left <= EX_WORK * 500) {
           run.swapped = true; exCue(false);
           document.getElementById('exStatus').textContent = '이제 반대쪽으로 바꾸세요';
+          exSpeak('이제 반대쪽으로 바꾸세요');
         }
         exPaint();
       }
@@ -4874,8 +5030,13 @@
         if (run.phase === 'work') {
           if (run.step === run.steps.length - 1) { exCue(true); exFinish(); return; }
           run.step++; run.phase = 'rest'; run.left = EX_REST * 1000; exCue(false);
-        } else { run.phase = 'work'; run.left = EX_WORK * 1000; exCue(true); }
+          exSpeak(`잘하셨어요. 쉬는 시간입니다. 다음 동작은 ${run.steps[run.step].name}`);
+        } else {
+          run.phase = 'work'; run.left = EX_WORK * 1000; exCue(true);
+          exSpeak('시작!');
+        }
         run.swapped = false;
+        run.lastBeepSec = 0;
         run.last = performance.now();
         renderExRun();
       }
@@ -4891,8 +5052,10 @@
         exRun.shown = now;
         exRun.frame = requestAnimationFrame(exAnimate);
       }
-      function exPause(on) { exRun.paused = on; exRun.last = performance.now(); if (!on) exKeepAwake(); exPaint(); }
+      function exPause(on) { exRun.paused = on; exRun.last = performance.now(); if (on) exStopSpeech(); else exKeepAwake(); exPaint(); }
       function exHalt() {
+        exStopSpeech();
+        exStopPreview();
         if (exRun) { clearInterval(exRun.tick); cancelAnimationFrame(exRun.frame); exRun = null; }
         if (exLock) { exLock.release(); exLock = null; }
         exView = 'menu';
@@ -4907,6 +5070,7 @@
         exLog()[TODAY_ISO] = { time: getCurrentHHMM(), sec: Math.max(sec, before ? before.sec : 0) };
         saveState();
         exGo('done');
+        exSpeak('잘하셨어요! 오늘 운동을 마쳤어요.');
       }
       document.getElementById('btnExIntroOk').addEventListener('click', () => {
         state[exIntroKey()] = true; saveState();
