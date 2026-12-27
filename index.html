@@ -1254,13 +1254,17 @@
         <button type="button" data-close="modalExPreview" aria-label="닫기" class="w-11 h-11 shrink-0 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-[18px] font-bold">✕</button>
       </div>
       <div class="h-[220px] rounded-[18px] bg-emerald-50/60 border border-emerald-200 p-2 flex items-center justify-center">
-        <svg id="exPreviewSvg" viewBox="6 2 190 196" class="h-full max-w-full" aria-hidden="true"></svg>
+        <svg id="exPreviewSvg" viewBox="6 2 190 196" width="200" height="200" class="w-[200px] h-[200px] shrink-0" aria-hidden="true"></svg>
       </div>
       <div class="mt-3">
         <div class="text-[15px] font-extrabold text-gray-700 mb-1.5">자극되는 근육</div>
         <div id="exPreviewMuscles" class="flex flex-wrap gap-1.5"></div>
       </div>
-      <p id="exPreviewTip" class="mt-3 rounded-[14px] bg-gray-50 border border-gray-200 px-3.5 py-3 text-[17px] font-semibold text-gray-800 leading-snug"></p>
+      <div class="mt-3 rounded-[16px] bg-gray-50 border border-gray-200 p-3.5">
+        <div class="text-[16px] font-extrabold text-gray-900 mb-2">따라 하는 방법</div>
+        <ol id="exPreviewSteps" class="space-y-1.5 text-[16px] text-gray-800 leading-snug"></ol>
+        <p id="exPreviewTip" class="mt-2.5 pt-2 border-t border-gray-200 text-[15px] font-bold text-emerald-800"></p>
+      </div>
       <button type="button" data-close="modalExPreview" class="mt-4 w-full min-h-[56px] rounded-[18px] bg-emerald-700 text-white text-[19px] font-extrabold">확인했어요</button>
     </div>
   </div>
@@ -4716,6 +4720,32 @@
         { key: 'mat', label: '누워서·매트' }
       ];
       const EX_POSTURE_LABEL = { stand: '서서·맨몸', chair: '의자', mat: '누워서·매트' };
+      const EX_MANUALS = {
+        '무릎 높이 들며 걷기': ['허리를 곧게 펴고 제자리에 편하게 서세요.', '무릎을 허리 가까이 들어 올리며 반대쪽 팔도 크게 흔드세요.', '양발을 번갈아 리듬에 맞춰 걷고, 숨은 편하게 쉬세요.'],
+        '의자에서 일어서기': ['바퀴 없는 튼튼한 의자 앞쪽에 두 발을 어깨너비로 두고 앉으세요.', '숨을 내쉬며 발바닥으로 바닥을 밀어 천천히 일어나세요.', '엉덩이를 뒤로 빼며 쿵 앉지 않게 천천히 다시 앉으세요.'],
+        '팔꿈치와 무릎 맞대기': ['두 발을 어깨너비로 벌리고 양손을 귀 옆에 가볍게 대세요.', '숨을 내쉬며 한쪽 무릎을 올리고 반대쪽 팔꿈치와 가깝게 만나게 해요.', '허리를 무리하게 굽히지 말고 좌우를 번갈아 반복하세요.'],
+        '벽 밀기': ['벽에서 한 걸음 떨어져 서서 양손을 어깨너비로 벽에 대세요.', '발뒤꿈치는 바닥에 두고, 팔꿈치를 굽혀 가슴이 벽에 가까워지게 해요.', '숨을 내쉬며 손바닥으로 벽을 밀어 처음 자세로 돌아오세요.'],
+        '의자 잡고 반쯤 앉기': ['의자 등받이 뒤에 서서 두 손으로 등받이를 가볍게 잡으세요.', '엉덩이를 뒤로 빼며 무릎이 편한 깊이까지만 천천히 앉으세요.', '허벅지와 엉덩이에 힘을 주며 천천히 일어나세요.'],
+        '옆으로 걷기': ['무릎을 살짝 굽히고 정면을 보고 서세요.', '오른발을 옆으로 한 걸음 옮기고 왼발을 모아 따라오세요.', '반대 방향으로도 똑같이 번갈아 움직이세요.'],
+        '뒤꿈치 들기': ['의자 등받이를 가볍게 잡고 발을 골반 너비로 벌려 서세요.', '숨을 내쉬며 발뒤꿈치를 최대한 높이 들어 올리세요.', '1초 멈췄다가 바닥에 닿기 직전까지 천천히 내리세요.'],
+        '옆으로 다리 들기': ['의자 옆에 서서 한 손으로 등받이를 잡으세요.', '몸이 기울어지지 않게 바깥쪽 다리를 옆으로 천천히 들어 올리세요.', '절반 알림이 울리면 반대쪽 다리로 바꿔서 반복하세요.'],
+        '앉아서 무릎 펴기': ['의자에 바르게 앉아 등받이에 허리를 가볍게 기대세요.', '한쪽 다리를 바닥과 수평이 되도록 앞으로 쭉 펴세요.', '허벅지 앞쪽에 힘을 느끼며 천천히 내리고 반대쪽도 반복하세요.'],
+        '앉아서 무릎 당기기': ['의자 앞쪽에 허리를 펴고 앉아 양손으로 의자 옆을 잡으세요.', '숨을 내쉬며 아랫배 힘으로 한쪽 무릎을 가슴 쪽으로 당기세요.', '천천히 내리고 반대쪽 무릎도 번갈아 올리세요.'],
+        '옆구리 굽히기': ['두 발을 어깨너비로 벌리고 바르게 서세요.', '한쪽 팔을 머리 위로 길게 뻗으며 반대쪽으로 천천히 기울이세요.', '옆구리가 시원하게 늘어나는 느낌을 느끼며 좌우를 번갈아 해요.'],
+        '두 팔 크게 올리기': ['가슴을 펴고 두 팔을 몸 옆에 편안히 내리고 서세요.', '숨을 들이마시며 두 팔을 옆으로 크게 원을 그려 머리 위로 올리세요.', '숨을 내쉬며 어깨에 힘을 빼고 천천히 내리세요.'],
+        '빠르게 제자리 걷기': ['시선은 정면을 보고 팔꿈치를 90도로 가볍게 굽히세요.', '무릎을 경쾌하게 올리며 숨이 살짝 찰 속도로 제자리에서 걸으세요.', '어깨가 올라가지 않게 힘을 빼고 팔을 앞뒤로 흔드세요.'],
+        '스쿼트': ['두 발을 어깨너비보다 살짝 넓게 벌리고 발끝을 약간 바깥으로 두세요.', '의자에 앉듯이 엉덩이를 뒤로 빼며 천천히 내려가세요.', '무릎이 안쪽으로 모이지 않게 주의하며 발바닥으로 밀고 일어나세요.'],
+        '무릎 대고 팔굽혀펴기': ['매트 위에 무릎을 대고 양손은 어깨보다 살짝 넓게 바닥을 짚으세요.', '무릎부터 머리까지 일직선을 유지하며 가슴을 바닥 쪽으로 내리세요.', '숨을 내쉬며 바닥을 밀어 올라오세요. (허리가 꺾이지 않게 주의)'],
+        '누워서 엉덩이 들기': ['매트에 등을 대고 누워 무릎을 세우고 발을 엉덩이 가까이에 두세요.', '숨을 내쉬며 엉덩이에 힘을 주고 골반을 천천히 들어 올리세요.', '어깨부터 무릎이 일직선이 되면 1초 멈췄다가 천천히 내리세요.'],
+        '플랭크 (버티기)': ['어깨 바로 아래 팔꿈치를 대고 엎드려 발끝으로 몸을 지탱하세요.', '배와 엉덩이에 힘을 주어 머리부터 발뒤꿈치까지 곧게 유지하세요.', '허리가 처지지 않게 주의하고 숨은 절대 참지 마세요.'],
+        '팔 벌려 옆으로 딛기': ['두 발을 모으고 팔을 몸 옆에 두고 서세요.', '뛰지 말고 한 발을 옆으로 넓게 딛으며 두 팔을 머리 위로 올리세요.', '제자리로 돌아온 뒤 반대쪽 발로 번갈아 반복하세요.'],
+        '런지': ['허리를 곧게 펴고 한 발을 앞으로 크게 내디디세요.', '앞쪽과 뒤쪽 무릎이 90도에 가까워지도록 천천히 내려가세요.', '앞발 뒤꿈치로 바닥을 밀어 올라온 뒤 반대쪽 발로 바꾸세요.'],
+        '엎드려 무릎 당기기': ['양손을 어깨 아래 바닥에 짚고 팔굽혀펴기 시작 자세를 잡으세요.', '배에 힘을 주고 한쪽 무릎을 가슴 쪽으로 당겼다가 되돌리세요.', '엉덩이가 너무 들리지 않게 좌우 무릎을 번갈아 당기세요.'],
+        '누워서 자전거 타기': ['바닥에 누워 양손을 머리 뒤나 바닥에 편하게 두세요.', '두 다리를 살짝 들어 페달을 밟듯이 번갈아 천천히 저으세요.', '허리가 바닥에서 뜨지 않도록 아랫배에 계속 힘을 주세요.'],
+        '누워서 다리 들기': ['바닥에 누워 양손을 엉덩이 옆 바닥에 대고 지지하세요.', '두 다리를 천천히 들어 올렸다가 허리가 뜨기 직전까지만 내리세요.', '허리가 아프면 무릎을 살짝 굽혀서 해도 좋아요.'],
+        '옆으로 버티기': ['옆으로 누워 아래쪽 팔꿈치를 어깨 바로 아래 바닥에 대세요.', '숨을 내쉬며 엉덩이를 들어 몸을 일직선으로 버티세요. (힘들면 무릎을 대세요)', '절반 알림이 울리면 반대쪽 옆구리로 바꿔서 버티세요.'],
+        '엎드려 팔다리 뻗기': ['매트 위에서 양손은 어깨 아래, 무릎은 엉덩이 아래 두고 네발기기 자세를 하세요.', '숨을 내쉬며 오른팔은 앞으로, 왼다리는 뒤로 길게 뻗으세요.', '몸이 흔들리지 않게 1초 멈췄다가 반대쪽 팔다리로 번갈아 하세요.']
+      };
       const EX_ALL_MOVES = [
         ...EX_EASY.map(m => ({ ...m, levelLabel: '쉬운 5분' })),
         ...EX_NORMAL.map(m => ({ ...m, levelLabel: '보통 10분' }))
@@ -4810,13 +4840,18 @@
         document.getElementById('exPreviewPosture').textContent = EX_POSTURE_LABEL[move.posture] || '맨몸';
         document.getElementById('exPreviewLevel').textContent = levelLabel || move.levelLabel || exLevel().tab;
         document.getElementById('exPreviewTitle').textContent = move.name;
-        document.getElementById('exPreviewTip').textContent = move.tip;
+        const steps = EX_MANUALS[move.name] || [move.tip];
+        document.getElementById('exPreviewSteps').innerHTML = steps.map((s, idx) =>
+          `<li class="flex gap-2"><span class="w-6 h-6 shrink-0 rounded-full bg-emerald-700 text-white text-[13px] font-extrabold flex items-center justify-center mt-0.5">${idx + 1}</span><span>${esc(s)}</span></li>`
+        ).join('');
+        document.getElementById('exPreviewTip').textContent = `핵심 포인트: ${move.tip}`;
         document.getElementById('exPreviewMuscles').innerHTML = (move.muscles || []).map(ms =>
           `<span class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[15px] font-extrabold">${esc(ms)}</span>`
         ).join('');
+        const svg = document.getElementById('exPreviewSvg');
+        if (svg) svg.innerHTML = exFigure(move, move.poses[move.still || 0]);
         openModal('modalExPreview');
         let elapsed = 0, last = performance.now();
-        const svg = document.getElementById('exPreviewSvg');
         const step = (now) => {
           if (!document.getElementById('modalExPreview').classList.contains('open')) { exPreviewAnim = null; return; }
           elapsed += Math.min(100, now - last);
